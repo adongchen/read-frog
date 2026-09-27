@@ -4,10 +4,147 @@ import { detectFormat } from "../fetchers/youtube/format-detector"
 import { parseAnimatedSubtitles } from "../fetchers/youtube/parser/animated-parser"
 import { parseKaraokeSubtitles } from "../fetchers/youtube/parser/karaoke-parser"
 import { parseScrollingAsrSubtitles } from "../fetchers/youtube/parser/scrolling-asr-parser"
+import { parseStandardSubtitles } from "../fetchers/youtube/parser/standard-parser"
 import { parseStylizedKaraokeSubtitles } from "../fetchers/youtube/parser/stylized-karaoke-parser"
 import { optimizeSubtitles } from "../processor/optimizer"
 
 describe("youTube Subtitle Parsers", () => {
+  describe("standard Parser", () => {
+    it("should handle event with multiple segs without zero duration", () => {
+      const events: YoutubeTimedText[] = [
+        {
+          tStartMs: 1000,
+          dDurationMs: 3000,
+          segs: [{ utf8: "Hello " }, { utf8: "world", tOffsetMs: 500 }],
+        },
+      ]
+      const result = parseStandardSubtitles(events)
+      expect(result).toEqual([
+        {
+          text: "Hello world",
+          start: 1000,
+          end: 4000,
+          words: [
+            { text: "Hello", start: 1000 },
+            { text: "world", start: 1500 },
+          ],
+        },
+      ])
+      const optimized = optimizeSubtitles(result, "en")
+      expect(optimized).toEqual([
+        {
+          text: "Hello world",
+          start: 1000,
+          end: 4000,
+          words: [
+            { text: "Hello", start: 1000 },
+            { text: "world", start: 1500 },
+          ],
+        },
+      ])
+    })
+
+    it("parses multi-line standard subtitle preserving all lines and full duration", () => {
+      const events: YoutubeTimedText[] = [
+        {
+          tStartMs: 1000,
+          dDurationMs: 4000,
+          segs: [
+            {
+              utf8: "This is the first complete sentence that contains more than eleven words in total.",
+            },
+            { utf8: "\n" },
+            {
+              utf8: "And this is the second complete sentence that also contains quite a few words.",
+            },
+          ],
+        },
+      ]
+      const result = parseStandardSubtitles(events)
+      expect(result).toHaveLength(1)
+      expect(result[0]!.text).toBe(
+        "This is the first complete sentence that contains more than eleven words in total. And this is the second complete sentence that also contains quite a few words.",
+      )
+      expect(result[0]!.start).toBe(1000)
+      expect(result[0]!.end).toBe(5000)
+
+      const optimized = optimizeSubtitles(result, "en")
+      expect(optimized).toHaveLength(2)
+      expect(optimized[0]!.text).toBe(
+        "This is the first complete sentence that contains more than eleven words in total.",
+      )
+      expect(optimized[0]!.start).toBe(1000)
+      expect(optimized[0]!.end).toBeGreaterThan(1000) // Not duration 0!
+      expect(optimized[1]!.text).toBe(
+        "And this is the second complete sentence that also contains quite a few words.",
+      )
+      expect(optimized[1]!.end).toBe(5000)
+    })
+
+    it("checks English ASR without punctuation", () => {
+      const events: YoutubeTimedText[] = [
+        {
+          tStartMs: 1000,
+          dDurationMs: 3000,
+          wWinId: 1,
+          segs: [
+            { utf8: "hello" },
+            { utf8: " everyone", tOffsetMs: 500 },
+            { utf8: " welcome", tOffsetMs: 1000 },
+            { utf8: " to", tOffsetMs: 1500 },
+            { utf8: " my", tOffsetMs: 2000 },
+            { utf8: " channel", tOffsetMs: 2500 },
+          ],
+        },
+        { tStartMs: 4000, wWinId: 1, aAppend: 1, segs: [{ utf8: "\n" }] },
+        {
+          tStartMs: 4000,
+          dDurationMs: 4000,
+          wWinId: 1,
+          segs: [
+            { utf8: "today" },
+            { utf8: " we", tOffsetMs: 500 },
+            { utf8: " are", tOffsetMs: 1000 },
+            { utf8: " going", tOffsetMs: 1500 },
+            { utf8: " to", tOffsetMs: 2000 },
+            { utf8: " talk", tOffsetMs: 2500 },
+            { utf8: " about", tOffsetMs: 3000 },
+            { utf8: " something", tOffsetMs: 3500 },
+          ],
+        },
+        { tStartMs: 8000, wWinId: 1, aAppend: 1, segs: [{ utf8: "\n" }] },
+        {
+          tStartMs: 15000,
+          dDurationMs: 3000,
+          wWinId: 1,
+          segs: [
+            { utf8: "after" },
+            { utf8: " a", tOffsetMs: 500 },
+            { utf8: " long", tOffsetMs: 1000 },
+            { utf8: " pause", tOffsetMs: 1500 },
+          ],
+        },
+        { tStartMs: 18000, wWinId: 1, aAppend: 1, segs: [{ utf8: "\n" }] },
+      ]
+      const result = parseScrollingAsrSubtitles(events, "en")
+      expect(result).toHaveLength(2)
+      expect(result[0]!.text).toBe(
+        "hello everyone welcome to my channel today we are going to talk about something",
+      )
+      expect(result[0]!.start).toBe(1000)
+      expect(result[0]!.end).toBe(8000)
+      expect(result[1]!.text).toBe("after a long pause")
+      expect(result[1]!.start).toBe(15000)
+      expect(result[1]!.end).toBe(18000)
+
+      const optimized = optimizeSubtitles(result, "en")
+      expect(optimized).toHaveLength(2)
+      expect(optimized[0]!.text).toBe(
+        "hello everyone welcome to my channel today we are going to talk about something",
+      )
+      expect(optimized[1]!.text).toBe("after a long pause")
+    })
+  })
   describe("format Detection", () => {
     it("should detect karaoke format (multiple wpWinPosId at same timestamp)", () => {
       const events: YoutubeTimedText[] = [

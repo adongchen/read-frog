@@ -48,7 +48,6 @@ export const displaySubtitleAtom = atom((get): SubtitlesFragment | null => {
   if (scheduled && scheduled.start <= timeMs && scheduled.end > timeMs) {
     return scheduled
   }
-
   return get(sourceTrackAtom).find((f) => f.start <= timeMs && f.end > timeMs) ?? null
 })
 
@@ -126,7 +125,8 @@ export const subtitlesShowStateAtom = atom((get): Exclude<SubtitlesState, "idle"
 })
 
 export const subtitlesShowContentAtom = atom((get): boolean => {
-  if (get(adPlayingAtom)) return false
+  const isAd = get(adPlayingAtom)
+  if (isAd) return false
 
   const { subtitle, stateData, isVisible } = get(subtitlesDisplayAtom)
   const { style } = get(configFieldsAtomMap.videoSubtitles)

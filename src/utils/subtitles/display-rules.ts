@@ -7,9 +7,13 @@ export function hasRenderableSubtitleByMode(
 ): boolean {
   if (!subtitle) return false
 
-  if (displayMode === "translationOnly") return !!subtitle.translation
+  const hasText = !!subtitle.text && subtitle.text.trim().length > 0
+  const hasTranslation = !!subtitle.translation && subtitle.translation.trim().length > 0
 
-  return true
+  if (displayMode === "translationOnly") return hasTranslation
+  if (displayMode === "originalOnly") return hasText
+
+  return hasText || hasTranslation
 }
 
 export function isAwaitingTranslation(

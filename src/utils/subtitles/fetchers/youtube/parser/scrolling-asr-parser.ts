@@ -1,5 +1,6 @@
 import type { SubtitlesFragment, SubtitleWord } from "../../../types"
 import type { YoutubeTimedText } from "../types"
+import { PAUSE_TIMEOUT_MS } from "@/utils/constants/subtitles"
 import { SENTENCE_TERMINATOR_PATTERN } from "@/utils/subtitles/processor/pipeline-optimizer"
 import { getMaxLength, getTextLength, isCJKLanguage } from "@/utils/subtitles/utils"
 
@@ -99,6 +100,20 @@ export function parseScrollingAsrSubtitles(
       const text = seg!.utf8 || ""
       const offsetMs = seg!.tOffsetMs || 0
       const segStart = event.tStartMs + offsetMs
+      const hasContent = /[\p{L}\p{N}]/u.test(text)
+      // Check for pause gap before this segment (> 1000ms silence)
+      if (
+        !isFirstSeg &&
+        hasContent &&
+        currentText.trim() &&
+        segStart - lastSegEnd > PAUSE_TIMEOUT_MS
+      ) {
+        flushPendingFragment(result, currentText, currentStart, lastSegEnd, currentWords)
+        currentText = ""
+        currentWords = []
+        isFirstSeg = true
+        pendingSplit = false
+      }
 
       // If pending split and this is a new seg, output current fragment first
       if (pendingSplit && currentText) {
@@ -144,8 +159,8 @@ export function parseScrollingAsrSubtitles(
       const isSentenceEnd = SENTENCE_TERMINATOR_PATTERN.test(text.trim())
       const textLength = getTextLength(currentText, isCJK)
 
-      // Mark pending split at sentence boundaries (or CJK fallback for punctuation-less lyrics)
-      if (isSentenceEnd || (isCJK && textLength >= maxLength)) {
+      // Mark pending split at sentence boundaries or when reaching length limit
+      if (isSentenceEnd || textLength >= maxLength) {
         pendingSplit = true
       }
     }
