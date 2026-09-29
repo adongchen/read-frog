@@ -22,6 +22,28 @@ _Avoid_: global provider, active vendor
 The ordered, wrapping traversal of the translation provider configurations shown in a feature's Popup selector. The current item keeps its position even when disabled, while traversal skips disabled items as destinations; cycling changes the feature's global provider selection even when the feature is not currently running and does not maintain a separate shortcut-only list.
 _Avoid_: provider playlist, shortcut provider list
 
+### Custom AI Action Notes
+
+**CustomActionResult**:
+The structured, named-field content produced by a Custom AI Action before it is saved anywhere.
+_Avoid_: saved note, Notebase row
+
+**NotebaseNote**:
+A saved record in Read Frog's hosted Notebase, created from a CustomActionResult or an accepted note suggestion.
+_Avoid_: CustomActionResult, Notion page
+
+**NotionNote**:
+A page in a NotionActionSource representing one saved CustomActionResult, with output fields stored as properties.
+_Avoid_: NotebaseNote, unstructured page
+
+**NotionNotesDatabase**:
+The personal Notion database named `Read-Frog-Notes` that groups the Action-specific data sources and table views.
+_Avoid_: one database per Action, ordinary parent page
+
+**NotionActionSource**:
+An independent data source inside NotionNotesDatabase that owns one Custom AI Action's rows and property schema. Its table view presents those rows and properties in Notion.
+_Avoid_: table view, shared columns across Actions
+
 ### Subtitle Segmentation
 
 **OptimizerMode**:

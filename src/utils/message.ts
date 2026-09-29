@@ -22,12 +22,25 @@ import type {
 import type { GlossarySnapshot } from "@/utils/glossary/active-matcher"
 import type { MatchedTerm } from "@/utils/glossary/types"
 import type { HostedAiStatus } from "@/utils/hosted-ai/types"
+import type { NotionAction } from "@/utils/notion/connection"
 import type { ProviderCycleFeature } from "@/utils/providers/provider-cycle"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
 interface ProtocolMap {
+  // Personal Notion notes.
+  configureNotionNotes: (data: {
+    token?: string
+    databaseUrl: string
+    existingActionId: string
+  }) => Promise<
+    { ok: true; databaseId: string; databaseName: string } | { ok: false; message: string }
+  >
+  saveNotionNote: (data: {
+    action: NotionAction
+    result: Record<string, unknown>
+  }) => Promise<{ ok: true; url: string } | { ok: false; code?: "setup_required"; message: string }>
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

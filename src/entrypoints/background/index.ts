@@ -32,6 +32,7 @@ import { setupLLMGenerateTextMessageHandlers } from "./llm-generate-text"
 import { initMockData } from "./mock-data"
 import { newUserGuide } from "./new-user-guide"
 import { setupNotebasePendingSaveProcessor } from "./notebase-pending-save"
+import { setupNotionNotesHandlers } from "./notion-notes"
 import { setupPageTranslationHandlers } from "./page-translation"
 import { setupProviderCycleShortcuts } from "./provider-cycle-shortcuts"
 import { proxyFetch } from "./proxy-fetch"
@@ -154,6 +155,7 @@ export default defineBackground({
     setupProviderCycleShortcuts()
     setupGlossaryMessageHandlers()
     setupNotebasePendingSaveProcessor(() => backgroundReady)
+    setupNotionNotesHandlers()
     setupEdgeTTSMessageHandlers()
     setupLLMGenerateTextMessageHandlers()
     setupTTSPlaybackMessageHandlers()
