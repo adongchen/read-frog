@@ -7,29 +7,31 @@ This repository is a downstream personal customization fork of [`mengxi-ream/rea
 - **`main`**: Pure upstream mirror. Strictly tracks `upstream/main`. Never commit personal modifications directly to `main`.
 - **`custom`**: The primary working branch containing all personal customizations, builds, and features.
 - **`upstream` remote**: Points to `https://github.com/mengxi-ream/read-frog.git`.
+- Before editing code, check the current branch. Use `custom` or a task branch based on it for personal changes; use a branch based on `main` for upstream contributions.
 
 ## Customization & Decoupling Conventions (Plug-in Pattern)
 
-To ensure zero/minimal merge conflicts when syncing upstream updates:
+Keep personal customizations isolated to reduce conflicts when syncing upstream updates:
 
 1. **Isolate Custom Implementations**:
-   - Place all custom features, algorithms, and helpers in dedicated new files (e.g., `src/utils/subtitles/processor/pipeline-optimizer.ts`).
+   - Place substantial custom features and algorithms in dedicated files (e.g., `src/utils/subtitles/processor/pipeline-optimizer.ts`). For small fixes, prefer a direct edit when an adapter would add more complexity than it removes.
    - Keep upstream source files as close to original as possible.
    - When overriding upstream behavior, use the upstream file as a lightweight mount point/adapter (e.g., `optimizer.ts` delegates to `pipeline-optimizer.ts` while preserving original author implementations).
    - Keep custom constants, patterns, and types inside custom files rather than polluting upstream shared tables (e.g., keep `src/utils/constants/subtitles.ts` untouched).
 
 2. **Upstream Sync Protocol**:
+   - Start with a clean working tree. If there are uncommitted changes, preserve them and defer branch switching until they are handled.
    - Fetch upstream: `git fetch upstream`.
    - Update main: `git checkout main && git merge upstream/main --ff-only && git push origin main`.
-   - Integrate into custom: `git checkout custom && git merge main`.
-   - Resolve any conflicts, run type-check and tests, then commit.
+   - Integrate into custom: `git checkout custom && git merge --no-commit main` so a new merge commit waits for validation. A fast-forward creates no new commit.
+   - Resolve any conflicts and apply the pre-commit checks below before completing the merge commit.
 
 ## Testing & Quality Gates
 
-- `src/utils/host/translate/api/__tests__/free-api.test.ts` depends on live external translation services.
-- When running tests locally as an AI agent, set `SKIP_FREE_API=true`.
-- Treat `free-api.test.ts` as intentionally skipped during local validation when `SKIP_FREE_API=true`.
-- Always verify changes with `pnpm type-check` and `pnpm test`.
+- For bug fixes, new features, refactors, and upstream integrations that change code, run `pnpm type-check` and `pnpm test` only after the implementation is complete and immediately before committing. During editing, review the diff; if no commit is being prepared, defer these checks.
+- Documentation-only, comment-only, and formatting-only changes require diff review, without type-checking or tests.
+- Set `SKIP_FREE_API=true` for local test runs. `src/utils/host/translate/api/__tests__/free-api.test.ts` uses live translation services and is intentionally skipped with this setting. In PowerShell: `$env:SKIP_FREE_API = "true"; pnpm test`.
+- If checks fail, fix the failures and rerun the affected checks before committing. After a successful check, rerun it only if subsequent edits affect what it validated.
 - **Delivery**: On completing any feature or fix, run `pnpm build` and reload `.output/chrome-mv3` via `chrome-devtools-mcp` (`install_extension`) for immediate user testing.
 
 ## Commit & PR Conventions
