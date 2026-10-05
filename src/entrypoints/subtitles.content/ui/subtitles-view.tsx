@@ -1,33 +1,21 @@
-import type { SubtitlesFragment } from "@/utils/subtitles/types"
 import { IconGripHorizontal } from "@tabler/icons-react"
 import { useAtomValue } from "jotai"
 import { Activity } from "react"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { SUBTITLES_BOX_CLASS, SUBTITLES_VIEW_CLASS } from "@/utils/constants/subtitles"
 import { cn } from "@/utils/styles/utils"
-import { hasRenderableSubtitleByMode } from "@/utils/subtitles/display-rules"
 import { displaySubtitleAtom } from "../atoms"
 import { MainSubtitle, TranslationSubtitle } from "./subtitle-lines"
 import { useVerticalDrag } from "./use-vertical-drag"
 
 interface SubtitlesViewProps {
   showContent: boolean
-  subtitle?: SubtitlesFragment | null
 }
 
-interface SubtitlesContentProps {
-  subtitle?: SubtitlesFragment | null
-}
-
-function SubtitlesContent({ subtitle: propSubtitle }: SubtitlesContentProps) {
-  const atomSubtitle = useAtomValue(displaySubtitleAtom)
-  const subtitle = propSubtitle !== undefined ? propSubtitle : atomSubtitle
+function SubtitlesContent() {
+  const subtitle = useAtomValue(displaySubtitleAtom)
   const { style } = useAtomValue(configFieldsAtomMap.videoSubtitles)
   const { displayMode, translationPosition, container } = style
-
-  if (!subtitle || !hasRenderableSubtitleByMode(subtitle, displayMode)) {
-    return null
-  }
 
   const translationAbove = translationPosition === "above"
   const showMain = displayMode !== "translationOnly"
@@ -49,21 +37,18 @@ function SubtitlesContent({ subtitle: propSubtitle }: SubtitlesContentProps) {
         style={containerStyle}
       >
         <Activity mode={showMain ? "visible" : "hidden"}>
-          <MainSubtitle subtitle={subtitle} className={translationAbove ? "order-2" : "order-1"} />
+          <MainSubtitle className={translationAbove ? "order-2" : "order-1"} />
         </Activity>
 
         <Activity mode={showTranslation ? "visible" : "hidden"}>
-          <TranslationSubtitle
-            subtitle={subtitle}
-            className={translationAbove ? "order-1" : "order-2"}
-          />
+          <TranslationSubtitle className={translationAbove ? "order-1" : "order-2"} />
         </Activity>
       </div>
     </div>
   )
 }
 
-export function SubtitlesView({ showContent, subtitle }: SubtitlesViewProps) {
+export function SubtitlesView({ showContent }: SubtitlesViewProps) {
   const { refs, windowStyle, positionStyle, isDragging } = useVerticalDrag()
 
   return (
@@ -101,9 +86,7 @@ export function SubtitlesView({ showContent, subtitle }: SubtitlesViewProps) {
           </div>
         </div>
 
-        <Activity mode={showContent ? "visible" : "hidden"}>
-          <SubtitlesContent subtitle={subtitle} />
-        </Activity>
+        <SubtitlesContent />
       </div>
     </div>
   )

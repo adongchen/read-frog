@@ -5,8 +5,8 @@ import type {
   SelectionSession,
   SelectionToolbarTranslateRequestSlice,
 } from "../atoms"
-import type { SelectionToolbarInlineError } from "../inline-error"
 import type { SelectionPopoverActions } from "@/components/ui/selection-popover"
+import type { SelectionToolbarInlineError } from "@/components/ui/selection-popover/inline-error"
 import type { BackgroundTextStreamSnapshot, ThinkingSnapshot } from "@/types/background-stream"
 import type { LLMProviderConfig, TranslateProviderConfig } from "@/types/config/provider"
 import type { PromptableProviderRef } from "@/utils/providers/provider-ref"
@@ -24,16 +24,27 @@ import {
   useRef,
   useState,
 } from "react"
+import { isSaveToNotebaseDialogOpenAtom } from "@/components/custom-action/save-to-notebase-dialog-atom"
 import { useHostedAiProviderOptions } from "@/components/llm-providers/use-hosted-ai-provider-options"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { SelectionPopover } from "@/components/ui/selection-popover"
+import {
+  createSelectionToolbarPrecheckError,
+  createSelectionToolbarRuntimeError,
+  isAbortError,
+} from "@/components/ui/selection-popover/inline-error"
+import { SelectionToolbarErrorAlert } from "@/components/ui/selection-popover/selection-toolbar-error-alert"
+import { SelectionToolbarFooterContent } from "@/components/ui/selection-popover/selection-toolbar-footer-content"
+import { SelectionToolbarTitleContent } from "@/components/ui/selection-popover/selection-toolbar-title-content"
 import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
 import { isLLMProviderConfig, isTranslateProviderConfig } from "@/types/config/provider"
 import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
+import { classifyFailureReason } from "@/utils/analytics-failure-reason"
 import { classifyProviderConfig, classifyResolvedProvider } from "@/utils/analytics-provider"
 import { configFieldsAtomMap, writeConfigAtom } from "@/utils/atoms/config"
 import { buildFeatureProviderPatch } from "@/utils/constants/feature-providers"
 import { streamBackgroundText } from "@/utils/content-script/background-stream-client"
+import { getSourceDocumentTitle } from "@/utils/content/document-title"
 import { getRandomUUID } from "@/utils/crypto-polyfill"
 import { resolveGlossaryTermsFromCache } from "@/utils/glossary/active-matcher"
 import { trackGlossaryUsed } from "@/utils/glossary/analytics"
@@ -53,21 +64,12 @@ import { checkProviderAvailability } from "@/utils/providers/provider-ref"
 import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
 import { getTopLevelReasoning } from "@/utils/providers/reasoning"
 import { shadowWrapper } from "../.."
-import { SelectionToolbarErrorAlert } from "../../components/selection-toolbar-error-alert"
-import { SelectionToolbarFooterContent } from "../../components/selection-toolbar-footer-content"
-import { SelectionToolbarTitleContent } from "../../components/selection-toolbar-title-content"
 import {
   isSelectionToolbarOpenAtom,
   noteSuggestionProviderAtom,
   selectionSessionAtom,
   selectionToolbarTranslateRequestAtom,
 } from "../atoms"
-import { isSaveToNotebaseDialogOpenAtom } from "../custom-action-button/save-to-notebase-dialog-atom"
-import {
-  createSelectionToolbarPrecheckError,
-  createSelectionToolbarRuntimeError,
-  isAbortError,
-} from "../inline-error"
 import { NoteSuggestionCard } from "../note-suggestion/note-suggestion-card"
 import { useNoteSuggestion } from "../note-suggestion/use-note-suggestion"
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
@@ -335,6 +337,9 @@ function TranslateFooterContent({
 
 interface SelectionTranslationContextValue {
   prepareToolbarOpen: () => void
+  // Opens the translation from the toolbar without its button (from the
+  // toolbar's "more" menu), anchored where that button would be.
+  openToolbarTranslation: (anchorElement: HTMLElement | null) => void
 }
 
 const SelectionTranslationContext = createContext<SelectionTranslationContextValue | null>(null)
@@ -385,7 +390,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     useSelectionOpenRequestResolver(selectionSession)
   const selectionText = activeSession?.selectionSnapshot.text ?? null
   const paragraphsText = activeSession?.contextSnapshot.text ?? selectionText
-  const titleText = document.title || null
+  const titleText = getSourceDocumentTitle() || null
   const translateProviders = useMemo(
     () => getSelectableProvidersForCapability("selectionTranslation", providersConfig),
     [providersConfig],
@@ -509,6 +514,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           char_count: preparedText.length,
           target_language,
           outcome: "failure",
+          failure_reason: "precheck",
         })
         return
       }
@@ -524,6 +530,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           char_count: preparedText.length,
           target_language,
           outcome: "failure",
+          failure_reason: "precheck",
         })
         return
       }
@@ -566,6 +573,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
             char_count: preparedText.length,
             target_language,
             outcome: "failure",
+            failure_reason: "precheck",
           })
           return
         } else if (isLLMProviderConfig(provider.config)) {
@@ -628,6 +636,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
             char_count: preparedText.length,
             target_language,
             outcome: "failure",
+            failure_reason: classifyFailureReason(caughtError),
           })
         }
       } finally {
@@ -796,6 +805,22 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     [commitOpenRequest],
   )
 
+  const openToolbarTranslation = useCallback(
+    (anchorElement: HTMLElement | null) => {
+      if (!selectionSession || !anchorElement) {
+        return
+      }
+
+      const rect = anchorElement.getBoundingClientRect()
+      openSelectionTranslationRequest({
+        anchor: { x: rect.left, y: rect.top },
+        session: selectionSession,
+        surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
+      })
+    },
+    [openSelectionTranslationRequest, selectionSession],
+  )
+
   const openFromContextMenu = useCallback(() => {
     openSelectionTranslationRequest(resolveContextMenuRequest(), {
       showMissingSelectionToast: true,
@@ -841,8 +866,9 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
   const contextValue = useMemo<SelectionTranslationContextValue>(
     () => ({
       prepareToolbarOpen,
+      openToolbarTranslation,
     }),
-    [prepareToolbarOpen],
+    [openToolbarTranslation, prepareToolbarOpen],
   )
 
   return (

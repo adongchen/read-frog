@@ -281,7 +281,6 @@ options:
         cerebras: Sürətli tərcümə və mətn təhlili üçün son dərəcə sürətli süni intellekt icrası
         replicate: Xüsusi tərcümə tapşırıqları üçün müxtəlif açıq mənbəli modellərə çıxış
         perplexity: Kontekstə uyğun tərcümə və oxu dəstəyi üçün real vaxt bilikləri ilə zənginləşdirilmiş süni intellekt
-        vercel: Veb məzmununun tərcüməsi və təhlili üçün optimallaşdırılmış süni intellekt modelləri
         volcengine: Tərcümə və oxu üçün Doubao modellərini təqdim edən ByteDance bulud süni intellekt platforması
         minimax: Mətn yaratmaq üçün təkmil MiniMax-M2 modellərini təqdim edən MiniMax süni intellekt platforması
         alibaba: Təkmil mühakimə və çoxdilli imkanları olan Alibaba Cloud Qwen model seriyası
@@ -645,18 +644,33 @@ options:
       providerUnavailable: Seçilmiş provayder əlçatan deyil
     customActions:
       title: Fərdi süni intellekt əməliyyatları
-      pageDescription: Öz təlimatlarınızı yazın və seçim alətlər panelindən seçilmiş mətnə tətbiq edin.
+      pageDescription: Öz təlimatlarınızı yazın və seçim alətlər panelindən seçilmiş mətnə tətbiq edin. Hər nəticənin məlumatları, üslubu və qarşılıqlı əlaqəsi tam fərdiləşdirilə bilər.
       description: Seçilmiş mətn üçün strukturlaşdırılmış fərdi süni intellekt əməliyyatları əlavə edin
       configTitle: Əməliyyat konfiqurasiyası
+      introVideo:
+        trigger: "Videoya baxın"
+        title: "30 saniyədə fərdi süni intellekt əməliyyatları"
       builtIn: Daxili
       add: Süni intellekt əməliyyatı əlavə et
       edit: Süni intellekt əməliyyatını redaktə et
       empty: Hələ fərdi süni intellekt əməliyyatı yoxdur
       noEnabledLlmProvider: Fərdi süni intellekt əməliyyatları yaratmazdan əvvəl ən azı bir LLM provayderini aktiv edin
+      tabs:
+        config: Konfiqurasiya
+        notebase: Notebase
+        hasErrors: Xətalar var
+        connected: Qoşulub
+        needsAttention: Diqqət tələb edir
       form:
         name: Ad
         customize: Fərdiləşdir
         customizeTooltip: Daxili təlimatları dəyişmək mümkün deyil. Redaktə edilə bilən surət yaratmaq və təlimatları dəyişmək üçün buraya klikləyin.
+        aiConfigHelper:
+          trigger: "Süni intellektlə qur"
+          title: "Süni intellektlə qur"
+          description: "Aşağıdakı təlimatı kopyalayıb istifadə etdiyiniz süni intellekt köməkçisinə (ChatGPT, Claude, DeepSeek, Kimi…) yapışdırın. Əvvəlcə nə istədiyinizi soruşacaq, sonra hər ayara nə yazmalı olduğunuzu deyəcək. Təlimatda bu əməliyyatın cari ayarları var, API açarları isə yoxdur."
+          copy: "Təlimatı kopyala"
+          copyFailed: "Təlimatı kopyalamaq mümkün olmadı. Yenidən cəhd edin."
         icon: İşarə
         iconField:
           chooseAriaLabel: İşarə seç
@@ -678,7 +692,6 @@ options:
         fieldType: Sahənin növü
         fieldDescription: Təsvir
         fieldDescriptionPlaceholder: Bu sahədə nəyin olacağını təsvir edin...
-        fieldSpeaking: Səsləndirməni aktiv et
         actions: Əməliyyatlar
         cancel: Ləğv et
         save: Yadda saxla
@@ -695,6 +708,67 @@ options:
           description: Bu nəticə sahəsi silinəcək.
           confirm: Sil
           cancel: Ləğv et
+        layout:
+          title: Tərtibat
+          description: Nəticənin açılan pəncərədə necə göründüyü. Liquid ilə HTML; cavab axdıqca sahələr doldurulur.
+          reset: Defolta qaytar
+          resetFieldList: Sahə siyahısı
+          resetDictionary: Lüğət kartı
+          resetSentenceAnalysis: Cümlə təhlili kartı
+          resetImproveWriting: "Yazı təkmilləşdirmə kartı"
+          resetConfirmTitle: Bu tərtibat əvəz edilsin?
+          resetConfirmDescription: Redaktordakı məzmun əvəz ediləcək. Sonra redaktorda geri qaytara bilərsiniz.
+          resetConfirm: Əvəz et
+          edit: Redaktə et
+          preview: Önizləmə
+          width: En
+          themeLight: Açıq
+          themeDark: Tünd
+          replay: Yenidən oynat
+          sampleData: Nümunə məlumat
+          sampleDataHint: Yalnız bu önizləmədə istifadə olunur və yadda saxlanılmır.
+          sampleDataSavedHint: Yalnız bu önizləmədə istifadə olunur və bu təlimatla birlikdə yadda saxlanılır.
+          sampleDataReset: Nümunələri sıfırla
+          sampleSelection: Seçilmiş mətn
+          sampleTargetLanguage: Hədəf dili
+          insertField: Sahə
+          insertSpeak: Səsləndirmə düyməsi
+          insertCondition: Doludursa
+          insertContext: Kontekst
+          insertLoop: Bütün sahələr
+          syntaxHelp: Sintaksis
+          builtInHint: Daxili əməliyyatın tərtibatı redaktə edilə bilməz. Surətini redaktə etmək üçün fərdiləşdirin.
+          viewSource: Mənbəyə bax
+          emptyNotice: Bu tərtibat boşdur, ona görə açılan pəncərədə defolt sahə siyahısı göstərilir.
+          fallbackBanner: Bu tərtibat göstərilə bilmir, ona görə defolt tərtibat istifadə olunur. $1
+          sanitized: "Təhlükəsizlik üçün silindi: $1"
+          unusedFields: "Bu tərtibatda yoxdur:"
+          tooLong: Tərtibat ən çox $1 simvol ola bilər.
+          renameSkipped: Tərtibat hələ də "$1" sahəsinə istinad edir. Onu əl ilə yeniləyin.
+          reservedName: '"ctx" və "forloop" tərtibatlarda ehtiyatda saxlanılır. Başqa ad seçin.'
+          help:
+            output: Sahənin dəyərini göstərir. Dəyərdəki HTML ekranlaşdırılır.
+            condition: Məzmunu yalnız sahənin dəyəri olduqda göstərir.
+            loop: Hər sahə üçün ardıcıl təkrarlanır. f.name, f.value və f.type istifadə edilə bilər.
+            speak: data-speak olan istənilən element cavab hazır olduqda dəyəri (dəyər boşdursa, öz mətnini) səsli oxuyur.
+            status: Vəziyyətə görə üslub verir. Konteynerin data-status dəyəri streaming, done və ya error olur.
+            filters: newline_to_br sətir keçidlərini saxlayır (sonda istifadə edin); lines mətni sətir siyahısına bölür.
+            styles: <style> blokundakı CSS yalnız bu nəticənin daxilində tətbiq olunur. --rf-* rəngləri açıq və tünd temaya uyğunlaşır.
+          lint:
+            parseError: "Liquid sintaksis xətası: $1"
+            unknownField: '"$1" adlı sahə yoxdur.'
+            unknownContextKey: 'ctx daxilində "$1" yoxdur. Mövcud olanlar: $2.'
+            fieldShadowedByLocal: Bu tərtibat "$1" adına dəyər mənimsədir və bu, eyniadlı sahəni gizlədir.
+            liquidInStyle: <style> daxilində Liquid işləmir; bu, adi mətn kimi qalır.
+            styleInConditional: <style> bloku "$1" teqinin içində olsa belə həmişə tətbiq olunur.
+            cssImport: "@import silinir. Tərtibatlar xarici üslubları yükləyə bilməz."
+            cssFontFace: "@font-face silinir. Cihazda artıq olan şriftlərdən istifadə edin."
+            unquotedAttributeOutput: Bu atribut dəyərini dırnaq içinə alın, əks halda dəyər atributdan kənara çıxa bilər.
+            filterIgnored: '"$1" teqində filtrlər nəzərə alınmır. Əvvəlcə filtrlənmiş dəyəri mənimsədin.'
+            newlineToBrNotLast: newline_to_br yalnız çıxışın son filtri olduqda işləyir.
+            tooLong: Bu tərtibat $1 simvoldan uzundur və yadda saxlanıla bilməz.
+            fieldNotShown: '"$1" bu tərtibatda göstərilmir.'
+            reservedFieldName: '"$1" sahə adı tərtibatlarda ehtiyatda saxlanılır. Sahənin adını dəyişin.'
         notebase:
           title: Notebase qoşulması
           description: Bu əməliyyatın strukturlaşdırılmış nəticələrini uzaqdakı Notebase daxilində saxlayın.
@@ -776,6 +850,15 @@ options:
             8. Çətinlik CEFR səviyyəsi olmalıdır (A1, A2, B1, B2, C1 və ya C2).
             9. Sahənin dəyəri məlum deyilsə, təxmin etmək əvəzinə boş sətir qaytarın.
             10. Aydınlıq üçün mənbə formasında mətn tələb olunmadıqda bütün mətn sahələrini {{targetLanguage}} dilində yazın.
+            11. Cümlədəki forma seçilmiş sözün Cümlədə harada olduğunu göstərir. Bu, {"text": ...} elementlərindən ibarət yığcam JSON massivi saxlayan SƏTİRdir; hər element Cümlədən hərfi-hərfinə sitat gətirir, məsələn [{"text":"çiçəklərinin"}]. Cümlə sözü ayrı hissələrə bölürsə (məsələn, "Er ruft seine Mutter an" cümləsində "anrufen"), hər hissə üçün ardıcıllıqla bir element verin: [{"text":"ruft"},{"text":"an"}]. Daxili dırnaq işarələrini düzgün escape edin.
+            12. Yadda saxlama üsulları, yaxşı müəllimin məhz bu söz üçün edəcəyi kimi, öyrənənə seçilmiş sözün özünü (tərcüməsini yox, öz dilindəki formasını) yadda saxlamağa kömək edir. Hər sətirdə bir dənə olmaqla ən çox 3 məsləhət verin, ən faydalısı birinci gəlsin. Yalnız həqiqətən kömək edən məsləhətləri yazın; zəif məsləhət əlavə etməkdənsə az olması yaxşıdır, həqiqətən kömək edən heç nə yoxdursa, zorla məsləhət uydurmayın, boş sətir qaytarın. Hər sətir yalnız bir üsuldur: sətri üsulun adı və iki nöqtə ilə başlayın; həm üsulun adı, həm də məzmun {{targetLanguage}} dilində olsun. Əvvəlcə sözün necə qurulduğundan başlayın, sonra həqiqətən kömək edən başqa şeyləri əlavə edin:
+               - Söz quruluşu: sözün mənalı hissələri (kök, prefiks, şəkilçi və ya mürəkkəb sözü təşkil edən sözlər) və onların birlikdə mənanı necə yaratdığı.
+               - Heroqliflər: Çin heroqlifləri ilə yazılan söz üçün (Çin dili, yapon dilində kanji ilə yazılan sözlər, Çin mənşəli koreya sözləri) hər heroqlifin mənası və ya bir heroqlifin hissələri.
+               - Mənşə: sözün haradan gəldiyi və ya öyrənənin çox güman ki, bildiyi əlaqəli söz (başqa dildə eyni kökdən olan söz, alınma söz, başqa dildə eyni heroqliflərlə yazılan söz).
+               - Sinonim / Antonim: yaxın mənalı söz və fərqi, ya da əks mənalı söz.
+               - Oxşar söz: yazılışı və ya səslənməsi oxşar olan söz və onları necə ayırmaq.
+               - Söz birləşməsi: sözün tez-tez işləndiyi, bütöv şəkildə öyrənməyə dəyən ifadə.
+               Uyğun gəlməyən üsulları buraxın və bir üsulun uyğun gəlmədiyini deyən sətir yazmayın. Hər məsləhət Tərifdə olmayan bir şey öyrətməlidir: mənanı başqa sözlərlə təkrarlamayın, Cümləni yenidən danışmayın və sözün dəyişmiş formasını izah etməyin. Yalnız əmin olduğunuz faktları yazın: mənşə, kök və ya heroqlif hissəsi uydurmayın. Mübahisəli və ya əfsanə xarakterli mənşə hekayələrini, hətta «sadəcə əyləncəli yadda saxlama yolu» kimi təqdim etsəniz belə, yazmayın (sincere «mumsuz» sözündən gəlmir, posh da abreviatura deyil). Sözü hissələrə və ya heroqliflərə yalnız onlar həqiqətən mənanı yaradanda bölün; 犹豫 və ya 葡萄 kimi sözlər bütöv vahiddir, onlar üçün başqa üsuldan istifadə edin. Heç bir dildə səs oxşarlığına əsaslanan söz oyunlarından və sözü əlaqəsiz sözlərə bölməkdən çəkinin.
 
             ## Nümunələr
 
@@ -787,8 +870,12 @@ options:
             - Tələffüz: /tʃiˈtʃæc/
             - Nitq hissəsi: isim
             - Cümlə: Albalı çiçəklərinin ötəri gözəlliyi bizə hər anın qədrini bilməyi xatırladır.
+            - Cümlədəki forma: [{"text":"çiçəklərinin"}]
             - Tərif: Bitkinin çoxalma orqanı; xüsusilə meyvə ağacının çiçəyi.
             - Cümlənin tərcüməsi: Albalı çiçəklərinin ötəri gözəlliyi bizə hər anın qədrini bilməyi xatırladır.
+            - Yadda saxlama üsulları:
+              Söz quruluşu: çiçək + -lə- → çiçəkləmək (çiçək açmaq), çiçək + -li → çiçəkli (çiçəyi olan)
+              Söz birləşməsi: çiçək açmaq — bitkinin çiçəkləməsi; bütöv ifadə kimi yadda saxlayın
             - Çətinlik: B2
 
             ### Nümunə 2
@@ -799,8 +886,12 @@ options:
             - Tələffüz: /tæsiɾlænˈmæc/
             - Nitq hissəsi: feil
             - Cümlə: Bu filmin darıxdırıcı olduğunu düşünürdüm, amma sonunda təsirləndim.
+            - Cümlədəki forma: [{"text":"təsirləndim"}]
             - Tərif: Dərin hisslər keçirmək, duyğulanmaq.
             - Cümlənin tərcüməsi: Bu filmin darıxdırıcı olduğunu düşünürdüm, amma sonunda təsirləndim.
+            - Yadda saxlama üsulları:
+              Söz quruluşu: təsir (ərəb mənşəli söz) + -lən- (feil düzəldən şəkilçi) + -mək → təsirə düşmək
+              Söz birləşməsi: bir şeydən təsirlənmək — -dan/-dən şəkilçisi ilə işlənir: filmdən təsirlənmək
             - Çətinlik: B1
           prompt: |-
             ## Giriş
@@ -815,59 +906,117 @@ options:
           fieldPartOfSpeechDescription: Qrammatik kateqoriya (məsələn, isim, feil, sifət).
           fieldSentence: Cümlə
           fieldSentenceDescription: Yuxarıdakı abzaslarda seçilmiş sözün olduğu tam cümlə. Ətrafdakı cümlələri daxil etməyin.
+          fieldSentenceTerm: Cümlədəki forma
+          fieldSentenceTermDescription: 'Seçilmiş sözün Cümlədə yeri: sətir kimi seriallaşdırılmış JSON massivi, sözün hər hissəsi üçün bir {"text": sətir} elementi, hər biri Cümlədən dəqiq sitat (məs. [{"text":"çiçəklərinin"}]).'
           fieldDefinition: Tərif
           fieldDefinitionDescription: Kontekstdəki mənaya uyğun bir qısa tərif.
           fieldSentenceTranslation: Cümlənin tərcüməsi
           fieldSentenceTranslationDescription: Yalnız cümlənin tərcüməsi.
+          fieldMemoryTips: "Yadda saxlama üsulları"
+          fieldMemoryTipsDescription: "Sözü yadda saxlamağın yolları: ən çox 3 məsləhət, hər sətirdə bir, hər biri üsulun adı və iki nöqtə ilə başlayır (məsələn, Söz quruluşu: …); həqiqətən kömək edən heç nə yoxdursa, boş sətir."
           fieldDifficulty: Çətinlik
           fieldDifficultyDescription: Təxmini CEFR çətinlik səviyyəsi A1, A2, B1, B2, C1 və ya C2.
+        sentenceAnalysis:
+          name: "Cümlə təhlili"
+          description: "Uzun cümləni müəllim kimi işarələyir: əsası, hər budaq cümləni və çətin yerləri"
+          fieldAnnotations: "Annotasiyalar"
+          fieldTranslation: "Tərcümə"
+          roles:
+            subject: "Mübtəda"
+            predicate: "Xəbər"
+            object: "Tamamlıq"
+            complement: "Tamamlayıcı"
+            attributive: "Təyin"
+            adverbial: "Zərflik"
+            appositive: "Əlavə"
+            connector: "Bağlayıcı"
+          clauses:
+            subject: "Mübtəda budaq cümləsi"
+            object: "Tamamlıq budaq cümləsi"
+            complement: "Xəbər budaq cümləsi"
+            attributive: "Təyin budaq cümləsi"
+            adverbial: "Zərflik budaq cümləsi"
+            appositive: "Əlavə budaq cümləsi"
+            clause: "Budaq cümlə"
+          adverbialClauses:
+            time: "Zaman budaq cümləsi"
+            place: "Yer budaq cümləsi"
+            cause: "Səbəb budaq cümləsi"
+            condition: "Şərt budaq cümləsi"
+            concession: "Güzəşt budaq cümləsi"
+            purpose: "Məqsəd budaq cümləsi"
+            result: "Nəticə budaq cümləsi"
+            manner: "Tərz budaq cümləsi"
+            comparison: "Müqayisə budaq cümləsi"
+          forms:
+            infinitive: "Məsdər"
+            gerund: "Feili isim"
+            presentParticiple: "-ing"
+            pastParticiple: "V3"
+          senses:
+            time: "Zaman"
+            place: "Yer"
+            cause: "Səbəb"
+            condition: "Şərt"
+            concession: "Güzəşt"
+            purpose: "Məqsəd"
+            result: "Nəticə"
+            manner: "Tərz"
+            comparison: "Müqayisə"
+          obstacles:
+            inversion: "İnversiya"
+            fronting: "Önə çəkmə"
+            ellipsis: "Ellipsis"
+            passive: "Məchul"
+            subjunctive: "Arzu şəkli"
+            parenthesis: "Ara söz"
+            dummyIt: "Formal it"
+            postponedSubject: "Həqiqi mübtəda"
+            cleft: "Vurğu quruluşu"
+            comparison: "Müqayisə"
+            negation: "İnkar"
+            split: "Ayrılma"
+            idiom: "İdiom"
+          restoreLabel: "Düz sıra:"
+          hardLabel: "Çətin"
+          trunkLabel: "Yalnız əsas"
+          slashesLabel: "Fasilələr"
         improveWriting:
-          name: Yazını təkmilləşdir
-          description: Yazı xətalarını təhlil edin və düzəlişlər təklif edin
-          systemPrompt: |-
-            Siz dil öyrənənlər üçün yazı köməkçisisiniz.
-
-            ## Məqsəd
-            Seçilmiş mətn və ətrafındakı abzaslar əsasında yazı problemlərini təhlil edin və təkmilləşdirilmiş versiya hazırlayın.
-
-            ## Dil qaydaları (vacib)
-            1. Seçilmiş mətnin orijinal dilini {{originLanguage}} kimi müəyyən edin.
-            2. "Xətaların təhlili" sahəsi {{targetLanguage}} dilində yazılmalıdır.
-            3. "Təkmilləşdirilmiş versiya" sahəsi {{originLanguage}} dilində qalmalıdır.
-            4. {{originLanguage}} və {{targetLanguage}} eyni olmadıqda "Təkmilləşdirilmiş versiya" sahəsini {{targetLanguage}} dilinə heç vaxt tərcümə etməyin.
-
-            ## Yazı qaydaları
-            1. Qrammatika, orfoqrafiya, durğu işarələri və söz seçimi xətalarını müəyyən edin.
-            2. Düzəlişləri təbii edin, müəllifin niyyətini və üslubunu qoruyun.
-            3. Ciddi xəta yoxdursa, bunu "Xətaların təhlili" sahəsində aydın bildirin və yüngül redaktə edilmiş "Təkmilləşdirilmiş versiya" qaytarın.
-            4. "Təkmilləşdirilmiş versiya" qısa və birbaşa istifadəyə hazır olsun.
-
-            ## Nümunələr
-            Nümunə A:
-            - Seçim: "O dünən məktəbə gedir və ev tapşırığını bitirmir."
-            - Aşkarlanan {{originLanguage}}: Azərbaycan dili
-            - {{targetLanguage}}: Azərbaycan dili
-            - Xətaların təhlili (Azərbaycan dili, {{targetLanguage}}): Zaman uyğunsuzluğu var. "Dünən" keçmiş zamanı bildirir, buna görə "gedir" əvəzinə "getdi", "bitirmir" əvəzinə "bitirmədi" yazılmalıdır.
-            - Təkmilləşdirilmiş versiya (Azərbaycan dili, {{originLanguage}}): O dünən məktəbə getdi və ev tapşırığını bitirmədi.
-
-            Nümunə B:
-            - Seçim: "Dünən mən dostuma görüşdüm və birlikdə filmə baxdıq."
-            - Aşkarlanan {{originLanguage}}: Azərbaycan dili
-            - {{targetLanguage}}: Azərbaycan dili
-            - Xətaların təhlili (Azərbaycan dili, {{targetLanguage}}): "Görüşmək" feili ilə "dostuma" deyil, "dostumla" işlənməlidir.
-            - Təkmilləşdirilmiş versiya (Azərbaycan dili, {{originLanguage}}): Dünən mən dostumla görüşdüm və birlikdə filmə baxdıq.
+          name: "Yazını təkmilləşdir"
+          description: "Müəllim kimi səhvləri və qeyri-təbii ifadələri işarələyir, mətni vəziyyətə uyğun düzəldir"
+          fieldSetting: "Kontekst"
+          fieldAnnotations: "Qeydlər"
+          fieldImproved: "Düzəldilmiş mətn"
+          fieldSummary: "Xülasə"
+          types:
+            spelling: "Orfoqrafiya"
+            grammar: "Qrammatika"
+            punctuation: "Durğu işarələri"
+            wordChoice: "Söz seçimi"
+            logic: "Məntiq"
+            unnatural: "Qeyri-təbii"
+            register: "Üslub"
+            clarity: "Aydınlıq"
+            good: "Uğurlu seçim"
+          tiers:
+            error: "Səhv"
+            awkward: "Qüsurlu"
+            good: "Uğurlu"
+          hideFixesLabel: "Düzəlişləri gizlət"
+          hiddenHintLabel: "Əvvəlcə özünüz düzəltməyə çalışın."
+          showImprovedLabel: "Göstər"
+          improvedLabel: "Düzəldilmiş mətn"
+          copyLabel: "Kopyala"
+          unchangedLabel: "Dəyişəcək heç nə yoxdur"
+          removeLabel: "sil"
+        blank:
+          name: Boş
+          description: Boş əməliyyatla sıfırdan başlayın
           prompt: |-
             ## Giriş
             Seçim: {{selection}}
             Abzaslar: {{paragraphs}}
             Hədəf dili: {{targetLanguage}}
-          fieldErrorAnalysis: Xətaların təhlili
-          fieldErrorAnalysisDescription: Qrammatika, orfoqrafiya, durğu işarələri və söz seçimi problemlərini {{targetLanguage}} dilində izah edin.
-          fieldImprovedVersion: Təkmilləşdirilmiş versiya
-          fieldImprovedVersionDescription: Seçilmiş mətnin orijinal dilində düzəldilmiş və təkmilləşdirilmiş versiyası.
-        blank:
-          name: Boş
-          description: Boş əməliyyatla sıfırdan başlayın
       errors:
         nameRequired: Ad tələb olunur
         duplicateName: 'Təkrarlanan əməliyyat adı: "$1"'
@@ -1011,6 +1160,9 @@ options:
         range:
           main: Əsas məzmun
           all: Bütün məzmun
+      translateTitle:
+        title: Vərəq başlığını tərcümə et
+        description: Brauzer vərəqində görünən səhifə başlığını da tərcümə edir. Orijinal başlığı saxlamaq üçün deaktiv edin.
     hoverTranslation:
       title: Kursorla tərcümə
       enable:
@@ -1346,6 +1498,9 @@ options:
           description: Keşdəki bütün süni intellekt seqmentləşdirmə nəticələri silinəcək. Növbəti dəfə süni intellekt seqmentləşdirməsi aktiv halda video açdıqda subtitrlər yenidən işlənəcək.
   whatsNew:
     title: Yeniliklər
+    postType:
+      promotion: Kampaniya
+      update: Yeniləmə
   rateUs:
     title: Bizi qiymətləndir
   configMigration:
@@ -1387,6 +1542,8 @@ translation:
   autoModeSameLanguage: Aşkarlanan '$1' dili hədəf dili ilə eynidir
   extensionContextInvalidated: Genişlənmə yeniləndi. Bu səhifəni yeniləyib yenidən cəhd edin.
 speak:
+  languageDetectionFallback: Yerli dil aşkarlanmasına keçildi
+  languageDetectionSettingsHint: Ayarlarda işlək LLM seçin və ya yerli aşkarlamaya keçin.
   fetchingAudio: Səs yaradılır...
   playingAudio: Səs oxudulur...
   failedToGenerateSpeech: Nitq yaratmaq mümkün olmadı
@@ -1399,6 +1556,7 @@ action:
   regenerate: Yenidən yarat
   viewContextDetails: Kontekst
   customizeCustomAction: $1 əməliyyatını fərdiləşdir
+  customActionLayoutFallback: Bu nəticə öz tərtibatında göstərilə bilmir, ona görə sadələşdirilmiş görünüş göstərilir.
   saveToNotebase: Notebase daxilində yadda saxla
   saveToNotebaseSaving: Yadda saxlanılır...
   saveToNotebaseSuccess: Notebase daxilində yadda saxlanıldı
@@ -1434,6 +1592,11 @@ action:
   translation: Tərcümə
   speak: Səsləndir
   playing: Oxudulur
+  moreActions: Digər əməliyyatlar
+  pinToToolbar: Alətlər panelinə sabitlə
+  unpinFromToolbar: Alətlər panelindən ayır
+  dragToReorder: Sıralamaq üçün sürükləyin
+  addCustomAction: Fərdi süni intellekt əməliyyatı əlavə et
 noteSuggestion:
   title: Saxlamağa dəyər
   description: Notebase daxilində saxlamaq istədiyiniz sözləri seçin və istənilən vaxt təkrarlayın.

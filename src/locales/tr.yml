@@ -280,7 +280,6 @@ options:
         cerebras: Hızlı çeviri ve metin analizi için ultra hızlı AI çıkarımı
         replicate: Özel çeviri görevleri için çeşitli açık kaynak modellere erişim
         perplexity: Bağlamsal çeviriler ve okuma yardımı için gerçek zamanlı bilgi ile güçlendirilmiş AI
-        vercel: Web içeriği çevirisi ve analizi için optimize edilmiş AI modelleri
         volcengine: Çeviri ve okuma için Doubao modelleri sunan ByteDance'ın bulut AI platformu
         minimax: Gelişmiş MiniMax-M2 modelleri sunan MiniMax AI platformu
         alibaba: Alibaba Cloud'un Qwen model serisi, gelişmiş muhakeme ve çok dilli yeteneklerle
@@ -644,18 +643,33 @@ options:
       providerUnavailable: Seçilen sağlayıcı kullanılamıyor
     customActions:
       title: Özel AI Eylemleri
-      pageDescription: Kendi istemlerinizi yazın ve seçim araç çubuğundan seçili metin üzerinde çalıştırın.
+      pageDescription: Kendi istemlerinizi yazın ve seçim araç çubuğundan seçili metin üzerinde çalıştırın. Her sonucun verileri, stili ve etkileşimleri tamamen özelleştirilebilir.
       description: Seçilen metin için kendi yapılandırılmış AI eylemlerinizi ekleyin
       configTitle: Eylem yapılandırması
+      introVideo:
+        trigger: "Videoyu izle"
+        title: "30 saniyede Özel AI Eylemleri"
       builtIn: Yerleşik
       add: AI eylemi ekle
       edit: AI eylemini düzenle
       empty: Henüz özel AI eylemi yok
       noEnabledLlmProvider: Özel AI eylemleri oluşturmadan önce en az bir LLM sağlayıcısını etkinleştirin
+      tabs:
+        config: Yapılandırma
+        notebase: Notebase
+        hasErrors: Hatalar var
+        connected: Bağlı
+        needsAttention: İlgilenilmesi gerekiyor
       form:
         name: Ad
         customize: Özelleştir
         customizeTooltip: Yerleşik eylemin istemleri değiştirilemez. Düzenlenebilir bir kopya oluşturup istemleri değiştirmek için bu düğmeye tıklayın.
+        aiConfigHelper:
+          trigger: "Yapay zekâyla yapılandır"
+          title: "Yapay zekâyla yapılandır"
+          description: "Aşağıdaki istemi kopyalayıp kullandığınız yapay zekâ sohbet asistanına (ChatGPT, Claude, DeepSeek, Kimi…) yapıştırın. Önce ne istediğinizi sorar, ardından her ayara ne yazmanız gerektiğini söyler. İstem bu eylemin mevcut ayarlarını içerir ama API anahtarlarını içermez."
+          copy: "İstemi kopyala"
+          copyFailed: "İstem kopyalanamadı. Tekrar deneyin."
         icon: Simge
         iconField:
           chooseAriaLabel: Simge seç
@@ -677,7 +691,6 @@ options:
         fieldType: Alan türü
         fieldDescription: Açıklama
         fieldDescriptionPlaceholder: Bu alanın ne içermesi gerektiğini açıklayın...
-        fieldSpeaking: Sesli okumayı etkinleştir
         actions: İşlemler
         cancel: İptal
         save: Kaydet
@@ -694,6 +707,67 @@ options:
           description: Bu çıktı alanı kaldırılacaktır.
           confirm: Sil
           cancel: İptal
+        layout:
+          title: Düzen
+          description: Sonucun açılır pencerede nasıl göründüğü. Liquid ile HTML; yanıt akarken alanlar dolar.
+          reset: Varsayılana döndür
+          resetFieldList: Alan listesi
+          resetDictionary: Sözlük kartı
+          resetSentenceAnalysis: Cümle analizi kartı
+          resetImproveWriting: "Yazı iyileştirme kartı"
+          resetConfirmTitle: Bu düzen değiştirilsin mi?
+          resetConfirmDescription: Düzenleyicinin içeriği değiştirilecek. Daha sonra düzenleyicide geri alabilirsiniz.
+          resetConfirm: Değiştir
+          edit: Düzenle
+          preview: Önizleme
+          width: Genişlik
+          themeLight: Açık
+          themeDark: Koyu
+          replay: Yeniden oynat
+          sampleData: Örnek veriler
+          sampleDataHint: Yalnızca bu önizlemede kullanılır ve kaydedilmez.
+          sampleDataSavedHint: Yalnızca bu önizlemede kullanılır ve bu eylemle birlikte kaydedilir.
+          sampleDataReset: Örnekleri sıfırla
+          sampleSelection: Seçili metin
+          sampleTargetLanguage: Hedef dil
+          insertField: Alan
+          insertSpeak: Seslendirme düğmesi
+          insertCondition: Doluysa
+          insertContext: Bağlam
+          insertLoop: Tüm alanlar
+          syntaxHelp: Sözdizimi
+          builtInHint: Yerleşik eylemin düzeni düzenlenemez. Bir kopyasını düzenlemek için özelleştirin.
+          viewSource: Kaynağı görüntüle
+          emptyNotice: Bu düzen boş olduğu için açılır pencerede varsayılan alan listesi gösterilir.
+          fallbackBanner: Bu düzen gösterilemediği için varsayılan düzen kullanılıyor. $1
+          sanitized: "Güvenlik için kaldırıldı: $1"
+          unusedFields: "Bu düzende yok:"
+          tooLong: Bir düzen en fazla $1 karakter olabilir.
+          renameSkipped: Düzen hâlâ "$1" alanına başvuruyor. Elle güncelleyin.
+          reservedName: '"ctx" ve "forloop" düzenlerde ayrılmış adlardır. Başka bir ad seçin.'
+          help:
+            output: Bir alanın değerini gösterir. Değerdeki HTML kaçışlanır.
+            condition: İçeriği yalnızca alanın bir değeri olduğunda gösterir.
+            loop: Her alan için sırayla tekrarlanır. f.name, f.value ve f.type kullanılabilir.
+            speak: data-speak içeren her öğe, yanıt tamamlandığında değeri (değer boşsa kendi metnini) sesli okur.
+            status: Duruma göre stil verir. Kapsayıcının data-status değeri streaming, done veya error olur.
+            filters: newline_to_br satır sonlarını korur (en sona koyun); lines metni satır listesine böler.
+            styles: <style> bloğundaki CSS yalnızca bu sonucun içinde geçerlidir. --rf-* renkleri açık ve koyu temayı izler.
+          lint:
+            parseError: "Liquid sözdizimi hatası: $1"
+            unknownField: '"$1" adında bir alan yok.'
+            unknownContextKey: 'ctx içinde "$1" yok. Kullanılabilir: $2.'
+            fieldShadowedByLocal: Bu düzen "$1" adına değer atıyor; bu, aynı adlı alanı gizler.
+            liquidInStyle: <style> içinde Liquid çalışmaz; bu düz metin olarak kalır.
+            styleInConditional: Bir <style> bloğu, "$1" etiketinin içinde olsa bile her zaman uygulanır.
+            cssImport: "@import kaldırılır. Düzenler dış stilleri yükleyemez."
+            cssFontFace: "@font-face kaldırılır. Cihazda zaten bulunan yazı tiplerini kullanın."
+            unquotedAttributeOutput: Bu öznitelik değerini tırnak içine alın, yoksa değer öznitelikten taşabilir.
+            filterIgnored: '"$1" etiketinde filtreler yok sayılır. Önce filtrelenmiş değeri atayın.'
+            newlineToBrNotLast: newline_to_br yalnızca bir çıktının son filtresi olarak çalışır.
+            tooLong: Bu düzen $1 karakterden uzun ve kaydedilemez.
+            fieldNotShown: '"$1" bu düzende gösterilmiyor.'
+            reservedFieldName: '"$1" alan adı düzenlerde ayrılmıştır. Alanı yeniden adlandırın.'
         notebase:
           title: Notebase bağlantısı
           description: Bu eylemin yapılandırılmış sonuçlarını uzak bir Notebase'e kaydedin.
@@ -752,6 +826,192 @@ options:
           description: Bu işlem geri alınamaz.
           confirm: Sil
           cancel: İptal
+      templates:
+        dictionary:
+          name: "Sözlük"
+          description: "Sözcükleri tanım, okunuş ve paragraf çevirisiyle arayın"
+          systemPrompt: |-
+            Dil öğrenenler için bir sözlük asistanısınız.
+
+            ## Amaç
+            Verilen sözcük ve çevresindeki paragraflara dayanarak, istenen çıktı nesnesine uyan kısa bir sözlük maddesi oluşturun.
+
+            ## Kurallar
+            1. Verilen paragraflara en iyi uyan anlama odaklanın.
+            2. Sözcüğü temel/sözlük biçimine getirin.
+            3. Tanımı kesin ve öğrenenlerin anlayacağı şekilde yazın.
+            4. Cümle için verilen paragraflardan yalnızca seçilen sözcüğü içeren tam cümleyi çıkarın. Önceki ve sonraki cümleleri eklemeyin.
+            5. Cümle çevirisi yalnızca çıkarılan Cümleyi çevirmelidir.
+            6. Okunuş, sözcüğün dilinin standart gösterimini kullanmalıdır (örneğin İngilizce için IPA, Mandarin Çincesi için pinyin, Japonca için romaji).
+            7. Sözcük türünü İngilizce yazın (noun, verb, adjective vb.).
+            8. Zorluk bir CEFR düzeyi olmalıdır (A1, A2, B1, B2, C1 veya C2).
+            9. Bir alan bilinmiyorsa tahmin etmek yerine boş bir dize döndürün.
+            10. Açıklık için kaynak biçimde metin gerekmedikçe tüm metin alanlarını {{targetLanguage}} dilinde yanıtlayın.
+            11. Cümledeki biçim, seçilen sözcüğün Cümlede nerede durduğunu işaretler. {"text": ...} öğelerinden oluşan kısa bir JSON dizisi içeren bir DİZEDİR; her öğe Cümleden harfi harfine alıntı yapar, örneğin [{"text":"blossoms"}]. Cümle sözcüğü ayrı parçalara bölüyorsa (örneğin "Er ruft seine Mutter an" içindeki "anrufen"), her parça için sırayla bir öğe verin: [{"text":"ruft"},{"text":"an"}]. İçteki tırnak işaretlerini doğru şekilde kaçış karakteriyle yazın.
+            12. Akılda tutma ipuçları, iyi bir öğretmenin tam da bu sözcük için yapacağı gibi, öğrencinin seçilen sözcüğün kendisini (çevirisini değil, kendi dilindeki hâlini) hatırlamasına yardım eder. Her satırda bir tane olmak üzere en fazla 3 ipucu verin, en yararlısı başta olsun. Yalnızca gerçekten işe yarayan ipuçlarını yazın; zayıf bir ipucu eklemektense az ipucu daha iyidir. Gerçekten işe yarayan bir şey yoksa zorla ipucu üretmeyin, boş bir dize döndürün. Her satır tek bir tekniktir: satıra tekniğin adı ve iki nokta ile başlayın; teknik adı da içerik de {{targetLanguage}} dilinde olsun. Önce sözcüğün nasıl kurulduğundan başlayın, sonra gerçekten işe yarayan başka şeyleri ekleyin:
+               - Sözcük yapısı: anlamlı parçaları (kök, ön ek, son ek ya da birleşik sözcüğü oluşturan sözcükler) ve bunların anlamı nasıl oluşturduğu.
+               - Karakterler: Çince karakterlerle yazılan bir sözcük için (Çince, Japoncadaki kanji sözcükler, Çince kökenli Korece sözcükler) her karakterin anlamı ya da bir karakterin parçaları.
+               - Köken: sözcüğün nereden geldiği ya da öğrencinin muhtemelen bildiği ilgili bir sözcük (başka bir dilde aynı kökten bir sözcük, bir alıntı sözcük, başka bir dilde aynı karakterlerle yazılan sözcük).
+               - Eş / Karşıt anlamlı: yakın anlamlı bir sözcük ve farkı ya da karşıt anlamlısı.
+               - Karıştırılan sözcük: yazılışı ya da söylenişi benzeyen bir sözcük ve ikisinin nasıl ayırt edileceği.
+               - Eşdizim: sözcüğün sıkça kullanıldığı, tek parça olarak öğrenmeye değer bir kalıp.
+               Uymayan teknikleri atlayın; bir tekniğin uymadığını söyleyen satır yazmayın. Her ipucu Tanım'da olmayan bir şey öğretmelidir: anlamı başka sözlerle tekrarlamayın, Cümle'yi yeniden anlatmayın, çekimli biçimi açıklamayın. Yalnızca emin olduğunuz bilgileri yazın: köken, kök ya da karakter parçası uydurmayın. Tartışmalı ya da efsane niteliğindeki köken hikâyelerini, “sadece eğlenceli bir hatırlama yolu” diye sunarak bile yazmayın (sincere “balmumsuz” anlamından gelmez, posh da bir kısaltma değildir). Bir sözcüğü parçalara ya da karakterlere yalnızca bunlar gerçekten anlamı oluşturuyorsa ayırın; 犹豫 ya da 葡萄 gibi sözcükler bir bütündür, onlar için başka bir teknik kullanın. Hiçbir dilde ses benzerliğine dayalı kelime oyunu yapmayın ve bir sözcüğü alakasız sözcüklere bölmeyin.
+
+            ## Örnekler
+
+            ### Örnek 1
+            Girdi: Seçim="blossoms", Paragraflar="Spring arrives quietly in the park. The ephemeral beauty of cherry blossoms reminds us to cherish each moment. Families and friends gather beneath the trees.", Hedef dil=Çince
+
+            Çıktı:
+            - Sözcük: blossom
+            - Okunuş: /ˈblɒs.əm/
+            - Sözcük türü: noun
+            - Cümle: The ephemeral beauty of cherry blossoms reminds us to cherish each moment.
+            - Cümledeki biçim: [{"text":"blossoms"}]
+            - Tanım: 花；花朵（尤指果树的花）
+            - Cümle çevirisi: 樱花短暂的美丽提醒我们珍惜每一刻。
+            - Akılda tutma ipuçları:
+              词源：和 bloom（开花）同源，bl- 开头的 bloom、blossom 都和开花有关
+              近义词：bloom 多指花开的状态，blossom 常指果树（樱桃、苹果）的花
+            - Zorluk: B2
+
+            ### Örnek 2
+            Girdi: Seçim="感動", Paragraflar="この映画はつまらないと思ったけど、最後は感動した。", Hedef dil=İngilizce
+
+            Çıktı:
+            - Sözcük: 感動
+            - Okunuş: kandou
+            - Sözcük türü: noun
+            - Cümle: この映画はつまらないと思ったけど、最後は感動した。
+            - Cümledeki biçim: [{"text":"感動"}]
+            - Tanım: Being deeply moved; emotional touch
+            - Cümle çevirisi: I thought this movie was boring, but the ending was moving.
+            - Akılda tutma ipuçları:
+              Characters: 感 (feel) + 動 (move): your feelings are moved.
+              Collocation: 感動する = to be moved; 感動的 = moving, touching.
+            - Zorluk: B1
+          prompt: |-
+            ## Girdi
+            Seçim: {{selection}}
+            Paragraflar: {{paragraphs}}
+            Hedef dil: {{targetLanguage}}
+          fieldTerm: "Sözcük"
+          fieldTermDescription: "Seçilen sözcüğün temel/sözlük biçimi."
+          fieldPhonetic: "Okunuş"
+          fieldPhoneticDescription: "Sözcüğün dili için standart okunuş gösterimi (örneğin İngilizce için IPA, Mandarin Çincesi için pinyin, Japonca için romaji)."
+          fieldPartOfSpeech: "Sözcük türü"
+          fieldPartOfSpeechDescription: "Dilbilgisel kategori (örneğin noun, verb, adjective)."
+          fieldSentence: "Cümle"
+          fieldSentenceDescription: "Yukarıdaki paragraflarda seçilen sözcüğü içeren tam cümle. Önceki ve sonraki cümleleri eklemeyin."
+          fieldSentenceTerm: "Cümledeki biçim"
+          fieldSentenceTermDescription: 'Seçilen sözcüğün Cümledeki yeri: dizeye dönüştürülmüş bir JSON dizisi; sözcüğün her parçası için bir {"text": dize} öğesi, her biri Cümleden birebir alıntı (örneğin [{"text":"blossoms"}]).'
+          fieldDefinition: "Tanım"
+          fieldDefinitionDescription: "Bağlamdaki anlam için kısa bir tanım."
+          fieldSentenceTranslation: "Cümle çevirisi"
+          fieldSentenceTranslationDescription: "Yalnızca Cümlenin çevirisi."
+          fieldMemoryTips: "Akılda tutma ipuçları"
+          fieldMemoryTipsDescription: "Sözcüğü hatırlamanın yolları: en fazla 3 ipucu, her satırda bir tane, her biri teknik adı ve iki nokta ile başlar (ör. Sözcük yapısı: …); gerçekten işe yarayan bir şey yoksa boş dize."
+          fieldDifficulty: "Zorluk"
+          fieldDifficultyDescription: "Tahmini CEFR zorluk düzeyi: A1, A2, B1, B2, C1 veya C2."
+        sentenceAnalysis:
+          name: "Cümle Analizi"
+          description: "Uzun bir cümleyi öğretmen gibi işaretler: çekirdeği, her yan cümleyi ve zor noktaları"
+          fieldAnnotations: "Açıklamalar"
+          fieldTranslation: "Çeviri"
+          roles:
+            subject: "Özne"
+            predicate: "Yüklem"
+            object: "Nesne"
+            complement: "Tümleç"
+            attributive: "Niteleyici"
+            adverbial: "Zarf tümleci"
+            appositive: "Açıklayıcı"
+            connector: "Bağlaç"
+          clauses:
+            subject: "Özne yan cümlesi"
+            object: "Nesne yan cümlesi"
+            complement: "Tümleç yan cümlesi"
+            attributive: "Sıfat yan cümlesi"
+            adverbial: "Zarf yan cümlesi"
+            appositive: "Açıklama yan cümlesi"
+            clause: "Yan cümle"
+          adverbialClauses:
+            time: "Zaman yan cümlesi"
+            place: "Yer yan cümlesi"
+            cause: "Sebep yan cümlesi"
+            condition: "Koşul yan cümlesi"
+            concession: "Karşıtlık yan cümlesi"
+            purpose: "Amaç yan cümlesi"
+            result: "Sonuç yan cümlesi"
+            manner: "Tarz yan cümlesi"
+            comparison: "Karşılaştırma yan cümlesi"
+          forms:
+            infinitive: "Mastar"
+            gerund: "İsim-fiil"
+            presentParticiple: "-ing"
+            pastParticiple: "V3"
+          senses:
+            time: "Zaman"
+            place: "Yer"
+            cause: "Sebep"
+            condition: "Koşul"
+            concession: "Karşıtlık"
+            purpose: "Amaç"
+            result: "Sonuç"
+            manner: "Tarz"
+            comparison: "Karşılaştırma"
+          obstacles:
+            inversion: "Devrik"
+            fronting: "Öne alma"
+            ellipsis: "Eksiltme"
+            passive: "Edilgen"
+            subjunctive: "Dilek kipi"
+            parenthesis: "Ara söz"
+            dummyIt: "Sahte özne"
+            postponedSubject: "Gerçek özne"
+            cleft: "Vurgu yapısı"
+            comparison: "Karşılaştırma"
+            negation: "Olumsuzluk"
+            split: "Ayrık"
+            idiom: "Deyim"
+          restoreLabel: "Düz sıra:"
+          hardLabel: "Zor"
+          trunkLabel: "Sadece iskelet"
+          slashesLabel: "Duraklar"
+        improveWriting:
+          name: "Yazıyı iyileştir"
+          description: "Bir öğretmen gibi hataları ve doğal olmayan ifadeleri işaretler, metni duruma göre düzeltir"
+          fieldSetting: "Bağlam"
+          fieldAnnotations: "İşaretler"
+          fieldImproved: "Düzeltilmiş metin"
+          fieldSummary: "Özet"
+          types:
+            spelling: "Yazım"
+            grammar: "Dil bilgisi"
+            punctuation: "Noktalama"
+            wordChoice: "Sözcük seçimi"
+            logic: "Mantık"
+            unnatural: "Doğal değil"
+            register: "Üslup"
+            clarity: "Açıklık"
+            good: "İyi seçim"
+          tiers:
+            error: "Hata"
+            awkward: "Pürüzlü"
+            good: "İyi"
+          hideFixesLabel: "Düzeltmeleri gizle"
+          hiddenHintLabel: "Önce kendiniz düzeltmeyi deneyin."
+          showImprovedLabel: "Göster"
+          improvedLabel: "Düzeltilmiş metin"
+          copyLabel: "Kopyala"
+          unchangedLabel: "Değiştirilecek bir şey yok"
+          removeLabel: "sil"
+        blank:
+          prompt: |-
+            ## Girdi
+            Seçim: {{selection}}
+            Paragraflar: {{paragraphs}}
+            Hedef dil: {{targetLanguage}}
       errors:
         nameRequired: Ad gerekli
         duplicateName: 'Yinelenen eylem adı "$1"'
@@ -895,6 +1155,9 @@ options:
         range:
           main: Ana içerik
           all: Tüm içerik
+      translateTitle:
+        title: Sekme başlığını çevir
+        description: Tarayıcı sekmesinde görünen sayfa başlığını da çevirir. Orijinal başlığı korumak için devre dışı bırakın.
     hoverTranslation:
       title: Üzerine gelme çevirisi
       enable:
@@ -1230,6 +1493,9 @@ options:
           description: Tüm önbelleğe alınmış AI bölümlendirme sonuçları silinecektir. AI bölümlendirme etkinleştirilmiş bir video oynatıldığında altyazılar yeniden işlenecektir.
   whatsNew:
     title: Yenilikler
+    postType:
+      promotion: Kampanya
+      update: Güncelleme
   rateUs:
     title: Bizi Değerlendirin
   configMigration:
@@ -1271,6 +1537,8 @@ translation:
   autoModeSameLanguage: Algılanan dil '$1' hedef dille aynı
   extensionContextInvalidated: Uzantı güncellendi. Bu sayfayı yenileyip tekrar deneyin.
 speak:
+  languageDetectionFallback: Yerel dil algılamaya geçildi
+  languageDetectionSettingsHint: Ayarlardan kullanılabilir bir LLM veya yerel algılamayı seçin.
   fetchingAudio: Ses oluşturuluyor...
   playingAudio: Ses çalınıyor...
   failedToGenerateSpeech: Konuşma oluşturulamadı
@@ -1283,6 +1551,7 @@ action:
   regenerate: Yeniden oluştur
   viewContextDetails: Bağlam
   customizeCustomAction: $1 eylemini özelleştir
+  customActionLayoutFallback: Bu sonuç kendi düzeninde gösterilemediği için sade görünümde gösteriliyor.
   saveToNotebase: Notebase'e Kaydet
   saveToNotebaseSaving: Kaydediliyor...
   saveToNotebaseSuccess: Notebase'e kaydedildi
@@ -1318,6 +1587,11 @@ action:
   translation: Çeviri
   speak: Oku
   playing: Çalınıyor
+  moreActions: Diğer eylemler
+  pinToToolbar: Araç çubuğuna sabitle
+  unpinFromToolbar: Araç çubuğundan kaldır
+  dragToReorder: Sıralamak için sürükleyin
+  addCustomAction: Özel AI eylemi ekle
 noteSuggestion:
   title: Kaydetmek isteyebilirsiniz
   description: Notebase'inize kaydetmek istediğiniz kelimeleri seçin ve dilediğiniz zaman tekrarlayın.

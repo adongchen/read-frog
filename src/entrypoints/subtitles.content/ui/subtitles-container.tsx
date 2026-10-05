@@ -12,7 +12,7 @@ import { SubtitlesView } from "./subtitles-view"
 import { useSubtitlesCustomCSS } from "./use-subtitles-custom-css"
 
 export function SubtitlesContainer() {
-  const { subtitle, stateData, isVisible } = useAtomValue(subtitlesDisplayAtom)
+  const { stateData, isVisible } = useAtomValue(subtitlesDisplayAtom)
   const showState = useAtomValue(subtitlesShowStateAtom)
   const showContent = useAtomValue(subtitlesShowContentAtom)
   const { embedded } = useSubtitlesUI()
@@ -29,7 +29,7 @@ export function SubtitlesContainer() {
         {isVisible && (
           <>
             <StaticSubtitleOverlayProvider>
-              <SubtitlesView showContent={showContent} subtitle={subtitle} />
+              <SubtitlesView showContent={showContent} />
             </StaticSubtitleOverlayProvider>
             <StateMessage state={showState} message={stateData?.message} />
           </>

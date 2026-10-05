@@ -3,13 +3,27 @@ import type { SelectionSession } from "../atoms"
 import type { SelectionPopoverActions } from "@/components/ui/selection-popover"
 import { useAtomValue, useSetAtom } from "jotai"
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { CustomActionContent } from "@/components/custom-action/custom-action-content"
+import { CustomActionToolButton } from "@/components/custom-action/custom-action-tool-button"
+import { isSaveToNotebaseDialogOpenAtom } from "@/components/custom-action/save-to-notebase-dialog-atom"
+import { SaveToNotebaseDialogHost } from "@/components/custom-action/save-to-notebase-dialog-host"
+import {
+  buildCustomActionExecutionPlan,
+  useCustomActionExecution,
+  useCustomActionWebPageContext,
+} from "@/components/custom-action/use-custom-action-execution"
 import { useHostedAiProviderOptions } from "@/components/llm-providers/use-hosted-ai-provider-options"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { SelectionPopover } from "@/components/ui/selection-popover"
+import { createSelectionToolbarPrecheckError } from "@/components/ui/selection-popover/inline-error"
+import { SelectionToolbarErrorAlert } from "@/components/ui/selection-popover/selection-toolbar-error-alert"
+import { SelectionToolbarFooterContent } from "@/components/ui/selection-popover/selection-toolbar-footer-content"
+import { SelectionToolbarTitleContent } from "@/components/ui/selection-popover/selection-toolbar-title-content"
 import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
 import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
 import { classifyResolvedProvider, UNKNOWN_FEATURE_PROVIDER } from "@/utils/analytics-provider"
 import { configFieldsAtomMap, writeConfigAtom } from "@/utils/atoms/config"
+import { getSourceDocumentTitle } from "@/utils/content/document-title"
 import { findSelectionToolbarAction, patchSelectionToolbarAction } from "@/utils/custom-actions"
 import { onMessage } from "@/utils/message"
 import {
@@ -17,9 +31,6 @@ import {
   resolveProviderRefForCapability,
 } from "@/utils/providers/provider-registry"
 import { shadowWrapper } from "../.."
-import { SelectionToolbarErrorAlert } from "../../components/selection-toolbar-error-alert"
-import { SelectionToolbarFooterContent } from "../../components/selection-toolbar-footer-content"
-import { SelectionToolbarTitleContent } from "../../components/selection-toolbar-title-content"
 import { normalizeSelectedText } from "../../utils"
 import {
   contextAtom,
@@ -27,18 +38,8 @@ import {
   selectionAtom,
   selectionSessionAtom,
 } from "../atoms"
-import { createSelectionToolbarPrecheckError } from "../inline-error"
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
-import { CustomActionContent } from "./custom-action-content"
-import { CustomActionToolButton } from "./custom-action-tool-button"
-import { isSaveToNotebaseDialogOpenAtom } from "./save-to-notebase-dialog-atom"
-import { SaveToNotebaseDialogHost } from "./save-to-notebase-dialog-host"
 import { SaveToNotionButton } from "./save-to-notion-button"
-import {
-  buildCustomActionExecutionPlan,
-  useCustomActionExecution,
-  useCustomActionWebPageContext,
-} from "./use-custom-action-execution"
 
 interface SelectionCustomActionPendingOpenRequest {
   actionId: string
@@ -117,7 +118,7 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
     return activeSession?.contextSnapshot.text || cleanSelection
   }, [activeSession?.contextSnapshot.text, cleanSelection])
   const webPageContext = useCustomActionWebPageContext(isOpen, popoverSessionKey)
-  const titleText = (webPageContext?.webTitle ?? document.title) || null
+  const titleText = (webPageContext?.webTitle ?? getSourceDocumentTitle()) || null
   const activeAction = useMemo(() => {
     if (!activeActionId) {
       return null
@@ -162,6 +163,12 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
   const displayedIsRunning =
     (isOpen && webPageContext === undefined) || (executionPlan.executionContext ? isRunning : false)
   const displayedThinking = executionPlan.executionContext ? thinking : null
+  const layoutStatus = displayedIsRunning ? "streaming" : displayedError ? "error" : "done"
+  // The layout's ctx mirrors the prompt tokens of the run on screen; before
+  // there is one (precheck, page context still loading) it falls back to the
+  // same sources those tokens are built from.
+  const layoutSelection = executionPlan.executionContext?.promptTokens.selection ?? cleanSelection
+  const layoutTargetCode = executionPlan.executionContext?.targetCode ?? language.targetCode
 
   const resetPopoverSession = useCallback((options?: { clearAnchor?: boolean }) => {
     setActiveSession(null)
@@ -265,6 +272,7 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
           action_id: actionId,
           ...UNKNOWN_FEATURE_PROVIDER,
           outcome: "failure",
+          failure_reason: "precheck",
         })
         toastManager.add({ type: "error", title: nextError.description })
         return
@@ -284,6 +292,7 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
             resolveProviderRefForCapability("customAction", providersConfig, action.providerId),
           ),
           outcome: "failure",
+          failure_reason: "precheck",
         })
         toastManager.add({ type: "error", title: nextError.description })
         return
@@ -352,6 +361,7 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
       ...(activeAction ? { action_name: activeAction.name } : {}),
       ...classifyResolvedProvider(customActionRequest.provider),
       outcome: "failure",
+      failure_reason: "precheck",
     })
   }, [
     activeAction,
@@ -403,8 +413,10 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
             ref={bodyRef}
           >
             <CustomActionContent
-              isRunning={displayedIsRunning}
-              outputSchema={activeAction?.outputSchema ?? []}
+              action={activeAction}
+              status={layoutStatus}
+              selection={layoutSelection}
+              targetCode={layoutTargetCode}
               selectionContent={selectionText}
               value={displayedResult}
               thinking={displayedThinking}
