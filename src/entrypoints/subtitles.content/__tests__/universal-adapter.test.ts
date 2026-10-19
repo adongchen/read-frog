@@ -54,6 +54,7 @@ function createAdapter(fetchResult: Array<{ text: string; start: number; end: nu
 
   const adapter = new UniversalVideoAdapter({
     config: {
+      platform: "youtube",
       selectors: {
         video: "video",
         playerContainer: ".player",
@@ -258,6 +259,18 @@ describe("universalVideoAdapter", () => {
     attachScheduler(adapter, true)
 
     await expect((adapter as any).startTranslation()).resolves.toBe(false)
+  })
+
+  // Netflix answers the track check with a round trip to the page, which can take seconds.
+  it("starts a fresh load without waiting on the fetcher's track check", async () => {
+    const { adapter, subtitlesFetcher } = createAdapter([{ text: "x", start: 0, end: 1 }])
+    subtitlesFetcher.shouldUseSameTrack.mockReturnValue(new Promise(() => {}))
+    subtitlesFetcher.fetch.mockRejectedValue(new Error("boom"))
+    attachScheduler(adapter, true)
+
+    void (adapter as any).startTranslation()
+
+    await vi.waitFor(() => expect(subtitlesFetcher.fetch).toHaveBeenCalledTimes(1))
   })
 
   // The loading state has no auto-hide of its own, so a wall that only raises a
@@ -592,7 +605,9 @@ describe("universalVideoAdapter", () => {
   it("auto-starts subtitles for a video that arrives with the learning panel open", async () => {
     const { adapter } = createAdapter([{ text: "hello", start: 0, end: 500 }])
     attachScheduler(adapter, false)
-    mocks.getLocalConfig.mockResolvedValue({ videoSubtitles: { autoStart: false } })
+    mocks.getLocalConfig.mockResolvedValue({
+      videoSubtitles: { autoStart: { youtube: false, xcom: false, netflix: false } },
+    })
     const toggleSpy = vi
       .spyOn(adapter as any, "toggleSubtitlesWithSource")
       .mockImplementation(() => undefined)
@@ -603,10 +618,42 @@ describe("universalVideoAdapter", () => {
     expect(toggleSpy).toHaveBeenCalledExactlyOnceWith(true, "auto")
   })
 
+  it("auto-starts subtitles when this platform's switch is on", async () => {
+    const { adapter } = createAdapter([{ text: "hello", start: 0, end: 500 }])
+    attachScheduler(adapter, false)
+    mocks.getLocalConfig.mockResolvedValue({
+      videoSubtitles: { autoStart: { youtube: true, xcom: false, netflix: false } },
+    })
+    const toggleSpy = vi
+      .spyOn(adapter as any, "toggleSubtitlesWithSource")
+      .mockImplementation(() => undefined)
+
+    await (adapter as any).tryAutoStartSubtitles()
+
+    expect(toggleSpy).toHaveBeenCalledExactlyOnceWith(true, "auto")
+  })
+
+  it("ignores the switches of other platforms", async () => {
+    const { adapter } = createAdapter([{ text: "hello", start: 0, end: 500 }])
+    attachScheduler(adapter, false)
+    mocks.getLocalConfig.mockResolvedValue({
+      videoSubtitles: { autoStart: { youtube: false, xcom: true, netflix: true } },
+    })
+    const toggleSpy = vi
+      .spyOn(adapter as any, "toggleSubtitlesWithSource")
+      .mockImplementation(() => undefined)
+
+    await (adapter as any).tryAutoStartSubtitles()
+
+    expect(toggleSpy).not.toHaveBeenCalled()
+  })
+
   it("leaves subtitles off when neither autoStart nor the learning panel asks", async () => {
     const { adapter } = createAdapter([{ text: "hello", start: 0, end: 500 }])
     attachScheduler(adapter, false)
-    mocks.getLocalConfig.mockResolvedValue({ videoSubtitles: { autoStart: false } })
+    mocks.getLocalConfig.mockResolvedValue({
+      videoSubtitles: { autoStart: { youtube: false, xcom: false, netflix: false } },
+    })
     const toggleSpy = vi
       .spyOn(adapter as any, "toggleSubtitlesWithSource")
       .mockImplementation(() => undefined)

@@ -1,6 +1,6 @@
 name: Read Frog
-extName: Read Frog - Traduce y aprende
-extDescription: Read Frog es una extensión de navegador de código abierto diseñada para ayudarte a aprender idiomas en profundidad desde cualquier sitio web.
+extName: "Read Frog - Traducción con IA y flashcards"
+extDescription: "Traducción bilingüe con IA para webs y subtítulos de YouTube, Netflix y X. Guarda palabras nuevas y repásalas con flashcards."
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: Iniciar sesión
@@ -522,7 +522,7 @@ options:
         description: Mejora Read Frog ayudándonos a localizar errores, pulir la interfaz y más
   shortcuts:
     title: Atajos
-    pageDescription: Define las teclas que activan la traducción mientras lees.
+    pageDescription: Define las teclas que traducen, leen en voz alta y ejecutan acciones AI mientras lees.
     setShortcut: Configurar atajo
     pageTranslation:
       title: Traducción de la página
@@ -537,11 +537,22 @@ options:
       title: Traducción de subtítulos
       description: Activa o desactiva los subtítulos traducidos del vídeo.
     nodeTranslation:
-      title: Traducción de párrafo
+      title: Traducción al pasar el cursor
       description: Pasa el cursor o mantén pulsado un párrafo para traducir solo ese.
+      customDescription: Pulsa estas teclas con el cursor sobre un párrafo para traducirlo.
     translationHub:
       title: Centro de traducción
       description: Abre el Centro de traducción en una pestaña nueva.
+    selectionSpeak:
+      title: "Leer la selección en voz alta"
+      description: "Lee en voz alta el texto seleccionado. Vuelve a pulsar para detener."
+    actions:
+      title: "Acciones AI"
+      description: "Ejecuta una acción AI sobre el texto seleccionado. Las acciones personalizadas no tienen atajo hasta que les asignes uno aquí."
+    turnedOff: "Está desactivado, así que este atajo no hace nada hasta que lo vuelvas a activar."
+    turnOn: "Activar"
+    clash: "Mismo atajo que «$1». Cambia uno de ellos."
+    taken: "«$2» ya usa $1."
   overlayTools:
     title: Herramientas superpuestas
   inputTranslation:
@@ -697,6 +708,8 @@ options:
         save: Guardar
         defaultFieldName: Resultado
         fieldNamePlaceholder: Nombre del campo
+        selectionField: "Texto seleccionado"
+        selectionFieldDescription: "El texto que seleccionaste, guardado tal cual. La IA no lo escribe."
         autoFieldPrefix: Campo
         addFieldDialog:
           title: Añadir campo de salida
@@ -751,6 +764,8 @@ options:
             condition: Muestra el contenido solo cuando el campo tiene un valor.
             loop: Se repite para cada campo, en orden. Puedes usar f.name, f.value y f.type.
             speak: Cualquier elemento con data-speak lee en voz alta el valor (o su propio texto si el valor está vacío) cuando la respuesta termina.
+            speakLang: data-speak-lang indica el idioma de lectura (un código como es o en-US) para usar la voz de ese idioma. Sin él, el idioma se detecta, algo que suele fallar con una sola palabra.
+            speakAutoplay: Un elemento con data-speak-autoplay se lee en voz alta por sí solo cuando la respuesta termina. Solo suena el primero.
             status: Aplica estilos según el estado. El data-status del contenedor es streaming, done o error.
             filters: newline_to_br conserva los saltos de línea (úsalo al final); lines divide el texto en una lista de líneas.
             styles: El CSS de un bloque <style> solo se aplica dentro de este resultado. Los colores --rf-* siguen los temas claro y oscuro.
@@ -919,6 +934,7 @@ options:
         sentenceAnalysis:
           name: "Análisis de oraciones"
           description: "Marca una oración larga como un profesor: su núcleo, cada cláusula y lo que la hace difícil"
+          fieldSentence: "Oración"
           fieldAnnotations: "Anotaciones"
           fieldTranslation: "Traducción"
           roles:
@@ -984,6 +1000,7 @@ options:
         improveWriting:
           name: "Mejorar escritura"
           description: "Marca errores y expresiones poco naturales como un profesor, y los corrige según la situación"
+          fieldOriginal: "Versión original"
           fieldSetting: "Contexto"
           fieldAnnotations: "Anotaciones"
           fieldImproved: "Versión mejorada"
@@ -1382,7 +1399,7 @@ options:
       title: Aspectos básicos
       enable:
         title: Activar subtítulos de video
-        description: Añade un botón de traducción a los controles del reproductor. Por ahora solo funciona en YouTube.
+        description: Añade un botón de traducción a los controles del reproductor en YouTube, X y Netflix.
       autoStart:
         title: Traducir al abrir el video
         description: Empieza a traducir en cuanto se carga el video, sin pulsar el botón.
@@ -1587,6 +1604,8 @@ action:
   updatePayment: Actualizar pago
   openCustomActions: Abrir Custom AI Actions
   openNotebase: Abrir Notebase
+  reviewDueOne: "$1 tarjeta por repasar"
+  reviewDueOther: "$1 tarjetas por repasar"
   contextDetailsTitleLabel: Título
   contextDetailsParagraphsLabel: Párrafos
   translation: Traducción
@@ -1655,9 +1674,10 @@ subtitles:
     httpUnknown: Error HTTP $1
     invalidResponse: Formato de respuesta de subtítulos de Youtube no válido
     networkError: Se produjo un error de red al obtener subtítulos
-    fetchSubTimeout: Se agotó el tiempo al obtener subtítulos de youtube
+    fetchSubTimeout: Se agotó el tiempo al obtener subtítulos
     buttonNotFound: Botón de subtítulos no encontrado
     noSubtitlesFound: No hay subtítulos disponibles para este video
+    trackFileNotLoaded: No se pudieron cargar los subtítulos; intenta actualizar la página
     videoNotFound: Elemento de video no encontrado
     controlsBarNotFound: Barra de controles no encontrada
     aiRateLimited: Demasiadas solicitudes, inténtalo de nuevo más tarde
@@ -1696,6 +1716,7 @@ hotkey:
   shift: Mayús
   backtick: Acento grave
   clickAndHold: Hacer clic y mantener
+  custom: Atajo personalizado
 translationHub:
   searchLanguages: Buscar idiomas...
   noLanguagesFound: No se encontraron idiomas

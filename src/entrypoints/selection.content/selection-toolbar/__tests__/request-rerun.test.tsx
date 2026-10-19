@@ -15,6 +15,7 @@ import { isLLMProviderConfig } from "@/types/config/provider"
 import { configAtom } from "@/utils/atoms/config"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "@/utils/constants/config"
 import { getBuiltInDictionaryAction } from "@/utils/custom-actions"
+import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
 import { buildContextSnapshot, createRangeSnapshot, normalizeSelectedText } from "../../utils"
 import { setSelectionStateAtom } from "../atoms"
 import { SelectionCustomActionProvider } from "../custom-action-button/provider"
@@ -31,23 +32,9 @@ const getOrCreateWebPageContextMock = vi.fn<(...args: any[]) => any>().mockResol
 const getOrGenerateWebPageSummaryMock = vi.fn<(...args: any[]) => any>()
 const toastAddMock = vi.fn<(...args: any[]) => any>()
 const onMessageMock = vi.fn<(...args: any[]) => any>()
-const hotkeyRegisterMock = vi.fn<(...args: any[]) => any>()
-const hotkeyUnregisterMock = vi.fn<(...args: any[]) => any>()
+const maybeFireNoteSuggestionMock = vi.fn<(...args: any[]) => any>()
 const originalGetSelection = window.getSelection
 const DEFAULT_DICTIONARY_ACTION = getBuiltInDictionaryAction(DEFAULT_CONFIG.selectionToolbar)
-
-vi.mock("@tanstack/hotkeys", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/hotkeys")>()
-
-  return {
-    ...actual,
-    HotkeyManager: {
-      getInstance: () => ({
-        register: hotkeyRegisterMock,
-      }),
-    },
-  }
-})
 
 vi.mock("@/utils/auth/auth-client", () => ({
   authClient: {
@@ -355,6 +342,21 @@ vi.mock("@/utils/host/translate/webpage-summary", () => ({
   getOrGenerateWebPageSummary: (...args: unknown[]) => getOrGenerateWebPageSummaryMock(...args),
 }))
 
+// The note suggestion's own request is not under test here, only what a
+// translation run hands it.
+vi.mock("../note-suggestion/use-note-suggestion", () => {
+  const noop = () => {}
+  return {
+    useNoteSuggestion: () => ({
+      suggestion: null,
+      maybeFire: (...args: unknown[]) => maybeFireNoteSuggestionMock(...args),
+      cancel: noop,
+      resetSession: noop,
+      markShownOnce: noop,
+    }),
+  }
+})
+
 vi.mock("@/components/ui/base-ui/toast", () => ({
   toastManager: {
     add: (...args: unknown[]) => toastAddMock(...args),
@@ -463,17 +465,31 @@ function getRegisteredMessageHandler(name: string): (message: { data: unknown })
   return registration[1] as (message: { data: unknown }) => void
 }
 
-async function getRegisteredShortcutCallback(shortcut = "Alt+T") {
-  await waitFor(() => {
-    expect(hotkeyRegisterMock.mock.calls.some((call) => call[0] === shortcut)).toBe(true)
+// Presses `shortcut` ("Alt+Shift+D") on the page, as the browser fires it, and returns the
+// event: a shortcut that ran claims it (default prevented).
+function pressShortcut(shortcut = "Alt+T") {
+  const parts = shortcut.split("+")
+  const key = parts.at(-1)!
+  const event = new KeyboardEvent("keydown", {
+    key: parts.includes("Shift") ? key.toUpperCase() : key.toLowerCase(),
+    code: `Key${key.toUpperCase()}`,
+    altKey: parts.includes("Alt"),
+    shiftKey: parts.includes("Shift"),
+    ctrlKey: parts.includes("Control"),
+    metaKey: parts.includes("Meta"),
+    bubbles: true,
+    cancelable: true,
   })
+  document.body.dispatchEvent(event)
+  return event
+}
 
-  const registration = hotkeyRegisterMock.mock.calls.findLast((call) => call[0] === shortcut)
-  if (!registration) {
-    throw new Error(`Shortcut not registered: ${shortcut}`)
-  }
-
-  return registration[1] as () => void
+function pressShortcutInAct(shortcut?: string) {
+  let event!: KeyboardEvent
+  act(() => {
+    event = pressShortcut(shortcut)
+  })
+  return event
 }
 
 function createRect({
@@ -608,9 +624,6 @@ async function openTooltip(trigger: HTMLElement) {
 
 describe("selection toolbar requests", () => {
   beforeEach(() => {
-    hotkeyRegisterMock.mockReturnValue({
-      unregister: hotkeyUnregisterMock,
-    })
     getOrCreateWebPageContextMock.mockResolvedValue(null)
     getOrGenerateWebPageSummaryMock.mockResolvedValue(undefined)
   })
@@ -1040,6 +1053,31 @@ describe("selection toolbar requests", () => {
     expect(screen.getByTestId("translation-result").textContent).toBe("Selected text")
   })
 
+  // A note keeps the selection as a custom action run keeps it. Translation
+  // prepares its own copy, which drops invisible joiners such as the one that
+  // holds an emoji sequence together.
+  it("hands the note suggestion the selection as a custom action run saves it", async () => {
+    translateTextCoreMock.mockResolvedValue("I am a coder.")
+    const coder = String.fromCodePoint(0x1f469, 0x200d, 0x1f4bb)
+    const selected = `I am a ${coder}.`
+    const config = cloneConfig(DEFAULT_CONFIG)
+    const store = createStore()
+    store.set(configAtom, config)
+    setSelectionState(store, { text: selected })
+    renderWithProviders(<TranslateButton />, store)
+
+    fireEvent.click(screen.getByRole("button", { name: "action.translation" }))
+
+    await waitFor(() => {
+      expect(maybeFireNoteSuggestionMock).toHaveBeenCalledTimes(1)
+    })
+    const input = maybeFireNoteSuggestionMock.mock.calls[0]![0]
+    expect(input.savedSelectionText).toBe(normalizeSelectedText(selected))
+    expect(input.savedSelectionText).toContain(coder)
+    expect(input.selectionText).toBe(prepareTranslationText(selected))
+    expect(input.selectionText).not.toContain(coder)
+  })
+
   it("opens selection translation from the context menu and tracks the context-menu surface", async () => {
     translateTextCoreMock.mockResolvedValue("Context menu result")
     getOrCreateWebPageContextMock.mockResolvedValue(null)
@@ -1183,7 +1221,7 @@ describe("selection toolbar requests", () => {
     setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
     renderWithProviders(<TranslateButton />, store)
 
-    const shortcutCallback = await getRegisteredShortcutCallback()
+    const shortcutCallback = () => pressShortcut()
 
     await act(async () => {
       shortcutCallback()
@@ -1227,7 +1265,7 @@ describe("selection toolbar requests", () => {
 
     expect(screen.queryByRole("button", { name: "action.translation" })).toBeNull()
 
-    const shortcutCallback = await getRegisteredShortcutCallback()
+    const shortcutCallback = () => pressShortcut()
 
     await act(async () => {
       shortcutCallback()
@@ -1248,35 +1286,65 @@ describe("selection toolbar requests", () => {
     store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
     renderWithProviders(<TranslateButton />, store)
 
-    const shortcutCallback = await getRegisteredShortcutCallback()
+    let event!: KeyboardEvent
 
     act(() => {
-      shortcutCallback()
+      event = pressShortcut()
     })
 
     expect(translateTextCoreMock).not.toHaveBeenCalled()
     expect(toastAddMock).not.toHaveBeenCalled()
+    // The page gets the key as if there were no shortcut on it.
+    expect(event.defaultPrevented).toBe(false)
   })
 
-  it("does not register an empty or invalid selection translation shortcut", () => {
+  it("leaves the selection translation key to the page while Translate is turned off", async () => {
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Selected text inside a paragraph."
+    document.body.appendChild(paragraph)
+
+    const config = cloneConfig(DEFAULT_CONFIG)
+    config.selectionToolbar.features.translate.enabled = false
+    const store = createStore()
+    store.set(configAtom, config)
+    setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
+    renderWithProviders(<TranslateButton />, store)
+
+    let event!: KeyboardEvent
+    act(() => {
+      event = pressShortcut()
+    })
+    await act(() => Promise.resolve())
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(translateTextCoreMock).not.toHaveBeenCalled()
+  })
+
+  it("binds no key for an empty or invalid selection translation shortcut", () => {
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Selected text inside a paragraph."
+    document.body.appendChild(paragraph)
+
     const emptyShortcutConfig = cloneConfig(DEFAULT_CONFIG)
     emptyShortcutConfig.selectionToolbar.features.translate.shortcut = ""
     const emptyStore = createStore()
     emptyStore.set(configAtom, emptyShortcutConfig)
+    setSelectionState(emptyStore, { text: "Selected text", range: createRangeFor(paragraph) })
     const emptyView = renderWithProviders(<TranslateButton />, emptyStore)
-    expect(hotkeyRegisterMock).not.toHaveBeenCalled()
+    expect(pressShortcutInAct("Alt+T").defaultPrevented).toBe(false)
     emptyView.unmount()
 
     cleanup()
-    hotkeyRegisterMock.mockClear()
 
     const invalidShortcutConfig = cloneConfig(DEFAULT_CONFIG)
     invalidShortcutConfig.selectionToolbar.features.translate.shortcut = "T"
     const invalidStore = createStore()
     invalidStore.set(configAtom, invalidShortcutConfig)
+    setSelectionState(invalidStore, { text: "Selected text", range: createRangeFor(paragraph) })
     renderWithProviders(<TranslateButton />, invalidStore)
 
-    expect(hotkeyRegisterMock).not.toHaveBeenCalled()
+    expect(pressShortcutInAct("T").defaultPrevented).toBe(false)
+    expect(translateTextCoreMock).not.toHaveBeenCalled()
   })
 
   it("positions shortcut selection translation near the selected range", async () => {
@@ -1304,7 +1372,7 @@ describe("selection toolbar requests", () => {
     ])
 
     try {
-      const shortcutCallback = await getRegisteredShortcutCallback()
+      const shortcutCallback = () => pressShortcut()
 
       await act(async () => {
         shortcutCallback()
@@ -1349,7 +1417,7 @@ describe("selection toolbar requests", () => {
     const restoreCreateRange = mockLiveRangeRects([])
 
     try {
-      const shortcutCallback = await getRegisteredShortcutCallback()
+      const shortcutCallback = () => pressShortcut()
 
       await act(async () => {
         shortcutCallback()
@@ -1547,7 +1615,7 @@ describe("selection toolbar requests", () => {
     renderWithProviders(<TranslateButton />, store)
 
     await act(async () => {
-      ;(await getRegisteredShortcutCallback())()
+      pressShortcut()
       await Promise.resolve()
     })
 
@@ -1572,7 +1640,7 @@ describe("selection toolbar requests", () => {
     })
 
     await act(async () => {
-      ;(await getRegisteredShortcutCallback())()
+      pressShortcut()
       await Promise.resolve()
     })
 
@@ -1610,7 +1678,7 @@ describe("selection toolbar requests", () => {
     setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
     renderWithProviders(<TranslateButton />, store)
 
-    const shortcutCallback = await getRegisteredShortcutCallback()
+    const shortcutCallback = () => pressShortcut()
 
     await act(async () => {
       shortcutCallback()
@@ -1798,6 +1866,147 @@ describe("selection toolbar requests", () => {
         action_name: action.name,
       }),
     )
+  })
+
+  it("opens a custom action from its shortcut and tracks the shortcut surface", async () => {
+    streamBackgroundStructuredObjectMock.mockResolvedValue(
+      createStructuredObjectSnapshot({ summary: "Shortcut result" }),
+    )
+
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Selected text inside a paragraph."
+    document.body.appendChild(paragraph)
+
+    const store = createStore()
+    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
+    setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
+    renderWithProviders(<SelectionToolbarPinnedItems />, store)
+
+    const action = DEFAULT_DICTIONARY_ACTION
+    let event!: KeyboardEvent
+
+    await act(async () => {
+      event = pressShortcut("Alt+Shift+D")
+      await Promise.resolve()
+    })
+
+    expect(event.defaultPrevented).toBe(true)
+    await waitFor(() => {
+      expect(screen.getByText('{"summary":"Shortcut result"}')).toBeInTheDocument()
+    })
+
+    const { sendMessage } = await import("@/utils/message")
+    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
+      "trackFeatureUsedEvent",
+      expect.objectContaining({
+        feature: "custom_ai_action",
+        surface: "shortcut",
+        outcome: "success",
+        action_id: action.id,
+      }),
+    )
+  })
+
+  it("claims a key it runs ahead of the page's own handlers", () => {
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Selected text inside a paragraph."
+    document.body.appendChild(paragraph)
+    const pageHandler = vi.fn<(event: KeyboardEvent) => void>()
+    document.addEventListener("keydown", pageHandler)
+    document.body.addEventListener("keydown", pageHandler)
+
+    try {
+      const store = createStore()
+      store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
+      setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
+      renderWithProviders(<SelectionToolbarPinnedItems />, store)
+
+      expect(pressShortcutInAct("Alt+Shift+D").defaultPrevented).toBe(true)
+      expect(pageHandler).not.toHaveBeenCalled()
+    } finally {
+      document.removeEventListener("keydown", pageHandler)
+      document.body.removeEventListener("keydown", pageHandler)
+    }
+  })
+
+  it("acts on the selection the key is pressed on, made or changed with the keyboard", async () => {
+    streamBackgroundStructuredObjectMock.mockResolvedValue(
+      createStructuredObjectSnapshot({ summary: "Keyboard selection result" }),
+    )
+    const recorded = document.createElement("p")
+    recorded.textContent = "Text selected with the mouse earlier."
+    const live = document.createElement("p")
+    live.textContent = "Text selected with Shift and the arrow keys."
+    document.body.append(recorded, live)
+
+    const store = createStore()
+    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
+    // The toolbar recorded a mouse selection; the keyboard has since moved it.
+    setSelectionState(store, {
+      text: "Text selected with the mouse earlier.",
+      range: createRangeFor(recorded),
+    })
+    const selection = window.getSelection()!
+    selection.removeAllRanges()
+    selection.addRange(createRangeFor(live))
+    renderWithProviders(<SelectionToolbarPinnedItems />, store)
+
+    try {
+      expect(pressShortcutInAct("Alt+Shift+D").defaultPrevented).toBe(true)
+      await waitFor(() => {
+        expect(screen.getByText('{"summary":"Keyboard selection result"}')).toBeInTheDocument()
+      })
+      const paragraphs = screen.getByTestId("footer-paragraphs").textContent
+      expect(paragraphs).toContain("Text selected with Shift and the arrow keys.")
+      expect(paragraphs).not.toContain("Text selected with the mouse earlier.")
+    } finally {
+      selection.removeAllRanges()
+    }
+  })
+
+  it("leaves a custom action's key to the page when nothing is selected", async () => {
+    const store = createStore()
+    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
+    renderWithProviders(<SelectionToolbarPinnedItems />, store)
+
+    let event!: KeyboardEvent
+
+    act(() => {
+      event = pressShortcut("Alt+Shift+D")
+    })
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(streamBackgroundStructuredObjectMock).not.toHaveBeenCalled()
+    expect(toastAddMock).not.toHaveBeenCalled()
+  })
+
+  it("binds keys only for the enabled actions that have one", async () => {
+    const config = cloneConfig(DEFAULT_CONFIG)
+    config.selectionToolbar.builtInActions.dictionary.enabled = false
+    const { shortcut: _shortcut, ...withoutKey } = DEFAULT_DICTIONARY_ACTION
+    config.selectionToolbar.customActions = [
+      { ...withoutKey, id: "custom-with-key", name: "With key", shortcut: "Alt+Shift+K" },
+      { ...withoutKey, id: "custom-without-key", name: "Without key" },
+    ]
+    await fakeBrowser.storage.local.set({ [CONFIG_STORAGE_KEY]: config })
+
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Selected text inside a paragraph."
+    document.body.appendChild(paragraph)
+
+    try {
+      const store = createStore()
+      store.set(configAtom, config)
+      setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
+      renderWithProviders(<SelectionToolbarPinnedItems />, store)
+
+      // Dictionary is off, so its key is the page's.
+      expect(pressShortcutInAct("Alt+Shift+D").defaultPrevented).toBe(false)
+      expect(pressShortcutInAct("Alt+Shift+K").defaultPrevented).toBe(true)
+      expect(pressShortcutInAct("Alt+Shift+G").defaultPrevented).toBe(true)
+    } finally {
+      await fakeBrowser.storage.local.remove(CONFIG_STORAGE_KEY)
+    }
   })
 
   it("renders a custom action footer tool button that opens the action options", async () => {

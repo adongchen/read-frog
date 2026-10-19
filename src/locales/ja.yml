@@ -1,6 +1,6 @@
-name: 読書カエル
-extName: 読書カエル - 翻訳して学ぶ
-extDescription: 読書カエルは、あらゆるウェブサイトから言語を深く学ぶために設計されたオープンソースのブラウザ拡張機能です。
+name: Read Frog
+extName: "Read Frog - AI対訳翻訳・二重字幕・単語帳"
+extDescription: "ウェブページと YouTube・Netflix・X の動画字幕を AI で対訳翻訳。知らない単語は保存して、フラッシュカードで復習できます。"
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: ログイン
@@ -54,7 +54,7 @@ popup:
   discord:
     tooltip: Discordに参加して開発者とつながり、新機能を先行体験しましょう
   blog:
-    notification: 読書カエルの最新情報
+    notification: Read Frog の最新情報
   aiSmartContext: AI スマートコンテキスト
   aiSmartContextDescription: ウェブページのコンテキストを使用して翻訳品質を向上させます。LLM翻訳プロバイダーが必要です。
   storeReview:
@@ -521,7 +521,7 @@ options:
         description: バグの特定や UI レイアウトの改善などを通じて Read Frog をより良くします
   shortcuts:
     title: ショートカット
-    pageDescription: 読みながら翻訳を実行するキーを設定します。
+    pageDescription: 読みながら翻訳・読み上げ・AI アクションを実行するキーを設定します。
     setShortcut: ショートカットを設定
     pageTranslation:
       title: ページ翻訳
@@ -536,11 +536,22 @@ options:
       title: 字幕翻訳
       description: 動画の翻訳字幕をオンまたはオフにします。
     nodeTranslation:
-      title: 段落翻訳
+      title: ホバー翻訳
       description: 段落にホバーまたは長押しすると、その段落だけ翻訳します。
+      customDescription: 段落にホバーしたままこのキーを押すと、その段落を翻訳します。
     translationHub:
       title: 翻訳ハブ
       description: 翻訳ハブを新しいタブで開きます。
+    selectionSpeak:
+      title: "選択範囲の読み上げ"
+      description: "選択したテキストを読み上げます。もう一度押すと停止します。"
+    actions:
+      title: "AI アクション"
+      description: "選択したテキストに AI アクションを実行します。カスタムアクションには最初はショートカットがないので、ここで設定してください。"
+    turnedOff: "この機能はオフのため、オンに戻すまでこのキーは何もしません。"
+    turnOn: "オンにする"
+    clash: "「$1」と同じキーです。どちらかを変更してください。"
+    taken: "$1 はすでに「$2」で使われています。"
   overlayTools:
     title: オーバーレイツール
   inputTranslation:
@@ -696,6 +707,8 @@ options:
         save: 保存
         defaultFieldName: 結果
         fieldNamePlaceholder: フィールド名
+        selectionField: "選択したテキスト"
+        selectionFieldDescription: "選択したテキストをそのまま保存します。AI は書きません。"
         autoFieldPrefix: フィールド
         addFieldDialog:
           title: 出力フィールドを追加
@@ -750,6 +763,8 @@ options:
             condition: フィールドに値があるときだけ中身を表示します。
             loop: すべてのフィールドについて順に繰り返します。f.name、f.value、f.type が使えます。
             speak: data-speak を付けた要素は、回答の完了後にその値（空なら要素自身のテキスト）を読み上げます。
+            speakLang: data-speak-lang で読み上げる言語（es、en-US など）を指定すると、その言語の音声で読み上げます。指定しない場合は言語を自動判定しますが、単語だけだとよく外れます。
+            speakAutoplay: data-speak-autoplay を付けた要素は、回答の完了後に自動で読み上げます。再生されるのは最初の 1 つだけです。
             status: 状態ごとにスタイルを設定します。ホストの data-status は streaming、done、error のいずれかです。
             filters: newline_to_br は改行を保持します（最後に置いてください）。lines はテキストを行のリストに分けます。
             styles: <style> ブロックの CSS はこの結果の中だけに適用されます。--rf-* の色はライト／ダークテーマに追従します。
@@ -916,6 +931,7 @@ options:
         sentenceAnalysis:
           name: "構文解析"
           description: "長い文を先生のように書き込み、骨組み・節・つまずきやすい所をひと目で示す"
+          fieldSentence: "文"
           fieldAnnotations: "注釈"
           fieldTranslation: "訳文"
           roles:
@@ -981,6 +997,7 @@ options:
         improveWriting:
           name: "文章添削"
           description: "先生のように添削：誤りや不自然な表現に印をつけ、場面に合った文に直します"
+          fieldOriginal: "修正前"
           fieldSetting: "場面"
           fieldAnnotations: "添削"
           fieldImproved: "修正後"
@@ -1377,7 +1394,7 @@ options:
       title: 基本設定
       enable:
         title: 動画字幕を有効にする
-        description: 動画プレーヤーのコントロールバーに翻訳ボタンを表示します。現在は YouTube のみ対応です。
+        description: YouTube、X、Netflix の動画プレーヤーのコントロールバーに翻訳ボタンを表示します。
       autoStart:
         title: 動画を開いたら翻訳する
         description: 動画の読み込みが終わり次第、ボタンを押さなくても字幕の翻訳を始めます。
@@ -1582,6 +1599,8 @@ action:
   updatePayment: 支払いを更新
   openCustomActions: Custom AI Actions を開く
   openNotebase: Notebase を開く
+  reviewDueOne: "$1 枚のカードが復習待ち"
+  reviewDueOther: "$1 枚のカードが復習待ち"
   contextDetailsTitleLabel: タイトル
   contextDetailsParagraphsLabel: 段落内容
   translation: 翻訳
@@ -1650,9 +1669,10 @@ subtitles:
     httpUnknown: HTTP エラー $1
     invalidResponse: YouTube字幕のレスポンス形式が無効です
     networkError: 字幕取得時にネットワークエラーが発生しました
-    fetchSubTimeout: YouTube字幕の取得がタイムアウトしました
+    fetchSubTimeout: 字幕の取得がタイムアウトしました
     buttonNotFound: 字幕ボタンが見つかりません
     noSubtitlesFound: この動画には字幕がありません
+    trackFileNotLoaded: 字幕を読み込めませんでした。ページを再読み込みしてみてください
     videoNotFound: 動画要素が見つかりません
     controlsBarNotFound: コントロールバーが見つかりません
     aiRateLimited: リクエストが多すぎます。後でもう一度お試しください
@@ -1691,6 +1711,7 @@ hotkey:
   shift: Shift
   backtick: バッククォート
   clickAndHold: クリックして長押し
+  custom: カスタムショートカット
 translationHub:
   searchLanguages: 言語を検索...
   noLanguagesFound: 言語が見つかりません

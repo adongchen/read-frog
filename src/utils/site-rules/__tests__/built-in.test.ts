@@ -86,6 +86,16 @@ describe("built-in site rules", () => {
     expect(resolveSiteRule(url, BUILT_IN_SITE_RULES, [], []).injectIntoIframes).toBeNull()
   })
 
+  it.each([
+    ["https://arxiv.org/html/2609.32423", true],
+    ["https://browse.arxiv.org/html/2310.06825", true],
+    ["https://ar5iv.labs.arxiv.org/html/2310.06825", true],
+    ["https://arxiv.org/abs/2609.32423", null],
+    ["https://example.com/article", null],
+  ])("resolves LaTeXML text box reflow on %s to %s", (url, expected) => {
+    expect(resolveSiteRule(url, BUILT_IN_SITE_RULES, [], []).reflowLatexmlTextBoxes).toBe(expected)
+  })
+
   it("resolves the inline atom defaults on any URL and folds them into preserve-text", () => {
     const resolved = resolveSiteRule("https://example.com/article", BUILT_IN_SITE_RULES, [], [])
     const atomSelectors = resolved.atomSelector?.split(",") ?? []
@@ -249,6 +259,68 @@ describe("built-in site rules", () => {
     expect(resolved.injectedCss).toContain("white-space: normal !important")
     expect(resolved.injectedCss).toContain("overflow: visible !important")
     expect(resolved.injectedCss).toContain("text-overflow: clip !important")
+  })
+
+  it("keeps Kaggle guide translations in flow while preserving card link overlays and inline atoms", () => {
+    const resolved = resolveSiteRule(
+      "https://www.kaggle.com/learn-guide/kaggle-competitions",
+      BUILT_IN_SITE_RULES,
+      [],
+      [],
+    )
+    const style = document.createElement("style")
+    // Kaggle uses empty spans to stretch a card's link over its whole surface.
+    // The same broad selector also catches our wrapper, content and spacer.
+    style.textContent = `
+      .learnGuide span {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: 1;
+      }
+      ${resolved.injectedCss}
+    `
+    const fixture = document.createElement("div")
+    fixture.className = "learnGuide"
+    fixture.innerHTML = `
+      <a href="/competitions/titanic">Titanic<span data-overlay></span></a>
+      <p>Source text<span class="read-frog-translated-content-wrapper">
+        <span data-spacer>&nbsp;&nbsp;</span>
+        <span class="read-frog-translated-inline-content">译文</span>
+        <span class="read-frog-translated-block-content">段落译文</span>
+        <span class="read-frog-inline-atom"><span data-formula>x</span></span>
+      </span></p>
+    `
+    document.head.append(style)
+    document.body.append(fixture)
+
+    try {
+      for (const selector of [
+        ".read-frog-translated-content-wrapper",
+        "[data-spacer]",
+        ".read-frog-translated-inline-content",
+        ".read-frog-translated-block-content",
+      ]) {
+        const computed = window.getComputedStyle(fixture.querySelector(selector)!)
+        expect(computed.position).toBe("static")
+        expect(computed.width).toBe("auto")
+        expect(computed.height).toBe("auto")
+        expect(computed.zIndex).toBe("auto")
+      }
+
+      for (const selector of ["[data-overlay]", ".read-frog-inline-atom", "[data-formula]"]) {
+        const computed = window.getComputedStyle(fixture.querySelector(selector)!)
+        expect(computed.position).toBe("absolute")
+        expect(computed.width).toBe("100%")
+        expect(computed.height).toBe("100%")
+        expect(computed.zIndex).toBe("1")
+      }
+    } finally {
+      fixture.remove()
+      style.remove()
+    }
   })
 
   // `linkedinFeed` shipped as `https://linkedin.com/feed/*`, but LinkedIn 301s the
