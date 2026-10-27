@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react"
 import type { SubtitleTextStyle } from "@/types/config/subtitles"
-import type { SubtitlesFragment } from "@/utils/subtitles/types"
 import { useAtomValue } from "jotai"
 import { useEffect, useRef } from "react"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
@@ -9,12 +8,12 @@ import { getLanguageDirectionAndLang } from "@/utils/content/language-direction"
 import { cn } from "@/utils/styles/utils"
 import { isTranslationPending } from "@/utils/subtitles/display-rules"
 import { displaySubtitleAtom } from "../atoms"
+import { SubtitleWordTokens } from "../learning/subtitle-word-tokens"
 import { SubtitlePendingLabel } from "./subtitle-pending-label"
 
 interface SubtitleLineProps {
   content?: string
   className?: string
-  subtitle?: SubtitlesFragment | null
 }
 
 /**
@@ -32,29 +31,21 @@ function getTextStyleVars(textStyle: SubtitleTextStyle): CSSProperties {
   } as CSSProperties
 }
 
-export function MainSubtitle({ content, className, subtitle: propSubtitle }: SubtitleLineProps) {
-  const atomSubtitle = useAtomValue(displaySubtitleAtom)
-  const subtitle = propSubtitle !== undefined ? propSubtitle : atomSubtitle
+export function MainSubtitle({ content, className }: SubtitleLineProps) {
   const { style } = useAtomValue(configFieldsAtomMap.videoSubtitles)
-  const text = content ?? subtitle?.text ?? ""
 
   return (
     <div
       className={cn("subtitles-main text-xl leading-tight", className)}
       style={getTextStyleVars(style.main)}
     >
-      {text}
+      {content ?? <SubtitleWordTokens />}
     </div>
   )
 }
 
-export function TranslationSubtitle({
-  content,
-  className,
-  subtitle: propSubtitle,
-}: SubtitleLineProps) {
-  const atomSubtitle = useAtomValue(displaySubtitleAtom)
-  const subtitle = propSubtitle !== undefined ? propSubtitle : atomSubtitle
+export function TranslationSubtitle({ content, className }: SubtitleLineProps) {
+  const subtitle = useAtomValue(displaySubtitleAtom)
   const { style } = useAtomValue(configFieldsAtomMap.videoSubtitles)
   const language = useAtomValue(configFieldsAtomMap.language)
   const pending = content === undefined && isTranslationPending(subtitle)

@@ -17,6 +17,7 @@ interface SubtitlesUIContextValue {
   hasSubtitlesAvailable: () => Promise<boolean>
   ensureSourceTrackPublished: () => Promise<void>
   seekTo: (seconds: number) => void
+  getVideoElement: () => HTMLVideoElement | null
   downloadSourceSubtitles: () => Promise<void>
   downloadTranslatedSubtitles: () => Promise<void>
   resegmentCurrentSubtitles: () => Promise<void>
@@ -55,6 +56,7 @@ export function SubtitlesProviders({
       hasSubtitlesAvailable: adapter.hasSubtitlesAvailable,
       ensureSourceTrackPublished: adapter.ensureSourceTrackPublished,
       seekTo: adapter.seekTo,
+      getVideoElement: adapter.getVideoElement,
       downloadSourceSubtitles: adapter.downloadSourceSubtitles,
       downloadTranslatedSubtitles: adapter.downloadTranslatedSubtitles,
       resegmentCurrentSubtitles: adapter.resegmentCurrentSubtitles,
