@@ -26,7 +26,7 @@ import {
   selectionSessionAtom,
 } from "../atoms"
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
-import { useSelectionShortcuts } from "../use-selection-shortcuts"
+import { useSelectionDoubleClick, useSelectionShortcuts } from "../use-selection-shortcuts"
 
 type SelectionCustomActionSurface =
   | typeof ANALYTICS_SURFACE.SELECTION_TOOLBAR
@@ -239,6 +239,26 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
     if (!request) {
       return false
     }
+    openActionRequest({
+      actionId,
+      anchor: request.anchor,
+      session: request.session,
+      surface: ANALYTICS_SURFACE.SHORTCUT,
+    })
+    return true
+  })
+
+  const doubleClickActionIds = useMemo(
+    () =>
+      getSelectionToolbarActions(selectionToolbarConfig)
+        .filter((action) => action.enabled !== false && action.doubleClickTrigger)
+        .map((action) => action.id),
+    [selectionToolbarConfig],
+  )
+
+  useSelectionDoubleClick(doubleClickActionIds, (actionId, session) => {
+    const request = resolveShortcutOpenRequest(session)
+    if (!request) return false
     openActionRequest({
       actionId,
       anchor: request.anchor,

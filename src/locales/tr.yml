@@ -552,6 +552,7 @@ options:
       title: "Not ekle"
       description: "Seçili metnin altını çizer ve anlamını satırların arasına yazar."
     actions:
+      doubleClickTrigger: "Çift tıklayarak seçildiğinde çalıştır"
       title: "AI eylemleri"
       description: "Seçili metin üzerinde bir AI eylemi çalıştırır. Özel eylemlerin, burada atayana kadar kısayolu yoktur."
     turnedOff: "Kapalı olduğu için bu kısayol, tekrar açılana kadar hiçbir şey yapmaz."

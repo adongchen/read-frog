@@ -46,6 +46,7 @@ export function getBuiltInAction(
     enabled: state.enabled,
     providerId: state.providerId,
     shortcut: state.shortcut ?? BUILT_IN_ACTION_DEFAULT_SHORTCUTS[id],
+    doubleClickTrigger: state.doubleClickTrigger,
     ...(state.notebaseConnection ? { notebaseConnection: state.notebaseConnection } : {}),
   }
 }
@@ -126,6 +127,7 @@ function toBuiltInState(
       ...action.notebaseConnection,
     },
     ...(keepsDefaultKey ? {} : { shortcut: action.shortcut }),
+    doubleClickTrigger: action.doubleClickTrigger,
   }
 }
 
@@ -156,7 +158,10 @@ export function patchSelectionToolbarAction(
   selectionToolbar: SelectionToolbarConfig,
   actionId: string,
   patch: Partial<
-    Pick<SelectionToolbarCustomAction, "enabled" | "providerId" | "notebaseConnection" | "shortcut">
+    Pick<
+      SelectionToolbarCustomAction,
+      "enabled" | "providerId" | "notebaseConnection" | "shortcut" | "doubleClickTrigger"
+    >
   >,
 ): SelectionToolbarConfig {
   const action = findSelectionToolbarAction(selectionToolbar, actionId)

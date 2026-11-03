@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import type { To } from "react-router"
 import { useAtomValue } from "jotai"
 import { ShortcutKeyRecorder } from "@/components/shortcut-key-recorder"
+import { Switch } from "@/components/ui/base-ui/switch"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { configAtom } from "@/utils/atoms/config"
 import { i18n } from "@/utils/i18n"
@@ -28,6 +29,8 @@ export function ShortcutConfigItem({
   shortcut,
   onChange,
   turnOn,
+  doubleClickTrigger,
+  onDoubleClickTriggerChange,
 }: {
   id: string
   title?: ReactNode
@@ -35,6 +38,8 @@ export function ShortcutConfigItem({
   shortcut: string
   onChange: (shortcut: string) => void
   turnOn?: To
+  doubleClickTrigger?: boolean
+  onDoubleClickTriggerChange?: (enabled: boolean) => void
 }) {
   const bindings = getShortcutBindings(useAtomValue(configAtom))
   const clash = findShortcutOwner(bindings, id, shortcut)
@@ -56,22 +61,34 @@ export function ShortcutConfigItem({
         )
       }
     >
-      <ShortcutKeyRecorder
-        shortcutKey={shortcut}
-        onChange={(nextShortcut) => {
-          const owner = findShortcutOwner(bindings, id, nextShortcut)
-          if (owner) {
-            toastManager.add({
-              type: "error",
-              title: i18n.t("options.shortcuts.taken", [formatHotkey(nextShortcut), owner.title]),
-            })
-            return false
-          }
-          onChange(nextShortcut)
-          return true
-        }}
-        className="w-44"
-      />
+      <div className="flex w-44 flex-col gap-2">
+        <ShortcutKeyRecorder
+          shortcutKey={shortcut}
+          onChange={(nextShortcut) => {
+            const owner = findShortcutOwner(bindings, id, nextShortcut)
+            if (owner) {
+              toastManager.add({
+                type: "error",
+                title: i18n.t("options.shortcuts.taken", [formatHotkey(nextShortcut), owner.title]),
+              })
+              return false
+            }
+            onChange(nextShortcut)
+            return true
+          }}
+          className="w-44"
+        />
+        {onDoubleClickTriggerChange && (
+          <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-muted-foreground">
+            {i18n.t("options.shortcuts.actions.doubleClickTrigger")}
+            <Switch
+              checked={doubleClickTrigger ?? false}
+              onCheckedChange={onDoubleClickTriggerChange}
+              size="sm"
+            />
+          </label>
+        )}
+      </div>
     </ConfigItem>
   )
 }

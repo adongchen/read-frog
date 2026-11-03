@@ -553,6 +553,7 @@ options:
       title: "Qeyd əlavə et"
       description: "Seçilmiş mətnin altını cızır və mənasını sətirlər arasına yazır."
     actions:
+      doubleClickTrigger: "İki dəfə klikləyərək seçdikdə işə sal"
       title: "Süni intellekt əməliyyatları"
       description: "Seçilmiş mətn üzərində süni intellekt əməliyyatı işə salın. Fərdi əməliyyatların burada təyin edənə qədər qısayolu olmur."
     turnedOff: "Bu funksiya söndürülüb, yenidən yandırana qədər bu qısayol heç nə etmir."

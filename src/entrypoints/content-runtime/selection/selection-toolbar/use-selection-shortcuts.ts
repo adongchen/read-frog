@@ -62,6 +62,48 @@ function readLiveSelectionSession(): SelectionSession | null {
 }
 
 /**
+ * Runs the first of these commands that accepts the selection a double-click just made. Only the
+ * page's live selection counts: a double-click that leaves none (on blank space) runs nothing, and
+ * one inside the extension's own UI is ignored. The page still gets the event, since the browser's
+ * own word selection and the page's handlers are not Read Frog's to block.
+ */
+export function useSelectionDoubleClick(
+  actionIds: string[],
+  run: (id: string, session: SelectionSession | null) => boolean,
+) {
+  const onRun = useEffectEvent((id: string, session: SelectionSession | null) => run(id, session))
+  const actionIdsKey = JSON.stringify(actionIds)
+
+  useEffect(() => {
+    const enabledIds = JSON.parse(actionIdsKey) as string[]
+    if (enabledIds.length === 0) {
+      return undefined
+    }
+
+    const handleDoubleClick = (event: MouseEvent) => {
+      // The target is retargeted to the shadow host at `document`; the path has the real node.
+      if (
+        event.button !== 0 ||
+        event.composedPath().some((node) => node instanceof Node && isInOwnUi(node))
+      ) {
+        return
+      }
+      // The toolbar opens itself in a frame scheduled on the second mouseup. Queued after it, the
+      // action's popover is the last word: it closes the toolbar rather than the other way round.
+      requestAnimationFrame(() => {
+        const session = readLiveSelectionSession()
+        if (session) {
+          enabledIds.some((id) => onRun(id, session))
+        }
+      })
+    }
+
+    document.addEventListener("dblclick", handleDoubleClick, { capture: true })
+    return () => document.removeEventListener("dblclick", handleDoubleClick, { capture: true })
+  }, [actionIdsKey])
+}
+
+/**
  * Binds keys to commands on the current selection, as `{ [id]: shortcut }`; `run` gets the id
  * of the key pressed and the selection to act on, and says whether it did anything.
  *

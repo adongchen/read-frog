@@ -553,6 +553,7 @@ options:
       title: "Anotar"
       description: "Subraya el texto seleccionado y escribe su significado entre las líneas."
     actions:
+      doubleClickTrigger: "Ejecutar al seleccionar con doble clic"
       title: "Acciones AI"
       description: "Ejecuta una acción AI sobre el texto seleccionado. Las acciones personalizadas no tienen atajo hasta que les asignes uno aquí."
     turnedOff: "Está desactivado, así que este atajo no hace nada hasta que lo vuelvas a activar."

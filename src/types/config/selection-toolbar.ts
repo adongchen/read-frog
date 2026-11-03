@@ -76,6 +76,7 @@ export const selectionToolbarBuiltInActionStateSchema = z.object({
   // Missing means the action's default key (BUILT_IN_ACTION_DEFAULT_SHORTCUTS);
   // empty means the user cleared it.
   shortcut: shortcutSchema.optional(),
+  doubleClickTrigger: z.boolean().optional(),
 })
 
 export const selectionToolbarBuiltInActionsSchema = z.object({
@@ -110,6 +111,8 @@ export const selectionToolbarCustomActionSchema = z
     // Runs the action on the selection. Missing or empty: no key. A custom
     // action starts with none; a built-in one reads its key from its state.
     shortcut: shortcutSchema.optional(),
+    // Run this action when double-clicking selects text. Off unless opted in.
+    doubleClickTrigger: z.boolean().optional(),
     // HTML + Liquid template for the result. Optional, not defaulted, and never
     // syntax-checked here: a missing or blank layout renders the default field
     // list, and a template error must not fail the whole config parse (which

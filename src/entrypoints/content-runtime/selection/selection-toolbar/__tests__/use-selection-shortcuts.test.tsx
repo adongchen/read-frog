@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react"
 import { createStore, Provider } from "jotai"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { SELECTION_SHORTCUT_CLAIMED_EVENT } from "@/utils/constants/selection"
-import { useSelectionShortcuts } from "../use-selection-shortcuts"
+import { useSelectionDoubleClick, useSelectionShortcuts } from "../use-selection-shortcuts"
 
 const ownUi = vi.hoisted(() => ({ wrapper: null as HTMLElement | null }))
 
@@ -113,5 +113,90 @@ describe("useSelectionShortcuts", () => {
     const pressed = pressFrom(document.body)
     expect(run).toHaveBeenCalledWith("dictionary")
     expect(pressed.defaultPrevented).toBe(true)
+  })
+})
+
+describe("useSelectionDoubleClick", () => {
+  function DoubleClickBindings() {
+    useSelectionDoubleClick(["dictionary"], (id) => run(id))
+    return null
+  }
+
+  function selectWordIn(paragraph: HTMLElement) {
+    const selection = window.getSelection()!
+    const range = document.createRange()
+    range.setStart(paragraph.firstChild!, 7)
+    range.setEnd(paragraph.firstChild!, 11)
+    selection.removeAllRanges()
+    selection.addRange(range)
+    return selection
+  }
+
+  function doubleClick(target: Element) {
+    act(() => {
+      target.dispatchEvent(
+        new MouseEvent("dblclick", { bubbles: true, cancelable: true, composed: true }),
+      )
+    })
+  }
+
+  function renderBindings() {
+    render(
+      <Provider store={createStore()}>
+        <DoubleClickBindings />
+      </Provider>,
+    )
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame"] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("runs on the next frame, and only while the page still has a selection", () => {
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Select this word"
+    document.body.appendChild(paragraph)
+    const selection = selectWordIn(paragraph)
+    renderBindings()
+
+    doubleClick(paragraph)
+    // The toolbar's own frame, scheduled on the second mouseup, runs first.
+    expect(run).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersToNextFrame()
+    })
+    expect(run).toHaveBeenCalledWith("dictionary")
+
+    selection.removeAllRanges()
+    doubleClick(paragraph)
+    act(() => {
+      vi.advanceTimersToNextFrame()
+    })
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it("ignores a double-click inside the extension's own UI, shadow root included", () => {
+    const paragraph = document.createElement("p")
+    paragraph.textContent = "Select this word"
+    document.body.appendChild(paragraph)
+    selectWordIn(paragraph)
+    const uiHost = document.createElement("div")
+    document.body.appendChild(uiHost)
+    const wrapper = document.createElement("div")
+    uiHost.attachShadow({ mode: "open" }).appendChild(wrapper)
+    ownUi.wrapper = wrapper
+    const button = document.createElement("button")
+    wrapper.appendChild(button)
+    renderBindings()
+
+    doubleClick(button)
+    act(() => {
+      vi.advanceTimersToNextFrame()
+    })
+    expect(run).not.toHaveBeenCalled()
   })
 })

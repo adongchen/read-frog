@@ -552,6 +552,7 @@ options:
       title: "주석"
       description: "선택한 텍스트에 밑줄을 긋고 줄 사이에 뜻을 표시합니다."
     actions:
+      doubleClickTrigger: "더블클릭으로 선택할 때 실행"
       title: "AI 액션"
       description: "선택한 텍스트에 AI 액션을 실행합니다. 커스텀 액션은 처음에 단축키가 없으니 여기서 설정하세요."
     turnedOff: "이 기능이 꺼져 있어 다시 켤 때까지 이 키는 동작하지 않습니다."

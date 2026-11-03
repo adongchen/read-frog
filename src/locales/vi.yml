@@ -552,6 +552,7 @@ options:
       title: "Chú thích"
       description: "Gạch chân văn bản đã chọn và ghi nghĩa của nó giữa các dòng."
     actions:
+      doubleClickTrigger: "Chạy khi nhấp đúp để chọn"
       title: "Hành động AI"
       description: "Chạy một hành động AI trên văn bản đã chọn. Hành động tùy chỉnh chưa có phím tắt cho đến khi bạn đặt ở đây."
     turnedOff: "Tính năng đang tắt nên phím tắt này không có tác dụng cho đến khi bạn bật lại."

@@ -553,6 +553,7 @@ options:
       title: "劃詞標註"
       description: "為選取的文字加上底線，並在行間顯示釋義。"
     actions:
+      doubleClickTrigger: "雙擊選取時執行"
       title: "AI 指令"
       description: "對選取的文字執行 AI 指令。自訂指令預設沒有快速鍵，在這裡設定即可。"
     turnedOff: "此功能已關閉，重新開啟前快速鍵不會生效。"

@@ -40,6 +40,12 @@ export function ActionShortcuts() {
           }
           turnOn={action.enabled === false ? buildCustomActionOptionsRoute(action.id) : undefined}
           shortcut={action.shortcut ?? ""}
+          doubleClickTrigger={action.doubleClickTrigger}
+          onDoubleClickTriggerChange={(enabled) => {
+            void setSelectionToolbar((current) =>
+              patchSelectionToolbarAction(current, action.id, { doubleClickTrigger: enabled }),
+            )
+          }}
           onChange={(nextShortcut) => {
             void setSelectionToolbar((current) =>
               patchSelectionToolbarAction(current, action.id, { shortcut: nextShortcut }),
