@@ -1751,6 +1751,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: 백틱
+  mouseBack: 마우스 측면 버튼(뒤로)
+  mouseForward: 마우스 측면 버튼(앞으로)
   clickAndHold: 클릭하고 길게 누르기
   custom: 사용자 지정 단축키
 translationHub:

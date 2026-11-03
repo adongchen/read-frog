@@ -1761,6 +1761,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: 反引号
+  mouseBack: 鼠标侧键（后退）
+  mouseForward: 鼠标侧键（前进）
   clickAndHold: 点击并按住
   custom: 自定义快捷键
 translationHub:

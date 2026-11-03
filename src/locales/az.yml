@@ -1749,6 +1749,8 @@ hotkey:
   alt: Option düyməsi
   shift: Shift düyməsi
   backtick: Tərs apostrof
+  mouseBack: Siçan yan düyməsi (Geri)
+  mouseForward: Siçan yan düyməsi (İrəli)
   clickAndHold: Kliklə və saxla
   custom: Fərdi qısayol
 translationHub:

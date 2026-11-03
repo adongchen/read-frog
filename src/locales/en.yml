@@ -1898,6 +1898,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: Backtick
+  mouseBack: Mouse Back
+  mouseForward: Mouse Forward
   clickAndHold: Click and hold
   custom: Custom shortcut
 translationHub:

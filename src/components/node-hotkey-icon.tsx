@@ -1,6 +1,6 @@
 import type { NodeHotkey } from "@/utils/constants/hotkeys"
-import { IconKeyboard, IconPointer } from "@tabler/icons-react"
-import { HOTKEY_ICONS } from "@/utils/constants/hotkeys"
+import { IconKeyboard, IconMouse, IconPointer } from "@tabler/icons-react"
+import { HOTKEY_ICONS, isMouseSideButtonHotkey } from "@/utils/constants/hotkeys"
 import { cn } from "@/utils/styles/utils"
 
 // Drawn a size down and thinner than the default, to weigh what the key symbols beside them do.
@@ -19,6 +19,8 @@ export function NodeHotkeyIcon({ hotkey, className }: { hotkey: NodeHotkey; clas
     >
       {hotkey === "clickAndHold" ? (
         <IconPointer {...DRAWN_ICON_PROPS} />
+      ) : isMouseSideButtonHotkey(hotkey) ? (
+        <IconMouse {...DRAWN_ICON_PROPS} />
       ) : hotkey === "custom" ? (
         <IconKeyboard {...DRAWN_ICON_PROPS} />
       ) : (

@@ -1751,6 +1751,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: Ters tırnak
+  mouseBack: Fare yan düğmesi (Geri)
+  mouseForward: Fare yan düğmesi (İleri)
   clickAndHold: Tıkla ve basılı tut
   custom: Özel kısayol
 translationHub:

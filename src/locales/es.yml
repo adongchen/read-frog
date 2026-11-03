@@ -1756,6 +1756,8 @@ hotkey:
   alt: Opción
   shift: Mayús
   backtick: Acento grave
+  mouseBack: Botón lateral del ratón (Atrás)
+  mouseForward: Botón lateral del ratón (Adelante)
   clickAndHold: Hacer clic y mantener
   custom: Atajo personalizado
 translationHub:

@@ -10,16 +10,16 @@ import {
 } from "@/components/ui/base-ui/select"
 import { Switch } from "@/components/ui/base-ui/switch"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
-import { HOTKEY_ICONS, HOTKEYS } from "@/utils/constants/hotkeys"
+import { HOTKEY_ICONS, HOTKEYS, isMouseSideButtonHotkey } from "@/utils/constants/hotkeys"
 import { i18n } from "@/utils/i18n"
 import { formatHotkey } from "@/utils/os"
 
 // A custom hotkey reads as the keys it records, like the single keys do.
 function HotkeyDisplay({ hotkey, shortcut }: { hotkey: NodeHotkey; shortcut: string }) {
-  if (hotkey === "clickAndHold") {
+  if (hotkey === "clickAndHold" || isMouseSideButtonHotkey(hotkey)) {
     return (
       <>
-        <NodeHotkeyIcon hotkey={hotkey} /> {i18n.t("hotkey.clickAndHold")}{" "}
+        <NodeHotkeyIcon hotkey={hotkey} /> {i18n.t(`hotkey.${hotkey}`)}{" "}
         {i18n.t("popup.translateParagraph")}
       </>
     )

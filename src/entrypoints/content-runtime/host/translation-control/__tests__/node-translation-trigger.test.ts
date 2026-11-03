@@ -62,11 +62,13 @@ async function pressAltQ(target: EventTarget = document, init: KeyboardEventInit
 }
 
 function dispatchMouseEvent(
-  type: "mousemove" | "mouseover" | "mousedown" | "mouseup",
+  type: "mousemove" | "mouseover" | "mousedown" | "mouseup" | "auxclick",
   init: MouseEventInit,
   target: EventTarget = document,
 ) {
-  target.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }))
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, ...init })
+  target.dispatchEvent(event)
+  return event
 }
 
 function createPreview(framedBlock: Element | null = null) {
@@ -754,5 +756,102 @@ describe("registerNodeTranslationTriggerListeners", () => {
     await vi.advanceTimersByTimeAsync(500)
 
     expect(onTrigger).not.toHaveBeenCalled()
+  })
+
+  it("triggers node translation on mouse side button release and suppresses browser navigation", async () => {
+    const onTrigger = vi.fn<(...args: any[]) => any>()
+
+    teardown = registerNodeTranslationTriggerListeners({
+      getConfig: () => Promise.resolve(createConfig("mouseBack")),
+      onTrigger,
+    })
+
+    dispatchMouseEvent("mouseover", { clientX: 45, clientY: 55 })
+    await flushMicrotasks()
+    const mouseDown = dispatchMouseEvent("mousedown", { button: 3, clientX: 45, clientY: 55 })
+    await flushMicrotasks()
+    const mouseUp = dispatchMouseEvent("mouseup", { button: 3, clientX: 45, clientY: 55 })
+    const auxClick = dispatchMouseEvent("auxclick", { button: 3, clientX: 45, clientY: 55 })
+
+    await vi.waitFor(() => {
+      expect(onTrigger).toHaveBeenCalledWith(
+        blockAt({ x: 45, y: 55 }),
+        expect.objectContaining({
+          pageTranslation: expect.objectContaining({
+            node: expect.objectContaining({ hotkey: "mouseBack" }),
+          }),
+        }),
+      )
+    })
+    expect(mouseDown.defaultPrevented).toBe(true)
+    expect(mouseUp.defaultPrevented).toBe(true)
+    expect(auxClick.defaultPrevented).toBe(true)
+  })
+
+  it("rings the block while the mouse forward side button is held and translates on release", async () => {
+    vi.useFakeTimers()
+    const onTrigger = vi.fn<(...args: any[]) => any>()
+    const preview = createPreview()
+
+    teardown = registerNodeTranslationTriggerListeners({
+      getConfig: () => Promise.resolve(createConfig("mouseForward")),
+      onTrigger,
+      preview,
+    })
+
+    dispatchMouseEvent("mousedown", { button: 4, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    await vi.advanceTimersByTimeAsync(500)
+
+    expect(preview.show).toHaveBeenCalledWith({ x: 60, y: 70 }, expect.anything())
+    expect(onTrigger).not.toHaveBeenCalled()
+
+    dispatchMouseEvent("mouseup", { button: 4, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+
+    expect(preview.hide).toHaveBeenCalledTimes(1)
+    expect(onTrigger).toHaveBeenCalledTimes(1)
+    expect(onTrigger).toHaveBeenCalledWith(blockAt({ x: 60, y: 70 }), expect.anything())
+  })
+
+  it("ignores the other mouse side button and cancels a held side button when a key joins it", async () => {
+    vi.useFakeTimers()
+    const onTrigger = vi.fn<(...args: any[]) => any>()
+    const preview = createPreview()
+
+    teardown = registerNodeTranslationTriggerListeners({
+      getConfig: () => Promise.resolve(createConfig("mouseBack")),
+      onTrigger,
+      preview,
+    })
+
+    const forwardDown = dispatchMouseEvent("mousedown", { button: 4, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    const forwardUp = dispatchMouseEvent("mouseup", { button: 4, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    expect(forwardDown.defaultPrevented).toBe(false)
+    expect(forwardUp.defaultPrevented).toBe(false)
+    expect(onTrigger).not.toHaveBeenCalled()
+
+    dispatchMouseEvent("mousedown", { button: 3, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(preview.show).toHaveBeenCalledTimes(1)
+
+    dispatchKeyboardEvent("keydown", "Escape")
+    await flushMicrotasks()
+    expect(preview.hide).toHaveBeenCalledTimes(1)
+
+    dispatchMouseEvent("mouseup", { button: 3, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    // Clicking the side button again while Escape is still held also does not translate.
+    dispatchMouseEvent("mousedown", { button: 3, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    dispatchMouseEvent("mouseup", { button: 3, clientX: 60, clientY: 70 })
+    await flushMicrotasks()
+    expect(onTrigger).not.toHaveBeenCalled()
+
+    dispatchKeyboardEvent("keyup", "Escape")
+    await flushMicrotasks()
   })
 })

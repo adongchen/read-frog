@@ -1751,6 +1751,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: Обратный апостроф
+  mouseBack: Боковая кнопка мыши (Назад)
+  mouseForward: Боковая кнопка мыши (Вперёд)
   clickAndHold: Нажмите и удерживайте
   custom: Своя горячая клавиша
 translationHub:

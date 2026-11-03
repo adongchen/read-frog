@@ -3,7 +3,12 @@ import type { NodeTranslationPreview } from "./node-translation-preview"
 import type { Config } from "@/types/config/config"
 import type { Point } from "@/types/dom"
 import { matchesKeyboardEvent } from "@tanstack/hotkeys"
-import { HOTKEY_EVENT_KEYS, isSingleKeyHotkey } from "@/utils/constants/hotkeys"
+import {
+  HOTKEY_EVENT_KEYS,
+  isMouseSideButtonHotkey,
+  isSingleKeyHotkey,
+  MOUSE_SIDE_BUTTONS,
+} from "@/utils/constants/hotkeys"
 import { SELECTION_SHORTCUT_CLAIMED_EVENT } from "@/utils/constants/selection"
 import { findNearestAncestorBlockNodeAt } from "@/utils/host/dom/find"
 import { isShortcutEmpty, isValidShortcut } from "@/utils/shortcut"
@@ -33,9 +38,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return false
 }
 
-// Where a key was pressed. Inside a shadow root, `event.target` at the document
-// is only the root's host, which hides a field typed in there.
-function isTypingInField(event: KeyboardEvent): boolean {
+// Where a key or mouse button was pressed. Inside a shadow root, `event.target` at the document
+// is only the root's host, which hides a field interacted with in there.
+function isTypingInField(event: Event): boolean {
   return isEditableTarget(event.composedPath()[0] ?? event.target)
 }
 
@@ -54,6 +59,21 @@ function getHotkeyEventKey(config: Config | null): string | null {
 
   const { hotkey } = config.pageTranslation.node
   return isSingleKeyHotkey(hotkey) ? HOTKEY_EVENT_KEYS[hotkey] : null
+}
+
+/** The mouse side button (`MouseEvent.button`) a side-button hotkey listens for; null otherwise. */
+function getHotkeyMouseSideButton(config: Config | null): number | null {
+  if (!config?.pageTranslation.node.enabled) return null
+
+  const { hotkey } = config.pageTranslation.node
+  return isMouseSideButtonHotkey(hotkey) ? MOUSE_SIDE_BUTTONS[hotkey] : null
+}
+
+function isMouseSideButtonEvent(event: MouseEvent): boolean {
+  return (
+    event.button === MOUSE_SIDE_BUTTONS.mouseBack ||
+    event.button === MOUSE_SIDE_BUTTONS.mouseForward
+  )
 }
 
 /** Whether the event presses the recorded combination of the `custom` hotkey. */
@@ -208,6 +228,7 @@ export function registerNodeTranslationTriggerListeners({
   const updateMousePositionFromEvent = (event: MouseEvent | PointerEvent) => {
     if (shouldIgnoreEvent()) return
 
+    if (!latestConfig) void getCurrentConfig()
     updateMousePosition({ x: event.clientX, y: event.clientY })
     lastMoveX = event.clientX
     lastMoveY = event.clientY
@@ -219,16 +240,21 @@ export function registerNodeTranslationTriggerListeners({
   let isHotkeyPressed = false
   let isHotkeySessionPure = true
   let timerId: ReturnType<typeof setTimeout> | null = null
-  // The pressed hotkey: a single key, or a custom combination's main key. That one
-  // goes by code, since Option turns the Q of Alt+Q into "œ" on macOS.
+  const heldKeys = new Set<string>()
+  // The pressed hotkey: a single key, a mouse side button, or a custom combination's main key.
+  // That one goes by code, since Option turns the Q of Alt+Q into "œ" on macOS.
   let activeHotkeyEventKey: string | null = null
   let activeShortcutCode: string | null = null
+  let activeMouseSideButton: number | null = null
+  let suppressedSideButton: number | null = null
 
   // Whether `config` still has the hotkey that started the press.
   const isActiveHotkey = (config: Config): boolean =>
     activeShortcutCode
       ? config.pageTranslation.node.enabled && config.pageTranslation.node.hotkey === "custom"
-      : getHotkeyEventKey(config) === activeHotkeyEventKey
+      : activeMouseSideButton !== null
+        ? getHotkeyMouseSideButton(config) === activeMouseSideButton
+        : getHotkeyEventKey(config) === activeHotkeyEventKey
 
   // Whether letting go of this key ends the press: its own key, or any key of the combination.
   const isHotkeyRelease = (event: KeyboardEvent): boolean =>
@@ -254,9 +280,10 @@ export function registerNodeTranslationTriggerListeners({
     clearHoldTimer()
     hidePreview()
     isHotkeyPressed = false
-    isHotkeySessionPure = true
+    isHotkeySessionPure = heldKeys.size === 0
     activeHotkeyEventKey = null
     activeShortcutCode = null
+    activeMouseSideButton = null
   }
 
   // Another key or a click made the press part of something else: it translates nothing.
@@ -292,8 +319,39 @@ export function registerNodeTranslationTriggerListeners({
   document.addEventListener(
     "mousedown",
     (event) => {
+      if (shouldIgnoreEvent()) return
+      if (isMouseSideButtonEvent(event)) {
+        if (isTypingInField(event)) {
+          if (isHotkeyPressed) cancelHotkeySession()
+          return
+        }
+        updateMousePosition({ x: event.clientX, y: event.clientY })
+        if (getHotkeyMouseSideButton(latestConfig) === event.button) {
+          suppressedSideButton = event.button
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        if (heldKeys.size > 0 || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) {
+          isHotkeySessionPure = false
+        }
+
+        void (async () => {
+          const config = await getCurrentConfig()
+          const hotkeySideButton = getHotkeyMouseSideButton(config)
+          if (hotkeySideButton !== event.button) {
+            if (isHotkeyPressed) cancelHotkeySession()
+            return
+          }
+          suppressedSideButton = hotkeySideButton
+          if (isHotkeyPressed) return
+
+          activeMouseSideButton = hotkeySideButton
+          startHotkeySession()
+        })()
+        return
+      }
+
       void (async () => {
-        if (shouldIgnoreEvent()) return
         // Ctrl+click opens a link and Shift+click extends a selection.
         if (isHotkeyPressed) cancelHotkeySession()
         if (event.button !== 0) return
@@ -349,6 +407,37 @@ export function registerNodeTranslationTriggerListeners({
     "mouseup",
     (event) => {
       if (shouldIgnoreEvent()) return
+      if (isMouseSideButtonEvent(event)) {
+        if (
+          suppressedSideButton === event.button ||
+          activeMouseSideButton === event.button ||
+          (!isTypingInField(event) && getHotkeyMouseSideButton(latestConfig) === event.button)
+        ) {
+          suppressedSideButton = event.button
+          event.preventDefault()
+          event.stopPropagation()
+        }
+
+        void (async () => {
+          const config = await getCurrentConfig()
+          if (!isHotkeyPressed) {
+            isHotkeySessionPure = heldKeys.size === 0
+            return
+          }
+          if (activeMouseSideButton !== event.button) return
+
+          const shouldTranslate = isHotkeySessionPure && config !== null && isActiveHotkey(config)
+          const framedBlock = hidePreview()
+          const point = resolveTriggerPoint()
+          resetHotkeySession()
+          if (!shouldTranslate || !config) return
+
+          if (framedBlock?.isConnected) void onTrigger(framedBlock, config)
+          else translateBlockAt(point, config)
+        })()
+        return
+      }
+
       if (event.button !== 0) return
       isPrimaryButtonDown = false
       if (!isMousePressed && !clickAndHoldTimerId) return
@@ -360,10 +449,30 @@ export function registerNodeTranslationTriggerListeners({
   )
 
   document.addEventListener(
+    "auxclick",
+    (event) => {
+      if (shouldIgnoreEvent()) return
+      if (!isMouseSideButtonEvent(event)) return
+      const wasSuppressed = suppressedSideButton === event.button
+      if (wasSuppressed) suppressedSideButton = null
+      if (
+        wasSuppressed ||
+        (!isTypingInField(event) && getHotkeyMouseSideButton(latestConfig) === event.button)
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    },
+    { signal },
+  )
+
+  document.addEventListener(
     "keydown",
     (event) => {
       if (shouldIgnoreEvent()) return
       if (isTypingInField(event)) return
+
+      heldKeys.add(event.code || event.key)
 
       if (matchesCustomShortcut(event, latestConfig)) {
         event.preventDefault()
@@ -389,7 +498,11 @@ export function registerNodeTranslationTriggerListeners({
 
         const hotkeyEventKey = getHotkeyEventKey(config)
         if (!hotkeyEventKey) {
-          resetHotkeySession()
+          if (getHotkeyMouseSideButton(config) !== null) {
+            cancelHotkeySession()
+          } else {
+            resetHotkeySession()
+          }
           return
         }
 
@@ -421,7 +534,15 @@ export function registerNodeTranslationTriggerListeners({
   )
 
   // Keys released in another window never reach this page.
-  window.addEventListener("blur", resetHotkeySession, { signal })
+  window.addEventListener(
+    "blur",
+    () => {
+      heldKeys.clear()
+      suppressedSideButton = null
+      resetHotkeySession()
+    },
+    { signal },
+  )
 
   document.addEventListener(
     "keyup",
@@ -429,10 +550,12 @@ export function registerNodeTranslationTriggerListeners({
       void (async () => {
         if (shouldIgnoreEvent()) return
 
+        heldKeys.delete(event.code || event.key)
+
         const config = await getCurrentConfig()
         if (!isHotkeyPressed) {
           // A key pressed before the hotkey is let go: the next press starts clean.
-          isHotkeySessionPure = true
+          isHotkeySessionPure = heldKeys.size === 0
           return
         }
         if (!isHotkeyRelease(event)) return

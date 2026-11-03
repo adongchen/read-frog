@@ -1751,6 +1751,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: バッククォート
+  mouseBack: マウスサイドボタン（戻る）
+  mouseForward: マウスサイドボタン（進む）
   clickAndHold: クリックして長押し
   custom: カスタムショートカット
 translationHub:

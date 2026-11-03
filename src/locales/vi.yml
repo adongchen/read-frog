@@ -1751,6 +1751,8 @@ hotkey:
   alt: Option
   shift: Shift
   backtick: Dấu huyền
+  mouseBack: Nút bên chuột (Quay lại)
+  mouseForward: Nút bên chuột (Tiến tới)
   clickAndHold: Nhấn và giữ
   custom: Phím tắt tùy chỉnh
 translationHub:

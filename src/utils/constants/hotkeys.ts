@@ -3,7 +3,16 @@
  * held while hovering, a long press of the mouse, or `custom`, the key combination recorded in
  * `pageTranslation.node.shortcut`.
  */
-export const HOTKEYS = ["control", "alt", "shift", "backtick", "clickAndHold", "custom"] as const
+export const HOTKEYS = [
+  "control",
+  "alt",
+  "shift",
+  "backtick",
+  "mouseBack",
+  "mouseForward",
+  "clickAndHold",
+  "custom",
+] as const
 export type NodeHotkey = (typeof HOTKEYS)[number]
 
 // The single-key hotkeys, by the `KeyboardEvent.key` each one listens for
@@ -25,6 +34,18 @@ export const HOTKEY_ICONS: Record<SingleKeyHotkey, string> = {
 
 export function isSingleKeyHotkey(hotkey: NodeHotkey): hotkey is SingleKeyHotkey {
   return Object.hasOwn(HOTKEY_EVENT_KEYS, hotkey)
+}
+
+// Mouse side buttons by `MouseEvent.button` (3 = Browser Back, 4 = Browser Forward)
+export const MOUSE_SIDE_BUTTONS = {
+  mouseBack: 3,
+  mouseForward: 4,
+} as const satisfies Partial<Record<NodeHotkey, number>>
+
+export type MouseSideButtonHotkey = keyof typeof MOUSE_SIDE_BUTTONS
+
+export function isMouseSideButtonHotkey(hotkey: NodeHotkey): hotkey is MouseSideButtonHotkey {
+  return Object.hasOwn(MOUSE_SIDE_BUTTONS, hotkey)
 }
 
 // The combination `custom` starts with. A bare Alt+<letter>, like the other reading shortcuts
