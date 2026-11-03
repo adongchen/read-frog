@@ -421,6 +421,13 @@ export const SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.selectionToolbar.title",
   },
   {
+    sectionId: "selection-toolbar-annotation",
+    route: "/selection-toolbar",
+    titleKey: "options.selectionToolbar.annotation.title",
+    descriptionKey: "options.selectionToolbar.annotation.enable.description",
+    pageKey: "options.selectionToolbar.title",
+  },
+  {
     sectionId: "selection-toolbar-opacity",
     route: "/selection-toolbar",
     titleKey: "options.selectionToolbar.display.opacity.title",
@@ -496,6 +503,13 @@ export const SEARCH_ITEMS: SearchItem[] = [
     route: "/video-subtitles",
     titleKey: "options.videoSubtitles.preference.aiSegmentation.title",
     descriptionKey: "options.videoSubtitles.preference.aiSegmentation.description",
+    pageKey: "options.videoSubtitles.title",
+  },
+  {
+    sectionId: "subtitles-pause-on-hover",
+    route: "/video-subtitles",
+    titleKey: "options.videoSubtitles.preference.pauseOnHover.title",
+    descriptionKey: "options.videoSubtitles.preference.pauseOnHover.description",
     pageKey: "options.videoSubtitles.title",
   },
   {
