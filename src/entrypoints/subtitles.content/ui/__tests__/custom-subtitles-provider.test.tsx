@@ -20,6 +20,7 @@ describe("StaticSubtitleOverlayProvider", () => {
     hasSubtitlesAvailable: async () => false,
     ensureSourceTrackPublished: async () => {},
     getVideoElement: () => null,
+    getVideoPageUrl: () => null,
     seekTo: () => {},
     downloadSourceSubtitles: async () => {},
     downloadTranslatedSubtitles: async () => {},

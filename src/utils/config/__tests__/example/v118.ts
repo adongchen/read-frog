@@ -5,8 +5,10 @@ import type { TestSeriesObject } from "./types"
  * spreads the previous version is not a snapshot, because editing v117 would
  * silently change what v118 asserts.
  *
- * No delta from v117: v118 only lets an AI action opt in to a double-click
- * trigger (`doubleClickTrigger`). No series has one, so every config is as it was.
+ * Delta from v117: none. v118 moves AI actions whose provider has no API key
+ * onto the Built-in AI, and every action in these series runs on a provider
+ * that has a key. The move itself is covered in
+ * `migration-scripts/v117-to-v118.test.ts`.
  */
 
 export const testSeries: TestSeriesObject = {

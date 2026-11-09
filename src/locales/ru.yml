@@ -168,6 +168,7 @@ options:
         videoSubtitles: Субтитры видео
         inputTranslation: Перевод ввода
         languageDetection: Определение языка
+        pdfTranslation: Перевод PDF
     sponsorCta: Получить быстрый и выгодный ИИ
     sponsorCtaJalapenoCloud: Получить GLM 5.3 со скидкой 50 %
     setApiKeyWarning:
@@ -551,6 +552,9 @@ options:
     selectionAnnotation:
       title: "Аннотировать"
       description: "Подчеркнуть выделенный текст и показать его значение между строк."
+    selectionAnnotationMode:
+      title: "Режим аннотаций"
+      description: "Включить или выключить режим аннотаций, не открывая панель. Пока он включён, любой выделенный текст аннотируется."
     actions:
       doubleClickTrigger: "Запускать при выделении двойным щелчком"
       title: "AI-действия"
@@ -795,6 +799,8 @@ options:
             unquotedAttributeOutput: Заключите значение атрибута в кавычки, иначе значение может выйти за его пределы.
             filterIgnored: В теге «$1» фильтры игнорируются. Сначала присвойте отфильтрованное значение.
             newlineToBrNotLast: newline_to_br работает только как последний фильтр вывода.
+            mathFilterNotLast: $1 работает только как последний фильтр вывода.
+            mathFilterInAttribute: Не используйте $1 внутри значения атрибута. В отрисованных формулах есть кавычки, и они закрывают атрибут.
             tooLong: Макет длиннее $1 символов и не может быть сохранён.
             fieldNotShown: «$1» не показывается в этом макете.
             reservedFieldName: Имя поля «$1» зарезервировано в макетах. Переименуйте поле.
@@ -1409,7 +1415,7 @@ options:
       title: Основное
       enable:
         title: Включить видеосубтитры
-        description: Добавляет кнопку перевода в панель управления плеера на YouTube, X и Netflix.
+        description: Добавляет кнопку перевода в панель управления плеера на YouTube, X, Netflix, Bilibili, Udemy и edX.
       autoStart:
         title: Переводить сразу при открытии
         description: Начинать перевод субтитров, как только видео загрузилось, без нажатия кнопки.
