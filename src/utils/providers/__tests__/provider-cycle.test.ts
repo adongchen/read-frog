@@ -2,6 +2,7 @@ import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import { describe, expect, it } from "vitest"
 import { getProviderSelectorGroups } from "@/components/llm-providers/provider-selector"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
+import { FEATURE_PROVIDER_DEFS } from "@/utils/constants/feature-providers"
 import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
 import { findProviderCycleDestination, getPopupProviderCycleOptions } from "../provider-cycle"
 
@@ -14,6 +15,7 @@ function system(id: string, disabled = false): ProviderSelectorOption {
     kind: "system",
     id,
     name: id,
+    model: id,
     logo: () => "",
     disabled,
   }
@@ -63,7 +65,9 @@ describe("getPopupProviderCycleOptions", () => {
     "keeps the Popup display order for %s",
     (feature) => {
       const popupOrder = getProviderSelectorGroups(
-        getSelectableProvidersForCapability(feature, DEFAULT_CONFIG.providersConfig),
+        getSelectableProvidersForCapability(feature, DEFAULT_CONFIG.providersConfig, undefined, [
+          FEATURE_PROVIDER_DEFS[feature].getProviderId(DEFAULT_CONFIG),
+        ]),
       )
         .flatMap((group) => group.providers)
         .map((provider) => provider.id)

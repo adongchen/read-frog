@@ -5,7 +5,8 @@ import {
   buildFeatureProviderPatch,
   FEATURE_PROVIDER_DEFS,
 } from "@/utils/constants/feature-providers"
-import { logger } from "@/utils/logger"
+import { readStoredHostedAiModels } from "@/utils/hosted-ai/models"
+import { createLogger } from "@/utils/logging/logger"
 import { sendMessage } from "@/utils/message"
 import {
   findProviderCycleDestination,
@@ -13,6 +14,8 @@ import {
 } from "@/utils/providers/provider-cycle"
 import { getProviderCycleCommand } from "@/utils/providers/provider-cycle-commands"
 import { getHostedAiStatus } from "./hosted-ai-status"
+
+const log = createLogger("background/provider-cycle-shortcuts")
 
 async function getActiveTabId(): Promise<number | undefined> {
   const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true })
@@ -27,7 +30,13 @@ async function cycleProvider(command: string, commandTabId: number | undefined):
   if (!config) return
 
   const hostedAiStatus = (await getHostedAiStatus()) ?? undefined
-  const providers = getPopupProviderCycleOptions(config, definition.feature, hostedAiStatus)
+  const storedModels = hostedAiStatus ? null : await readStoredHostedAiModels()
+  const providers = getPopupProviderCycleOptions(
+    config,
+    definition.feature,
+    hostedAiStatus,
+    storedModels,
+  )
   const currentProviderId = FEATURE_PROVIDER_DEFS[definition.feature].getProviderId(config)
   const destination = findProviderCycleDestination(
     providers,
@@ -57,6 +66,6 @@ export function setupProviderCycleShortcuts(): void {
 
     queue = queue
       .then(() => cycleProvider(command, tab?.id))
-      .catch((error) => logger.error("[ProviderCycle] Failed to switch provider", error))
+      .catch((error) => log.error("Failed to switch provider", { error }))
   })
 }

@@ -69,6 +69,7 @@ popup:
     emailUs: Bizə e-poçt göndər
     featureRequest: Funksiya təklif et
     bugReport: Xəta bildir
+    diagnosePage: "Bu səhifəni diaqnoz et"
     community: İcma
     joinDiscord: Discord icmasına qoşul
     joinWechat: WeChat qrupuna qoşul
@@ -135,6 +136,13 @@ options:
     bugReport:
       title: Xəta bildir
       description: Dəstək sorğusu açın və problem həll edilənədək onu izləyin
+    troubleshooting:
+      title: "Problemlərin həlli"
+    diagnostics:
+      title: "Diaqnostika məlumatlarını ixrac et"
+      description: "Xəta hesabatına əlavə etmək üçün son jurnalları və ayarlarınızı (API açarları olmadan) yadda saxlayın"
+      exportSuccess: "Diaqnostika məlumatları yadda saxlanıldı"
+      exportFailed: "Diaqnostika məlumatlarını ixrac etmək mümkün olmadı"
     community:
       title: İcma
     discord:
@@ -151,6 +159,22 @@ options:
     configTitle: Provayder konfiqurasiyası
     addProvider: Provayder əlavə et
     builtInProvider: Daxili provayder
+    thirdPartyProviders: Üçüncü tərəf provayderləri
+    builtInModel:
+      reasoningDescription: "$1 modelinin cavab verməzdən əvvəl nə qədər düşünəcəyi. Yüksək səviyyələr çətin mətnlərin öhdəsindən daha yaxşı gəlir, amma daha yavaş cavab verir və kvotanızdan daha çox istifadə edir."
+      reasoningDefault: "Defolt"
+      reasoningLevels:
+        none: "Söndürülüb"
+        minimal: "Minimal"
+        low: "Aşağı"
+        medium: "Orta"
+        high: "Yüksək"
+        xhigh: "Çox yüksək"
+      unavailableTitle:
+        temporary: "$1 müvəqqəti olaraq əlçatan deyil"
+        removed: "$1 artıq təklif olunmur"
+      unavailableDescription: "İşləyə bilmədiyi müddətdə ondan istifadə edən funksiyalar xəta verir. Davam etmək üçün onları $1 modelinə keçirin."
+      unavailableDescriptionNoAlternatives: "İşləyə bilmədiyi müddətdə ondan istifadə edən funksiyalar xəta verir. Davam etmək üçün onları başqa provayderə keçirin."
     builtInAiUsage:
       title: Daxili süni intellekt kvotası
       remaining: "$1% qalıb"
@@ -171,12 +195,14 @@ options:
         pdfTranslation: PDF tərcüməsi
     sponsorCta: Sürətli və sərfəli süni intellekt əldə et
     sponsorCtaJalapenoCloud: GLM 5.3 üçün 50% endirim əldə et
+    sponsorCtaIfapi: READFROG kodu ilə +10% balans
     setApiKeyWarning:
       message: API açarını $1 səhifəsində təyin edin
     badges:
       featureCount: $1 funksiya
       sponsor: Dəstəkçi
       sponsorJalapenoCloud: $$1 hədiyyə
+      sponsorIfapi: Modellər -90%
     dialog:
       title: Yeni provayder əlavə et
       groups:
@@ -269,6 +295,7 @@ options:
         xai: Real vaxt məlumatlarına çıxışı olan Grok modellərini təqdim edən, Elon Musk tərəfindən qurulmuş süni intellekt şirkəti
         atlascloud: Yeni DeepSeek, Kimi, Qwen, Doubao, GLM və digər modellərə OpenAI ilə uyğun vahid çıxış
         jalapenocloud: Aparıcı komandaların istifadə etdiyi korporativ səviyyəli süni intellekt indi sizin üçün də əlçatandır!
+        ifapi: GPT, Claude, Gemini və digərləri, rəsmi qiymətin 10%-indən başlayaraq
         siliconflow: Çin və beynəlxalq modellər üçün yüksək məhsuldarlıqlı model icrası platforması
         tensdaq: Bazar əsasında qiymət qoyan, baha sabit tarifləri aradan qaldıran yenilikçi hərrac əsaslı süni intellekt MaaS platforması
         openaiCompatible: OpenAI Chat Completions API ilə uyğun fərdi xidmət ünvanına qoşulun
@@ -613,15 +640,13 @@ options:
       panel: Yan paneli aç
       translate: Səhifə tərcüməsini aktiv və ya deaktiv et
     closeMenu:
-      disableForSite: Bu sayt üçün deaktiv et
-      disableGlobally: Hər yerdə deaktiv et
+      title: Üzən düyməni gizlət
     tooltips:
       togglePageTranslation: Səhifə tərcüməsini aktiv və ya deaktiv et
       floatingButtonOptions: Üzən düymə parametrləri
       lockPosition: Mövqeyi kilidlə
       unlockPosition: Mövqenin kilidini aç
       settings: Parametrlər
-      feedback: Rəy göndər
   selectionToolbar:
     title: Seçim alətlər paneli
     pageDescription: Mətn seçdikdə hansı əməliyyatların göründüyünü və alətlər panelinin harada açıldığını təyin edin.
@@ -654,6 +679,12 @@ options:
         providerDescription: Təklifi yaradan süni intellekt provayderi
     display:
       title: Görünüş
+      placement:
+        title: Mövqe
+        description: Alətlər panelinin seçilmiş mətnin hansı tərəfində görünəcəyini seçin. Seçilmiş tərəfdə yer yoxdursa, digər tərəfdə görünür
+        followDirection: Seçim istiqamətini izlə
+        above: Həmişə yuxarıda
+        below: Həmişə aşağıda
       opacity:
         title: Qeyri-şəffaflıq
         description: Seçim alətlər panelinin və ondan açılan geniş pəncərənin qeyri-şəffaflığını tənzimləyin
@@ -663,8 +694,7 @@ options:
         enterUrlPattern: URL şablonu daxil edin
         urlPattern: URL şablonu
     closeMenu:
-      disableForSite: Bu sayt üçün deaktiv et
-      disableGlobally: Hər yerdə deaktiv et
+      title: Seçim alətlər panelini gizlət
     errors:
       customActionFailed: Fərdi əməliyyat alınmadı
       customActionFailedFallback: Fərdi əməliyyat sorğusu alınmadı
@@ -1327,7 +1357,7 @@ options:
         error: Dəyər $1 ilə $2 arasında olmalıdır
     translationQueue:
       title: Tərcümə növbəsi
-      description: Sorğuların göndərilmə sürətini, hər sorğudakı mətn miqdarını və oxuduğunuz hissədən nə qədər sonrakı məzmunun əvvəlcədən tərcümə olunacağını təyin edin
+      description: Sorğuların göndərilmə sürətini, hər sorğudakı mətn miqdarını, hər sorğunun nə qədər gözləyə biləcəyini və oxuduğunuz hissədən nə qədər sonrakı məzmunun əvvəlcədən tərcümə olunacağını təyin edin
       manageQueue: Növbəni idarə et
       requestQueueConfig:
         title: Tərcümə sürəti
@@ -1342,6 +1372,9 @@ options:
           description: "Maksimum simvol sayı: bir süni intellekt sorğusunun daşıdığı mətn miqdarı"
         maxItemsPerBatch:
           description: "Maksimum abzas sayı: bir sorğuda neçə abzas birləşdirilir. Süni intellektdən istifadə etməyən provayderlər hər iki parametrə məhəl qoymur"
+      requestTimeout:
+        title: Sorğunun vaxt limiti
+        description: "İmtina edib yenidən cəhd etməzdən əvvəl cavab üçün neçə saniyə gözlənilir. Süni intellektin toplu sorğularına uzunluğuna görə əlavə vaxt verilir, ən çox 100 saniyə. Yavaş model tez-tez vaxt limitini keçirsə, artırın"
       preloadConfig:
         title: Öncədən tərcümə əhatəsi
         description: API xərclərinə qənaət üçün görünən sahənin altındakı məzmunun nə qədərinin öncədən tərcümə ediləcəyini idarə edin
@@ -1420,10 +1453,11 @@ options:
       title: Əsas parametrlər
       enable:
         title: Video subtitrlərini aktiv et
-        description: YouTube, X, Netflix, Bilibili, Udemy və edX-də video pleyerin idarəetmə panelinə tərcümə düyməsi əlavə edir.
-      autoStart:
-        title: Açılan kimi tərcümə et
-        description: Düyməyə basmadan video yüklənən kimi tərcüməyə başlayın.
+        description: "Hər sayt üçün seçin: söndürülüb, əl ilə (pleyerdəki tərcümə düyməsi ilə başlayır) və ya avtomatik (video açılan kimi başlayır)."
+        mode:
+          off: "Söndürülüb"
+          manual: "Əl ilə"
+          auto: "Avtomatik"
       aiSegmentation:
         title: Süni intellektlə ağıllı seqmentləşdirmə
         description: Süni intellekt subtitrləri cümlələrə yenidən bölür. Tərcümələr daha gec gəlir. Güclü LLM tələb olunur; zəif modellər sətirləri buraxa və ya sürüşdürə bilər.
@@ -1513,7 +1547,7 @@ options:
           videoSummary: Videonun xülasəsi (süni intellektlə ağıllı kontekst tələb olunur)
     subtitlesQueue:
       title: Subtitr növbəsi
-      description: Subtitr sorğularının göndərilmə sürəti və hər sorğudakı sətir sayı
+      description: Subtitr sorğularının göndərilmə sürəti, hər sorğudakı sətir sayı və hər sorğunun nə qədər gözləyə biləcəyi
       manageQueue: Növbəni idarə et
       requestQueueConfig:
         title: Tərcümə sürəti
@@ -1528,6 +1562,9 @@ options:
           description: "Maksimum simvol sayı: bir süni intellekt sorğusunun daşıdığı mətn miqdarı"
         maxItemsPerBatch:
           description: "Maksimum subtitr sətri sayı: bir sorğuda neçə sətir birləşdirilir. Süni intellektdən istifadə etməyən provayderlər hər iki parametrə məhəl qoymur"
+      requestTimeout:
+        title: Sorğunun vaxt limiti
+        description: "İmtina edib yenidən cəhd etməzdən əvvəl cavab üçün neçə saniyə gözlənilir. Süni intellektin toplu sorğularına uzunluğuna görə əlavə vaxt verilir, ən çox 100 saniyə. Yavaş model tez-tez vaxt limitini keçirsə, artırın"
     cache:
       title: Keş
       clearCache:
@@ -1585,6 +1622,24 @@ translation:
   sameLanguage: Mənbə və hədəf dilləri fərqli olmalıdır
   autoModeSameLanguage: Aşkarlanan '$1' dili hədəf dili ilə eynidir
   extensionContextInvalidated: Genişlənmə yeniləndi. Bu səhifəni yeniləyib yenidən cəhd edin.
+pageDiagnosis:
+  title: "Səhifə diaqnostikası"
+  summary: "$1 tərcümə olundu, $2 tərcümə olunmadı"
+  empty: "Hələ göstəriləcək heç nə yoxdur. Səhifə tərcüməsini yandırın, sonra bunu yenidən açın."
+  emptyWhileTranslating: "Hələ göstəriləcək heç nə yoxdur. Səhifə tərcüməsi abzaslara çatdıqca onlar burada görünəcək."
+  framesNotIncluded: "Daxil edilmiş çərçivələrin içindəki mətn burada nəzərə alınmır."
+  hint: "Abzaslarını səhifədə işarələmək üçün bir səbəbə klikləyin."
+  close: "Bağla"
+  unavailable: "Read Frog bu səhifədə işləyə bilmir"
+  reasons:
+    noProse: "Tərcümə ediləcək söz yoxdur"
+    tooShort: "Tərcümə üçün çox qısadır"
+    targetLanguage: "Artıq hədəf dilinizdədir"
+    skipLanguage: "Atladığınız dildədir"
+    noTranslationNeeded: "Süni intellekt tərcüməyə ehtiyac olmadığını dedi"
+    sameAsSource: "Tərcümə orijinalla eynidir"
+    emptyResult: "Xidmət heç nə qaytarmadı"
+    error: "Tərcümə alınmadı"
 annotation:
   annotate: "Qeyd əlavə et"
   enterMode: "Qeyd rejimi"
@@ -1607,6 +1662,11 @@ speak:
   noTextSelected: Mətn seçilməyib
   openaiNotConfigured: OpenAI provayderi tənzimlənməyib və ya aktiv deyil
   openaiApiKeyNotConfigured: OpenAI API açarı təyin edilməyib
+hideMenu:
+  untilReload: Səhifəni yeniləyənə qədər
+  onSite: $1 saytında
+  onAllSites: Bütün saytlarda
+  restoreHint: $1 bölməsində yenidən aktivləşdirə bilərsiniz.
 action:
   copy: Köçür
   copied: Köçürüldü
@@ -1691,6 +1751,7 @@ subtitles:
   requestAiSubtitles: Süni intellekt subtitrləri istə
   usingAiSubtitles: Süni intellekt subtitrlərindən istifadə olunur
   settings: Subtitr ayarları
+  autoStartOnPlatform: "$1 üzərində avtomatik başlat"
   toggle:
     enabled: Subtitr tərcüməsi aktivdir
     disabled: Subtitr tərcüməsi deaktivdir
@@ -1751,6 +1812,26 @@ hostedAi:
     rateLimited: Həddindən artıq sorğu var, daha sonra yenidən cəhd edin.
     guestRateLimited: Qonaq sorğularının sayı həddindən artıq çoxdur. Daha sonra yenidən cəhd edin.
     userRateLimited: Həddindən artıq sorğu var. Daha sonra yenidən cəhd edin.
+    modelUnavailable: "$1 hazırda işləmir. Onun əvəzinə $2 modelini sınayın."
+    modelUnavailableNoAlternatives: "$1 hazırda işləmir və sizin üçün başqa daxili süni intellekt modeli yoxdur. Daha sonra yenidən cəhd edin."
+    modelBusy: "$1 hazırda çox yüklənib. Bir azdan yenidən cəhd edin və ya $2 modelinə keçin."
+    modelBusyNoAlternatives: "$1 hazırda çox yüklənib. Bir azdan yenidən cəhd edin."
+  unavailable:
+    temporary: "$1 müvəqqəti olaraq əlçatan deyil. Onun əvəzinə $2 modelini sınayın."
+    temporaryNoAlternatives: "$1 müvəqqəti olaraq əlçatan deyil. Daha sonra yenidən cəhd edin."
+    removed: "$1 artıq təklif olunmur. Onun əvəzinə $2 modelini sınayın."
+    removedNoAlternatives: "$1 artıq təklif olunmur. Başqa provayder seçin."
+  actions:
+    chooseModel: "Model seçin"
+  builtInAiPrompt:
+    logInTitle: "Daxili süni intellektdən istifadə üçün daxil olun"
+    logInDescription: "Daxil olduqda daxili süni intellekt pulsuzdur: həftədə təxminən 120 000 token."
+    upgradeTitle: "Bu həftənin daxili süni intellekti bitdi"
+    upgradeDescription: "Pro ayda təxminən 3 000, Ultra isə 10 000 veb səhifə tərcümə edir."
+    upgradeDescriptionPro: "Ultra ayda təxminən 10 000 veb səhifə tərcümə edir."
+    useMachineTranslation: "Maşın tərcüməsindən istifadə et"
+    switched: "$1 indi $2 istifadə edir."
+    switchFailed: "Maşın tərcüməsinə keçmək alınmadı. Yenidən cəhd edin."
 hotkey:
   control: Ctrl düyməsi
   alt: Option düyməsi
@@ -1781,183 +1862,3 @@ translationHub:
   translationFailed: Tərcümə alınmadı
   translationFailedFallback: Tərcümə alınmadı
   retryTranslation: Yenidən tərcümə et
-languages:
-  eng: İngilis dili
-  cmn: Sadələşdirilmiş çin dili
-  cmnHant: Ənənəvi çin dili
-  yue: Kanton dili
-  spa: İspan dili
-  rus: Rus dili
-  arb: Ərəb dili
-  ben: Benqal dili
-  hin: Hindi dili
-  por: Portuqal dili
-  ind: İndoneziya dili
-  jpn: Yapon dili
-  fra: Fransız dili
-  deu: Alman dili
-  jav: Yava dili
-  kor: Koreya dili
-  tel: Teluqu dili
-  vie: Vyetnam dili
-  mar: Marathi dili
-  ita: İtalyan dili
-  tam: Tamil dili
-  tur: Türk dili
-  urd: Urdu dili
-  guj: Qucarat dili
-  pol: Polyak dili
-  ukr: Ukrayna dili
-  kan: Kannada dili
-  mai: Maythili dili
-  mal: Malayalam dili
-  pes: Fars dili
-  mya: Birma dili
-  swh: Suahili dili
-  sun: Sunda dili
-  ron: Rumın dili
-  pan: Pəncab dili
-  bho: Bhocpuri dili
-  amh: Amhar dili
-  hau: Hausa dili
-  fuv: Fulani dili
-  bos: Bosniya dili
-  hrv: Xorvat dili
-  nld: Niderland dili
-  srp: Serb dili
-  tha: Tay dili
-  ckb: Mərkəzi kürd dili
-  yor: Yoruba dili
-  uzn: Özbək dili
-  zlm: Malay dili
-  ibo: İqbo dili
-  npi: Nepal dili
-  ceb: Sebuano dili
-  skr: Saraiki dili
-  tgl: Taqaloq dili
-  hun: Macar dili
-  azj: Azərbaycan dili
-  sin: Sinhala dili
-  koi: Komi-permyak dili
-  ell: Yunan dili
-  ces: Çex dili
-  mag: Maqahi dili
-  run: Rundi dili
-  bel: Belarus dili
-  plt: Malaqasi dili
-  qug: Çimboraso dağlıq kiçua dili
-  mad: Madura dili
-  nya: Çeva dili
-  zyb: Çjuan dili
-  pbu: Puştu dili
-  kin: Kinyaruanda dili
-  zul: Zulu dili
-  bul: Bolqar dili
-  swe: İsveç dili
-  lin: Linqala dili
-  som: Somali dili
-  hms: Tsyandun myao dili
-  hnj: Hmonq nyua dili
-  ilo: İlokano dili
-  kaz: Qazax dili
-  heb: İvrit dili
-  nob: Norveç bokmol dili
-  nno: Norveç nünorsk dili
-  afr: Afrikaans dili
-  sqi: Alban dili
-  asm: Assam dili
-  eus: Bask dili
-  bre: Breton dili
-  cat: Katalan dili
-  cos: Korsika dili
-  cym: Uels dili
-  dan: Danimarka dili
-  div: Divehi dili
-  epo: Esperanto dili
-  ekk: Eston dili
-  fao: Farer dili
-  fij: Fici dili
-  fin: Fin dili
-  fry: Qərbi friz dili
-  gla: Şotland kelt dili
-  gle: İrland dili
-  glg: Qalisiya dili
-  grn: Quarani dili
-  hat: Haiti kreol dili
-  haw: Havay dili
-  hye: Erməni dili
-  ido: İdo dili
-  ina: İnterlinqva dili
-  isl: İsland dili
-  kat: Gürcü dili
-  khm: Kxmer dili
-  kir: Qırğız dili
-  lao: Laos dili
-  lat: Latın dili
-  lvs: Latış dili
-  lit: Litva dili
-  ltz: Lüksemburq dili
-  mkd: Makedon dili
-  mlt: Malta dili
-  mon: Monqol dili
-  mri: Maori dili
-  nso: Şimali soto dili
-  oci: Oksitan dili
-  ori: Oriya dili
-  orm: Oromo dili
-  prs: Dəri dili
-  san: Sanskrit dili
-  slk: Slovak dili
-  slv: Sloven dili
-  smo: Samoa dili
-  sna: Şona dili
-  snd: Sindhi dili
-  sot: Cənubi soto dili
-  tah: Taiti dili
-  tat: Tatar dili
-  tgk: Tacik dili
-  tir: Tiqrinya dili
-  ton: Tonqa dili
-  tsn: Tsvana dili
-  tuk: Türkmən dili
-  uig: Uyğur dili
-  vol: Volapük dili
-  wol: Volof dili
-  xho: Kosa dili
-  ydd: İdiş dili
-  aka: Akan dili
-  bam: Bambara dili
-  bis: Bislama dili
-  bod: Tibet dili
-  che: Çeçen dili
-  chv: Çuvaş dili
-  dzo: Dzonqxa dili
-  ewe: Eve dili
-  kab: Kabil dili
-  lug: Luqanda dili
-  oss: Osetin dili
-  ssw: Svati dili
-  ven: Venda dili
-  war: Varay dili
-  nde: Şimali ndebele dili
-  nbl: Cənubi ndebele dili
-  pam: Pampanqa dili
-  hil: Hiliqaynon dili
-  bcl: Mərkəzi bikol dili
-  min: Minanqkabau dili
-  ace: Açeh dili
-  bug: Buqi dili
-  ban: Bali dili
-  bjn: Bancar dili
-  mak: Makassar dili
-  sas: Sasak dili
-  tet: Tetum dili
-  cha: Çamorro dili
-  niu: Niue dili
-  tvl: Tuvalu dili
-  gil: Kiribati dili
-  mah: Marşall dili
-  pau: Palau dili
-  wls: Uollis dili
-  rar: Rarotonqa dili
-  hif: Fici hindi dili

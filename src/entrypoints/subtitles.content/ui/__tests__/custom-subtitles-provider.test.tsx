@@ -12,6 +12,7 @@ describe("StaticSubtitleOverlayProvider", () => {
   }
 
   const mockContextValue = {
+    platform: "youtube" as const,
     toggleSubtitles: () => {},
     requestAiSubtitles: async () => {},
     supportsAiSubtitles: false,

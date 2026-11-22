@@ -11,7 +11,7 @@ import {
   buildImproveWritingActionLayout,
   buildSentenceAnalysisActionLayout,
 } from "@/utils/layout-host/slots"
-import { BUILT_IN_AI_PROVIDER_ID } from "@/utils/providers/provider-registry"
+import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/providers/provider-registry"
 import {
   BUILT_IN_ACTION_DEFAULT_SHORTCUTS,
   BUILT_IN_ACTION_IDS,
@@ -64,6 +64,7 @@ import {
   DEFAULT_PRELOAD_THRESHOLD,
   DEFAULT_REQUEST_CAPACITY,
   DEFAULT_REQUEST_RATE,
+  DEFAULT_REQUEST_TIMEOUT_MS,
   DEFAULT_SELECTION_TRANSLATION_SHORTCUT_KEY,
   DEFAULT_TRANSLATION_MODE_SHORTCUT_KEY,
 } from "./translate"
@@ -76,8 +77,8 @@ export const LAST_SYNCED_CONFIG_STORAGE_KEY = "lastSyncedConfig"
 export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
 export const THEME_STORAGE_KEY = "theme"
-export const DEFAULT_DETECTED_CODE = "eng" as const
-export const CONFIG_SCHEMA_VERSION = 121
+export const DEFAULT_DETECTED_CODE = "en" as const
+export const CONFIG_SCHEMA_VERSION = 129
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -108,7 +109,7 @@ const getBuiltInImproveWritingLayout = memoizeBuiltInLayout(buildImproveWritingA
  * (never persisted), so it always follows the current locale's field names.
  */
 export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
-  const action = createDictionaryDefinition(BUILT_IN_AI_PROVIDER_ID)
+  const action = createDictionaryDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: field.id.startsWith("dictionary-")
@@ -132,7 +133,7 @@ export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
  * enabled/provider/Notebase state persisted.
  */
 export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAction {
-  const action = createSentenceAnalysisDefinition(BUILT_IN_AI_PROVIDER_ID)
+  const action = createSentenceAnalysisDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -152,7 +153,7 @@ export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAct
  * config without its state reads it as off, as the schema does.
  */
 export function createDefaultImproveWritingAction(): SelectionToolbarCustomAction {
-  const action = createImproveWritingDefinition(BUILT_IN_AI_PROVIDER_ID)
+  const action = createImproveWritingDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -169,7 +170,7 @@ export function createDefaultImproveWritingAction(): SelectionToolbarCustomActio
 export const DEFAULT_CONFIG: Config = {
   language: {
     sourceCode: "auto",
-    targetCode: "cmn",
+    targetCode: "zh-Hans",
     level: "intermediate",
   },
   providersConfig: DEFAULT_PROVIDER_CONFIG_LIST,
@@ -204,6 +205,7 @@ export const DEFAULT_CONFIG: Config = {
     requestQueueConfig: {
       capacity: DEFAULT_REQUEST_CAPACITY,
       rate: DEFAULT_REQUEST_RATE,
+      timeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
     },
     batchQueueConfig: {
       maxCharactersPerBatch: DEFAULT_BATCH_CONFIG.maxCharactersPerBatch,
@@ -231,6 +233,7 @@ export const DEFAULT_CONFIG: Config = {
     enabled: true,
     disabledSelectionToolbarPatterns: [],
     opacity: DEFAULT_SELECTION_OVERLAY_OPACITY,
+    placement: "followDirection",
     features: {
       translate: {
         enabled: true,
@@ -250,17 +253,17 @@ export const DEFAULT_CONFIG: Config = {
     builtInActions: {
       dictionary: {
         enabled: true,
-        providerId: BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_DICTIONARY_ACTION_ID],
       },
       sentenceAnalysis: {
         enabled: true,
-        providerId: BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_SENTENCE_ANALYSIS_ACTION_ID],
       },
       improveWriting: {
         enabled: true,
-        providerId: BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_IMPROVE_WRITING_ACTION_ID],
       },
     },
@@ -294,14 +297,13 @@ export const DEFAULT_CONFIG: Config = {
     timeThreshold: 300,
   },
   videoSubtitles: {
-    enabled: true,
-    autoStart: {
-      youtube: false,
-      xcom: false,
-      netflix: false,
-      bilibili: false,
-      udemy: false,
-      edx: false,
+    platforms: {
+      youtube: "manual",
+      xcom: "manual",
+      netflix: "manual",
+      bilibili: "manual",
+      udemy: "manual",
+      edx: "manual",
     },
     toggleShortcut: DEFAULT_SUBTITLES_TOGGLE_SHORTCUT_KEY,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
@@ -331,6 +333,7 @@ export const DEFAULT_CONFIG: Config = {
     requestQueueConfig: {
       capacity: DEFAULT_REQUEST_CAPACITY,
       rate: DEFAULT_REQUEST_RATE,
+      timeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
     },
     batchQueueConfig: {
       maxCharactersPerBatch: DEFAULT_BATCH_CONFIG.maxCharactersPerBatch,
@@ -357,31 +360,53 @@ export const DEFAULT_CONFIG: Config = {
     promptId: DEFAULT_TRANSLATE_PROMPTS_CONFIG.promptId,
   },
   glossary: { ...DEFAULT_GLOSSARY_CONFIG },
+  builtInAi: { models: {} },
 }
 
 /**
- * Translate features start on Microsoft Translate, which is reachable everywhere; a fresh
- * install is moved onto Google Translate afterwards where that endpoint answers — see
- * `selectFreshTranslateProviders`.
+ * A fresh install translates pages, selections, inputs and video subtitles with Built-in AI,
+ * on its default model. A guest cannot run it there: the first try asks them to log in, or
+ * to switch to a machine translator that needs no account. Note suggestions and language
+ * detection keep their defaults. Existing configs never read this: they keep the providers
+ * they have.
  */
 export function buildFreshDefaultConfig(): Config {
   return {
     ...DEFAULT_CONFIG,
     providersConfig: buildDefaultProviderConfigList(),
+    pageTranslation: {
+      ...DEFAULT_CONFIG.pageTranslation,
+      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+    },
+    inputTranslation: {
+      ...DEFAULT_CONFIG.inputTranslation,
+      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+    },
+    videoSubtitles: {
+      ...DEFAULT_CONFIG.videoSubtitles,
+      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+    },
     selectionToolbar: {
       ...DEFAULT_CONFIG.selectionToolbar,
+      features: {
+        ...DEFAULT_CONFIG.selectionToolbar.features,
+        translate: {
+          ...DEFAULT_CONFIG.selectionToolbar.features.translate,
+          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+        },
+      },
       builtInActions: {
         dictionary: {
           enabled: true,
-          providerId: BUILT_IN_AI_PROVIDER_ID,
+          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         },
         sentenceAnalysis: {
           enabled: true,
-          providerId: BUILT_IN_AI_PROVIDER_ID,
+          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         },
         improveWriting: {
           enabled: true,
-          providerId: BUILT_IN_AI_PROVIDER_ID,
+          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
         },
       },
       customActions: [],
