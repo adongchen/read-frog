@@ -8,14 +8,17 @@ import {
 import { i18n } from "@/utils/i18n"
 import { sitePatternForHost } from "@/utils/url-pattern"
 
-// Stands in for the settings location, so the sentence around it can be split
-// off and the location rendered as one unbreakable piece.
-const LOCATION_SLOT = "\uE000"
+// Stands in for the place it is turned back on, so the sentence around it can be
+// split off and the place rendered as one unbreakable piece.
+const SETTINGS_SLOT = "\uE000"
 
 interface HideMenuItemsProps {
   /** Names what gets hidden, so the choices below only have to name a scope. */
   title: string
-  /** Where it is turned back on, e.g. "Options → Floating Button". */
+  /**
+   * The control's options page, e.g. "Options → Floating Button", where its switch and its
+   * list of sites undo every choice here.
+   */
   settingsLocation: string
   onHideUntilReload: () => void
   onHideOnSite: (hostname: string) => void
@@ -26,10 +29,12 @@ interface HideMenuItemsProps {
 /**
  * The menu behind the × on the floating button and on the selection toolbar.
  *
- * Choices go from the smallest scope to the largest. The first changes no
- * setting, so the × can simply close the control. The other two save the same
- * settings the menu always did, and the note under them says where to undo
- * that: once they apply, the control that opened this menu is gone.
+ * Choices go from the smallest scope to the largest, and every one only hides
+ * the control: its feature stays on, keys and all, since only simple mode
+ * turns a feature off. The first changes no setting, so the × can simply close
+ * the control. The other two save a setting, and the note under them says
+ * where to undo that: once they apply, the control that opened this menu is
+ * gone.
  */
 export function HideMenuItems({
   title,
@@ -41,9 +46,9 @@ export function HideMenuItems({
 }: HideMenuItemsProps) {
   // Empty for local files: there is no site to name, so that choice is left out.
   const hostname = window.location.hostname
-  const [hintBefore, hintAfter = ""] = i18n
-    .t("hideMenu.restoreHint", [LOCATION_SLOT])
-    .split(LOCATION_SLOT)
+  const [beforeSettings, afterSettings] = i18n
+    .t("hideMenu.restoreHint", [SETTINGS_SLOT])
+    .split(SETTINGS_SLOT)
 
   return (
     <>
@@ -77,9 +82,9 @@ export function HideMenuItems({
           around the location but never inside it ("悬浮/按钮"), and balance keeps
           a CJK break from stranding one character. */}
       <p className="w-0 min-w-full px-1.5 py-1 text-xs text-balance whitespace-normal text-muted-foreground">
-        {hintBefore}
+        {beforeSettings}
         <span className="whitespace-nowrap">{settingsLocation}</span>
-        {hintAfter}
+        {afterSettings}
       </p>
     </>
   )

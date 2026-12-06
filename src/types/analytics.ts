@@ -1,6 +1,7 @@
 import type { LanguageTag, NoteSaveSurface } from "@read-frog/definitions"
 import type { AllProviderTypes } from "@/types/config/provider"
 import type { TranslationMode } from "@/types/config/translate"
+import type { SiteIntroId } from "@/utils/site-intro/registry"
 
 export const ANALYTICS_FEATURE = {
   PAGE_TRANSLATION: "page_translation",
@@ -14,6 +15,7 @@ export const ANALYTICS_FEATURE = {
   NOTE_SAVE: "note_save",
   GLOSSARY: "glossary",
   WORD_ANNOTATION: "word_annotation",
+  DIFFICULT_WORDS: "difficult_words",
 } as const
 
 export type AnalyticsFeature = (typeof ANALYTICS_FEATURE)[keyof typeof ANALYTICS_FEATURE]
@@ -36,6 +38,8 @@ export const ANALYTICS_SURFACE = {
   TTS_SETTINGS: "tts_settings",
   /** The selection toolbar's annotation mode: every selection annotates. */
   ANNOTATION_MODE: "annotation_mode",
+  /** A click on a word marked as difficult. */
+  DIFFICULT_WORDS: "difficult_words",
 } as const
 
 export type AnalyticsSurface = (typeof ANALYTICS_SURFACE)[keyof typeof ANALYTICS_SURFACE]
@@ -97,7 +101,12 @@ export interface SurfaceByFeature {
     | "shortcut"
     | "touch_gesture"
   selection_translation: "selection_toolbar" | "context_menu" | "shortcut"
-  custom_ai_action: "selection_toolbar" | "context_menu" | "shortcut" | "video_subtitles"
+  custom_ai_action:
+    | "selection_toolbar"
+    | "context_menu"
+    | "shortcut"
+    | "video_subtitles"
+    | "difficult_words"
   input_translation: "input_translation"
   translation_hub: "translation_hub"
   video_subtitles: "video_subtitles" | "video_subtitles_auto" | "shortcut"
@@ -112,6 +121,7 @@ export interface SurfaceByFeature {
   note_save: "selection_toolbar" | "video_subtitles"
   glossary: "page_translation" | "video_subtitles" | "selection_toolbar" | "input_translation"
   word_annotation: "selection_toolbar" | "shortcut" | "annotation_mode"
+  difficult_words: "popup" | "floating_button" | "shortcut"
 }
 
 export type FeatureUsageContext<F extends AnalyticsFeature = AnalyticsFeature> = {
@@ -146,6 +156,7 @@ export interface ObservedByFeature {
       }
   glossary: { target_language: LanguageTag }
   word_annotation: { char_count: number; target_language: LanguageTag }
+  difficult_words: { target_language: LanguageTag }
 }
 
 export interface FeatureUsedEventBase extends FeatureProviderAnalytics {
@@ -208,3 +219,27 @@ export interface BuiltInAiPromptActionEventProperties extends BuiltInAiPromptSho
 export type BuiltInAiPromptEvent =
   | { event: "built_in_ai_prompt_shown"; properties: BuiltInAiPromptShownEventProperties }
   | { event: "built_in_ai_prompt_action"; properties: BuiltInAiPromptActionEventProperties }
+
+/** What someone did with a site intro card: its button, its ×, or "Hide tips". */
+export const SITE_INTRO_ACTIONS = ["open", "close", "never"] as const
+
+export type SiteIntroAction = (typeof SITE_INTRO_ACTIONS)[number]
+
+export interface SiteIntroEventProperties {
+  intro_id: SiteIntroId
+  /** Which showing of this intro the card is, 1 or 2: whether a second one is worth it. */
+  show_count: number
+}
+
+/**
+ * A site intro card's events, built in the background, which owns the intro's record and
+ * adds the sender tab's `site_domain`. A card stays until someone closes it, so dismissed
+ * has no timeout.
+ */
+export type SiteIntroEvent =
+  | { event: "site_intro_shown"; properties: SiteIntroEventProperties }
+  | { event: "site_intro_clicked"; properties: SiteIntroEventProperties }
+  | {
+      event: "site_intro_dismissed"
+      properties: SiteIntroEventProperties & { method: Exclude<SiteIntroAction, "open"> }
+    }

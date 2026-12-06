@@ -51,12 +51,10 @@ popup:
         action: Haz clic para cambiar a bilingüe
   hub:
     tooltip: Traduce texto con varios modelos al mismo tiempo
-  discord:
-    tooltip: Únete a Discord para conectar con desarrolladores y obtener acceso anticipado a nuevas funciones
   blog:
     notification: Novedades de Read Frog
   aiSmartContext: Contexto inteligente de IA
-  aiSmartContextDescription: Usa el contexto de la página web para mejorar la calidad de la traducción. Requiere un proveedor de traducción LLM.
+  aiSmartContextDescription: Usa el contexto de la página web para mejorar la calidad de la traducción. Requiere un proveedor LLM.
   storeReview:
     title: ¿Te gusta Read Frog?
     description: Una reseña en la tienda ayuda a que otros lectores lo descubran.
@@ -114,11 +112,22 @@ options:
     features: Funciones
     translation: Traducción
     product: Producto
+  pdf:
+    title: "PDF"
+    pageDescription: "Traduce PDF, o léelos con las herramientas de Read Frog, en el sitio web de Read Frog."
+    demoImageAlt: "El visor de PDF del navegador, con el botón «Abrir en Read Frog» arriba a la derecha"
+    open: "Abrir"
+    translate:
+      title: "Traducir PDF"
+      description: "Traduce un PDF entero con las fórmulas, tablas e imágenes en su sitio, y léelo en línea junto al original."
+    read:
+      title: "Leer PDF"
+      description: "Abre un PDF de tu ordenador en el lector de PDF de Read Frog, donde al seleccionar texto se traduce. El PDF se queda en tu navegador y nunca se sube."
+      viewerButton:
+        title: "Mostrar «Abrir en Read Frog» en el visor de PDF del navegador"
+        description: "La extensión no funciona dentro del visor de PDF integrado en el navegador. Este botón abre el mismo PDF en el lector de PDF de Read Frog."
   tools:
     translationHub: Centro de traducción
-    pdfTranslation: Traducción de PDF
-  product:
-    roadmap: Hoja de ruta
   helpAndCommunity:
     title: Ayuda y comunidad
     pageDescription: Aprende a usar Read Frog, pide ayuda al equipo o únete a otros usuarios en la comunidad.
@@ -129,10 +138,13 @@ options:
       description: Lee la documentación y aprende a usar Read Frog
     email:
       title: Escríbenos
-      description: Contacta directamente con el equipo en contact@readfrog.app
+      description: Contacta directamente con el equipo en support@readfrog.app
     featureRequest:
       title: Sugerir una función
       description: Propón una idea y vota lo que el equipo construirá a continuación
+    roadmap:
+      title: Hoja de ruta
+      description: Mira en qué trabaja el equipo ahora y qué viene después
     bugReport:
       title: Informar de un fallo
       description: Abre un ticket de soporte y síguelo hasta que se resuelva
@@ -152,13 +164,38 @@ options:
       title: Grupo de WeChat
       description: Escanea el código QR para unirte al grupo de discusión de WeChat
       qrCodeAlt: Código QR de WeChat
+  usage:
+    title: Uso
+    pageDescription: Tu plan y cuánta cuota de IA te queda.
+    notSignedIn: Sin iniciar sesión
+    guest: Invitado
+    manageSubscription: Gestionar suscripción
+    logInToView: Inicia sesión para verlo
+    footer:
+      logIn: Inicia sesión y recibe cuota de IA gratis cada semana
+      upgrade: Pásate a Pro para desbloquear los subtítulos con IA y más cuota de IA integrada
+      upgradeAction: Mejorar plan
+    signedInBrowsers:
+      title: Navegadores con sesión iniciada
+      description: "Una cuenta puede tener la sesión iniciada en hasta $1 navegadores a la vez. Al iniciarla en uno más, se cierra la del navegador que la inició primero."
+      current: Actual
+      lastActive: "Activo $1"
+      today: "hoy"
+      yesterday: "ayer"
+      daysAgo: "hace $1 días"
+      signedInOn: "Sesión iniciada el $1"
+      signOut: Cerrar sesión
+      signOutLabel: "Cerrar sesión en $1"
+      signOutOthers: Cerrar sesión en los demás navegadores
+      unknownBrowser: Navegador desconocido
+      loadError: No se pudieron cargar los navegadores con sesión iniciada.
   apiProviders:
     title: Proveedores de API
-    pageDescription: Conecta los servicios de IA que usa Read Frog y elige cuál se encarga de cada función.
-    description: Añade los proveedores que Read Frog puede llamar. Más de 20 vienen integrados y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
+    pageDescription: Usa los modelos integrados de Read Frog o conecta servicios de IA de terceros y elige cuál se encarga de cada función.
+    description: Usa los modelos integrados de Read Frog o añade proveedores de terceros. Más de 20 proveedores vienen preconfigurados, y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
     configTitle: Configuración de proveedores
     addProvider: Añadir proveedor
-    builtInProvider: Proveedor integrado
+    builtInProvider: Modelos integrados
     thirdPartyProviders: Proveedores de terceros
     builtInModel:
       reasoningDescription: "Cuánto piensa $1 antes de responder. Los niveles más altos manejan mejor los textos difíciles, pero responden más despacio y consumen más de tu cuota."
@@ -194,21 +231,21 @@ options:
         languageDetection: Detección de idioma
         pdfTranslation: Traducción de PDF
     sponsorCta: Obtén IA rápida y rentable
-    sponsorCtaJalapenoCloud: Obtén un 50 % de descuento en GLM 5.3
+    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash al 50 %"
     sponsorCtaIfapi: "+10 % de saldo con el código READFROG"
     setApiKeyWarning:
       message: Configura tu clave de API en la página $1
     badges:
       featureCount: $1 funciones
       sponsor: Patrocinador
-      sponsorJalapenoCloud: $$1 gratis
+      sponsorJalapenoCloud: "1$$ + 60% más"
       sponsorIfapi: Modelos -90 %
     dialog:
       title: Añadir nuevo proveedor
       groups:
         builtInProviders:
-          title: Proveedores LLM integrados
-          description: Proveedores integrados de modelos de lenguaje grandes; no hace falta completar la mayoría de configuraciones, como Base URL
+          title: Proveedores LLM preconfigurados
+          description: Proveedores de modelos de lenguaje preconfigurados; no hace falta completar la mayoría de ajustes, como Base URL
         compatibleProviders:
           title: Proveedores de API compatibles
           description: Usa Personalizado Chat Complete para API compatibles con Chat Completions o Personalizado Responses para API Open Responses.
@@ -277,15 +314,13 @@ options:
       invalidJson: Formato JSON no válido
     providers:
       name:
-        builtInAi: IA integrada
-        builtInAiAdvance: IA integrada avanzada
         customChatComplete: Personalizado Chat Complete
         customResponses: Personalizado Responses
       attribution:
-        builtInAi: Modelo estándar alojado por Read Frog. Los usuarios Pro y Ultra pueden usarlo en todas las funciones con una cuota semanal; en el plan gratuito solo funciona en las acciones de IA personalizadas.
-        builtInAiAdvance: Modelo avanzado alojado por Read Frog, exclusivo para miembros Ultra. Funciona en todas las funciones de IA integrada — traducción de página, acciones de IA personalizadas y más — con una cuota semanal compartida. Consume la cuota más rápido que el modelo estándar.
+        builtInAi: Modelo estándar alojado por Read Frog. Gratis al iniciar sesión, con cuota semanal.
+        builtInAiAdvance: Modelo avanzado alojado por Read Frog, exclusivo para miembros Ultra. Consume la cuota más rápido que los modelos estándar.
       description:
-        openai: Proporciona modelos como GPT-4o
+        openai: API oficial de OpenAI para los modelos GPT
         azure: Modelos OpenAI hospedados en Azure mediante tus implementaciones
         deepseek: Recomendado para usar en China
         openrouter: Interfaz unificada para varios proveedores LLM con precios de pago por uso
@@ -294,7 +329,7 @@ options:
         anthropic: Modelos Claude conocidos por su seguridad y excelente razonamiento
         xai: Empresa de AI de Elon Musk que ofrece modelos Grok con acceso a datos en tiempo real
         atlascloud: Plataforma unificada compatible con OpenAI para modelos recientes como DeepSeek, Kimi, Qwen, Doubao y GLM
-        jalapenocloud: IA de nivel empresarial que utilizan los mejores equipos, ¡ahora para ti!
+        jalapenocloud: "GLM-5.3 con 40 % de descuento"
         ifapi: GPT, Claude, Gemini y más, desde el 10 % del precio oficial
         siliconflow: Plataforma de inferencia de alto rendimiento para modelos chinos e internacionales
         tensdaq: Plataforma revolucionaria de pujas AI MaaS con precios impulsados por el mercado, que elimina los altos precios fijos
@@ -422,6 +457,7 @@ options:
         lastSyncTime: Última sincronización a las
         logout: Cerrar sesión
         logoutSuccess: Sesión de cuenta de Google cerrada
+        unsupported: La sincronización con Google Drive aún no está disponible en este navegador
         unresolved:
           title: Resolución de sincronización de configuración
           description: Las configuraciones local y remota difieren. Elige qué versión conservar para cada campo.
@@ -561,6 +597,9 @@ options:
     translationMode:
       title: Modo de traducción
       description: Alterna entre bilingüe y solo traducción.
+    difficultWords:
+      title: Buscar palabras difíciles
+      description: Resalta las palabras de la página que probablemente no conoces. Púlsalo otra vez para borrarlas.
     selectionTranslation:
       title: Traducción de la selección
       description: Traduce el texto que seleccionaste.
@@ -571,6 +610,11 @@ options:
       title: Traducción al pasar el cursor
       description: Pasa el cursor o mantén pulsado un párrafo para traducir solo ese.
       customDescription: Pulsa estas teclas con el cursor sobre un párrafo para traducirlo.
+    inputTranslation:
+      title: Traducción de entrada
+      description: Traduce lo que has escrito en un campo de entrada.
+      tripleSpace: Tres espacios
+      customDescription: Pulsa estas teclas en un campo de entrada para traducir lo que has escrito.
     translationHub:
       title: Centro de traducción
       description: Abre el Centro de traducción en una pestaña nueva.
@@ -598,13 +642,14 @@ options:
     pageDescription: Traduce lo que escribes en los campos de texto antes de enviarlo.
     trigger:
       title: Activación
-      enable:
-        title: Activar
-        description: Pulsa la barra espaciadora tres veces seguidas en cualquier campo de entrada para traducir lo que has escrito.
+      description: Pulsa la barra espaciadora tres veces seguidas en cualquier campo de entrada para traducir lo que has escrito.
       threshold:
         title: Umbral de activación
         description: Cuánto pueden separarse las pulsaciones, en milisegundos. Auméntalo si la traducción no llega a activarse; redúcelo si salta mientras escribes.
         error: Introduce un valor entre $1 y $2
+      shortcut:
+        title: Atajo
+        description: Pulsa tu atajo en cualquier campo de entrada para traducir lo que has escrito.
     languages:
       title: Idiomas de traducción
       pair:
@@ -618,12 +663,13 @@ options:
   floatingButton:
     title: Botón flotante
     pageDescription: Elige en qué lado se coloca el botón flotante, qué hace al pulsarlo y dónde permanece oculto.
+    pageDescriptionWithoutClickAction: Elige en qué lado se coloca el botón flotante y dónde permanece oculto.
     demoImageAlt: Demostración del botón flotante
-    enable:
-      title: Activar botón flotante
-      description: Muestra el botón flotante en páginas web para acceder rápidamente a las funciones de Read Frog
     display:
       title: Visualización
+      visible:
+        title: "Mostrar botón flotante"
+        description: "Muestra el botón en el borde de las páginas web"
       side:
         title: Lado del botón
         description: Elige en qué lado de la página se fija el botón flotante
@@ -641,6 +687,7 @@ options:
       translate: Alternar traducción de página
     closeMenu:
       title: Ocultar botón flotante
+    pageTranslationOff: "La traducción de páginas está desactivada en el modo simple"
     tooltips:
       togglePageTranslation: Alternar traducción de página
       floatingButtonOptions: Opciones del botón flotante
@@ -651,9 +698,6 @@ options:
     title: Barra de selección
     pageDescription: Define qué acciones aparecen al seleccionar texto y dónde se muestra la barra.
     demoImageAlt: Demostración de la barra de selección
-    enable:
-      title: Activar barra de selección
-      description: Muestra la barra de herramientas al seleccionar texto en páginas web para traducción rápida, voz y acciones AI
     annotation:
       title: "Anotación de palabras"
       enable:
@@ -665,13 +709,10 @@ options:
     actions:
       title: Acciones
       translate:
-        title: Traducir
         description: Muestra el botón de traducción en la barra de herramientas
       speak:
-        title: Leer en voz alta
         description: Muestra el botón de voz, que lee en voz alta el texto seleccionado
       noteSuggestion:
-        title: Sugerencias de notas
         description: Después de traducir una selección con un proveedor de IA, sugerir palabras para guardar en tu Notebase
         action: Acción
         actionDescription: La acción que genera la sugerencia
@@ -679,6 +720,9 @@ options:
         providerDescription: El proveedor de IA que genera la sugerencia
     display:
       title: Visualización
+      visible:
+        title: "Mostrar barra"
+        description: "Abre la barra al seleccionar texto. Desactivada, sus atajos y el menú contextual siguen funcionando"
       placement:
         title: Posición
         description: Elige en qué lado del texto seleccionado aparece la barra de selección. Si el lado elegido no tiene espacio, aparece en el otro
@@ -749,6 +793,8 @@ options:
         outputSchema: Esquema de salida
         addField: Añadir campo
         fieldName: Nombre del campo
+        fieldSource: "Origen"
+        fieldSourceModel: "Escrito por la IA"
         fieldType: Tipo de campo
         fieldDescription: Descripción
         fieldDescriptionPlaceholder: Describe qué debe contener este campo...
@@ -832,6 +878,8 @@ options:
             newlineToBrNotLast: newline_to_br solo funciona como último filtro de una salida.
             mathFilterNotLast: $1 solo funciona como último filtro de una salida.
             mathFilterInAttribute: No uses $1 dentro de un valor de atributo. Las fórmulas que dibuja llevan comillas, que cierran el atributo.
+            mediaFilterNotLast: media solo funciona como último filtro de una salida.
+            mediaFilterInAttribute: No uses media dentro de un valor de atributo. La imagen o el audio que dibuja llevan comillas, que cierran el atributo.
             tooLong: Este diseño supera los $1 caracteres y no se puede guardar.
             fieldNotShown: «$1» no aparece en este diseño.
             reservedFieldName: El nombre de campo «$1» está reservado en los diseños. Cambia el nombre del campo.
@@ -1101,8 +1149,8 @@ options:
       pageDescription: Da una traducción fija a las palabras que te importan y elige dónde se aplica cada lista.
       untitled: Glosario sin título
       noGlossaries: Aún no hay glosarios.
-      enable:
-        title: Activar
+      appliesTo:
+        title: Se aplica a
         description: Envía los términos coincidentes al LLM para que los traduzca a tu manera. El glosario viaja dentro del prompt, así que solo se aplica a las funciones que usan un proveedor LLM.
       library:
         title: Tus glosarios
@@ -1202,13 +1250,28 @@ options:
           confirm: Confirmar
           cancel: Cancelar
           description: "Se eliminarán permanentemente los $1 términos. Esta acción no se puede deshacer."
+  difficultWords:
+    title: Palabras difíciles
+    pageDescription: Resalta las palabras de una página que probablemente no conoces. Haz clic en una para consultarla y marca las que conoces para que no vuelvan a resaltarse.
+    enable:
+      title: Activar palabras difíciles
+      description: Muestra el botón de búsqueda en la ventana emergente y en el botón flotante, y activa su atajo
+    usage:
+      title: Uso
+    lookupAction:
+      title: Al hacer clic en una palabra se ejecuta
+      description: La acción AI que se abre al hacer clic en una palabra resaltada. El Diccionario integrado, salvo que elijas otra.
+    levels:
+      title: Tu nivel de lectura
+      description: Cada idioma tiene el suyo. Se te pregunta la primera vez que buscas en una página en ese idioma y se ajusta a medida que marcas las palabras que conoces.
+      empty: Ninguno todavía. La primera vez que busques en una página en un idioma, se te preguntará tu nivel en él.
+      known: Probablemente conoces las $1 palabras más comunes
+      loginRequired: Inicia sesión para ver y cambiar tu nivel en cada idioma
+      loadError: No se pudieron cargar tus niveles de lectura. Inténtalo más tarde.
   contextMenu:
     title: Menú contextual
     pageDescription: Controla las opciones de Read Frog en el menú contextual del navegador.
     demoImageAlt: Demostración del menú contextual
-    enable:
-      title: Activar traducción en menú contextual
-      description: Añade opciones de traducción al menú contextual del navegador para traducir rápidamente páginas y selecciones
   translation:
     title: Traducción de páginas
     pageDescription: Controla cómo se traducen las páginas — modo, alcance, prompts y límites de solicitudes.
@@ -1426,6 +1489,8 @@ options:
       title: Voz
       selectPlaceholder: Selecciona una voz
       noVoicesFound: No se encontraron voces
+      readFrog:
+        title: Usar la voz de Read Frog
       language:
         title: Voz por idioma
         description: Elige un idioma y luego la voz que lo lee en voz alta. Restablecer devuelve la voz que Read Frog elige para ese idioma.
@@ -1470,8 +1535,6 @@ options:
     aiQuota:
       title: Cuota de subtítulos con IA
       description: El reconocimiento de voz con IA te da subtítulos precisos para cualquier vídeo
-      launchBonusPromo: Suscríbete antes del $1 y obtén 300 minutos de transcripción adicionales
-      loginRequired: Inicia sesión para ver tu cuota de subtítulos con IA
       upgradeRequired: Los subtítulos con IA requieren una suscripción Pro o Ultra
       pools:
         subscription: Cuota mensual
@@ -1577,6 +1640,107 @@ options:
           confirm: Confirmar
           cancel: Cancelar
           description: Esto eliminará todos los resultados de segmentación AI en caché. La próxima vez que reproduzcas un video con segmentación AI activada, se volverán a procesar los subtítulos.
+  simpleMode:
+    title: "Modo simple"
+    pageDescription: "Una función que desactivas es como si no estuviera instalada: deja de aparecer en las páginas web y sus atajos no hacen nada. Su configuración se conserva, así que al volver a activarla todo queda como estaba."
+    drawerDescription: "Las funciones que desactives desaparecen en todas partes. Su configuración se conserva"
+    tips:
+      title: "Consejos"
+      siteIntros:
+        title: "Presentar funciones en sitios web"
+        description: "En ChatGPT, Claude y sitios de artículos, libros electrónicos y diccionarios, una tarjeta cuenta lo que Read Frog puede hacer ahí. Como mucho una por semana."
+    features:
+      title: "Funciones"
+      customActions:
+        title: "Acciones AI personalizadas"
+        description: "Las acciones AI de la barra de selección y del menú contextual, incluidos el Diccionario y el Análisis de oraciones integrados"
+      pageTranslation:
+        title: "Traducción de páginas"
+        description: "Traduce páginas web completas"
+        hover:
+          title: "Traducción al pasar el cursor"
+          description: "Pasa el cursor o mantén pulsado un párrafo para traducir solo ese"
+      videoSubtitles:
+        title: "Subtítulos de video"
+        description: "Añade a los reproductores de video un botón de subtítulos traducidos"
+      inputTranslation:
+        title: "Traducción de entrada"
+        description: "Pulsa la barra espaciadora tres veces seguidas, o el atajo que hayas configurado, en cualquier campo de entrada para traducir lo que has escrito"
+      floatingButton:
+        title: "Botón flotante"
+        description: "Muestra el botón flotante en páginas web para acceder rápidamente a las funciones de Read Frog"
+      selectionToolbar:
+        title: "Barra de selección"
+        description: "Muestra la barra de herramientas al seleccionar texto en páginas web para traducción rápida, voz y acciones AI"
+        annotation:
+          title: "Anotación de palabras"
+          description: "Subraya la palabra o frase seleccionada y escribe su significado entre las líneas"
+        translate:
+          title: "Traducción de la selección"
+          description: "Muestra el botón de traducción en la barra de herramientas"
+          noteSuggestion:
+            title: "Sugerencias de notas"
+            description: "Después de traducir una selección con un proveedor de IA, sugerir palabras para guardar en tu Notebase"
+        speak:
+          title: "Leer en voz alta"
+          description: "Muestra el botón de voz, que lee en voz alta el texto seleccionado"
+      contextMenu:
+        title: "Menú contextual"
+        description: "Las opciones de Read Frog en el menú contextual del navegador"
+      translationHub:
+        title: "Centro de traducción"
+        description: "Traduce texto con varios modelos al mismo tiempo"
+      glossary:
+        title: "Glosario"
+        description: "Traduce las palabras que te importan como tú decidiste"
+  gift:
+    title: "Regala Pro"
+    pageDescription: "Regala a tus amigos un mes de Pro de prueba. Cuando un amigo paga tras la prueba, recibes 10 millones de tokens."
+    createInvite: "Crear enlace de invitación"
+    createInviteError: "No se pudo crear el enlace de invitación"
+    loadError: "No se pudieron cargar tus regalos. Inténtalo más tarde."
+    slotsLeft: "Disponibles: $1 de $2"
+    slotsUsedUp: "Ya regalaste los $1 de este año"
+    nextSlots: "Los cupos del próximo año se abren el $1"
+    dialog:
+      title: "Regala un mes de Pro"
+      description: "Como miembro anual, este año puedes regalarlo a $1 amigos."
+      friendLabel: "Amigo"
+      friendValue: "Un mes de Pro gratis"
+      friendNote: "Añade una tarjeta al aceptarlo"
+      youLabel: "Tú"
+      youValue: "10 millones de tokens"
+      youNote: "Cuando tu amigo pague tras la prueba"
+      later: "Ahora no"
+      go: "Regalar"
+    album:
+      title: "Álbum de sellos de Read Frog"
+      count: "$1 sellos"
+      stampValue: "1 mes"
+      slot:
+        next: "Regalar"
+        empty: "Libre"
+        pending: "Pendiente"
+        trialing: "En prueba"
+        paid: "+10 M"
+        canceled: "Cancelado"
+    sent:
+      title: "Enviados"
+      pendingTitle: "Esperando a tu amigo"
+      pendingExpires: "Válido hasta el $1"
+      trialing: "En prueba · termina el $1"
+      trialingNoDate: "En prueba"
+      paid: "Pagado · recibiste 10 millones de tokens"
+      canceled: "Cancelado en la prueba · el cupo no se recupera"
+      friendDeleted: "Cuenta eliminada"
+      copy: "Copiar enlace"
+      copied: "Copiado"
+    how:
+      title: "Cómo lo aceptan tus amigos"
+      step1: "Abre el enlace que le enviaste e inicia sesión en Read Frog"
+      step2: "Añade una tarjeta y empieza un mes de Pro gratis"
+      step3: "Si cancela antes no paga nada; si paga, recibes 10 millones de tokens"
+      eligibility: "Solo cuentas que nunca tuvieron Pro ni Ultra"
   whatsNew:
     title: Novedades
     postType:
@@ -1594,8 +1758,8 @@ side:
 translateService:
   title: Servicio de traducción
   description: Solo para traducir la página web
-  builtInModels: Built-in Models
-  llmModels: LLM Models
+  builtInModels: Modelos integrados
+  llmModels: Modelos de terceros
   normalTranslator: Traductor normal
   selectServices: Seleccionar servicios
   translationProviders: Proveedores de traducción
@@ -1609,7 +1773,7 @@ languageLevels:
   intermediate: Intermedio
   advanced: Avanzado
 noAPIKeyConfig:
-  warning: Si quieres usar modelos AI, primero configura la clave API en la página de opciones
+  warning: Primero configura la clave API de este proveedor en la página de opciones
   warningWithLink:
     youMust: Debes
     setTheAPIKey: configurar la clave API
@@ -1622,6 +1786,7 @@ translation:
   sameLanguage: Los idiomas de origen y destino deben ser diferentes
   autoModeSameLanguage: El idioma detectado '$1' es el mismo que el idioma de destino
   extensionContextInvalidated: La extensión se actualizó. Actualiza esta página e inténtalo de nuevo.
+  inputTranslationFailed: "Falló la traducción de entrada"
 pageDiagnosis:
   title: "Diagnóstico de la página"
   summary: "$1 traducidos, $2 sin traducir"
@@ -1659,14 +1824,50 @@ speak:
   fetchingAudio: Generando audio...
   playingAudio: Reproduciendo audio...
   failedToGenerateSpeech: No se pudo generar voz
+  failedToPlaySound: No se pudo reproducir el sonido
+  playbackBlocked: Safari solo reproduce sonido justo después de hacer clic en la página. Inténtalo de nuevo.
+  useReadFrogVoice: Usar la voz de Read Frog
+  readFrogVoiceDailyLimit: Has alcanzado el límite de hoy de la voz de Read Frog. Inténtalo más tarde o desactívala en los ajustes de Texto a voz.
+  readFrogVoiceUnavailable: La voz de Read Frog no está disponible ahora. Inténtalo de nuevo o desactívala en los ajustes de Texto a voz.
   noTextSelected: No hay texto seleccionado
   openaiNotConfigured: El proveedor OpenAI no está configurado o activado
   openaiApiKeyNotConfigured: La clave API de OpenAI no está configurada
+pdfViewerButton:
+  open: "Abrir en Read Frog"
+  opening: "Abriendo…"
+  hide: "Ocultar en esta página"
+  openReader: "Abrir el lector de PDF"
+  readerHint: "En el lector de PDF de Read Frog, selecciona texto para traducirlo, buscarlo en el Diccionario, hacer un Análisis de oraciones o leerlo en voz alta."
+  failed: "No se pudo leer este PDF aquí. Descárgalo y ábrelo en el lector de PDF."
+  tooLarge: "Este PDF pesa más de 100 MB. Descárgalo y ábrelo en el lector de PDF."
+siteIntro:
+  close: "Cerrar"
+  neverShow: "Ocultar"
+  mcpChatgpt:
+    title: "Deja que ChatGPT trabaje con tus palabras"
+    description: "Una vez conectado, ChatGPT puede hacerte preguntas y convertir tus palabras en flashcards."
+    action: "Conectar"
+  mcpClaude:
+    title: "Deja que Claude trabaje con tus palabras"
+    description: "Una vez conectado, Claude puede hacerte preguntas y convertir tus palabras en flashcards."
+    action: "Conectar"
+  paper:
+    title: "Traduce el artículo completo"
+    description: "Fórmulas, tablas y figuras se quedan en su sitio, junto al original."
+    action: "Traducir PDF"
+  ebook:
+    title: "Lee este libro en dos idiomas"
+    description: "Abre el EPUB en Read Frog, cada párrafo junto a su traducción."
+    action: "Abrir lector"
+  dictionary:
+    title: "Guarda las palabras que buscas"
+    description: "Búscalas en la misma página, guárdalas con su frase y repásalas antes de olvidarlas."
+    action: "Sobre Notebase"
 hideMenu:
   untilReload: Hasta que recargue la página
   onSite: En $1
   onAllSites: En todos los sitios
-  restoreHint: Se puede volver a activar en $1.
+  restoreHint: "Se puede volver a mostrar en $1."
 action:
   copy: Copiar
   copied: Copiado
@@ -1796,7 +1997,9 @@ subtitles:
     aiSubscriptionRequired: Los subtítulos con IA requieren una suscripción Pro o Ultra
     aiPaymentRequired: Actualiza tu método de pago para seguir generando subtítulos con IA
     aiVideoTooLong: Este video es demasiado largo para los subtítulos con IA
-    aiLiveReplayUnsupported: Los subtítulos con IA aún no están disponibles para repeticiones de transmisiones en vivo
+    aiVideoMismatch: Este video no coincide con la publicación de la que proviene. Abre la publicación y vuelve a intentarlo
+    aiLiveReplayUnsupported: Los subtítulos con IA aún no están disponibles para transmisiones en vivo ni sus repeticiones
+    aiLiveStreamUnsupported: Los subtítulos con IA no están disponibles mientras la transmisión está en vivo. Solicítalos cuando se publique su repetición
     aiStillProcessing: La transcripción sigue en curso — vuelve a hacer clic en unos minutos para retomarla
     aiRequestFailed: Error al solicitar subtítulos con IA, inténtalo de nuevo más tarde
     aiNoResponse: El servicio AI no respondió; se usa el texto original
@@ -1815,6 +2018,9 @@ hostedAi:
     serviceUnavailable: No disponible temporalmente
     usedPercent: "Cuota utilizada: $1%"
     resetsAt: "Se restablece a las $1"
+  requestId:
+    label: "ID de solicitud:"
+    copy: "Copiar ID de solicitud"
   errors:
     rateLimited: Demasiadas solicitudes, inténtalo de nuevo más tarde.
     guestRateLimited: Demasiadas solicitudes de invitado. Inténtalo de nuevo más tarde.
@@ -1869,3 +2075,46 @@ translationHub:
   translationFailed: Falló la traducción
   translationFailedFallback: Falló la traducción
   retryTranslation: Reintentar traducción
+difficultWords:
+  name: Palabras difíciles
+  scan: Buscar palabras
+  clear: Borrar
+  clearCount: Borrar $1 palabras difíciles
+  scanTooltip: Resalta las palabras de esta página que probablemente no conoces
+  clearTooltip: Quita los resaltados de esta página
+  translationOnlyUnavailable: No disponible en el modo «Solo traducción», que no deja texto original en la página
+  unavailableHere: Read Frog no está activado en esta página
+  unavailableHereHint: Si la página ya estaba abierta antes de instalar o actualizar Read Frog, recárgala y vuelve a intentarlo.
+  known: La conozco
+  knownDescription: Marcar como conocida. No volverá a resaltarse, ni en esta página ni en otras.
+  markKnown: Conozco esta palabra
+  markedKnown: Marcada como conocida
+  undo: Deshacer
+  offline: No se puede conectar con el servidor ahora mismo. La búsqueda se reanuda sola cuando vuelva.
+  empty: No hay párrafos que analizar en esta página
+  signInRequired: Inicia sesión para buscar palabras difíciles
+  restricted: Palabras difíciles está en beta y aún no está disponible para tu cuenta
+  dailyLimit: Has alcanzado el límite de hoy de palabras difíciles. Se restablece a las $1.
+  unsupportedBrowser: Este navegador no puede resaltar palabras en una página. Actualízalo para usar Palabras difíciles.
+  spotCheck:
+    title: ¿Conoces esta palabra?
+    known: La conozco
+    unknown: No la conozco
+    note: Responde y la próxima vez las palabras difíciles se resaltarán con más precisión.
+    dismiss: Ahora no
+    progress: Pregunta $1 de $2
+  level:
+    title: ¿Cuál es tu nivel de lectura en $1?
+    description: Elige el más cercano. Decide qué palabras se resaltan al principio.
+    footer: Se ajusta a medida que marcas las palabras que conoces.
+    later: Ahora no
+    unsure: No lo sé
+    saveFailed: No se pudo guardar tu nivel. Inténtalo más tarde.
+    descriptions:
+      A1: Nombres, palabras y frases muy sencillas y conocidas, como las de anuncios, carteles y catálogos
+      A2: Textos muy breves y sencillos; encontrar lo que buscas en anuncios, menús y horarios; cartas personales breves
+      B1: Textos redactados sobre todo en lengua cotidiana, sobre la vida diaria o el trabajo; descripciones de hechos, sentimientos y deseos en cartas personales
+      B2: Artículos e informes sobre problemas actuales en los que el autor adopta una postura clara; prosa literaria contemporánea
+      C1: Textos largos y complejos, literarios o basados en hechos, distinguiendo estilos; artículos especializados e instrucciones técnicas largas fuera de tu campo
+      C2: Prácticamente cualquier texto escrito, incluidos textos abstractos de estructura y lenguaje complejos, como manuales, artículos especializados y obras literarias
+      unsure: Se cuenta como A2. Mejor empezar bajo; el exceso de resaltados se corrige rápido marcando las palabras que conoces, y si hay muy pocos no queda nada en qué hacer clic.

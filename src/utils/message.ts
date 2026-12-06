@@ -1,9 +1,19 @@
+import type { VocabEvent, VocabJudgeBlock, VocabLang } from "@read-frog/api-contract"
 import type { LanguageTag } from "@read-frog/definitions"
+import type {
+  DifficultWordLemmaChange,
+  DifficultWordSeen,
+  DifficultWordsAccess,
+  DifficultWordsJudgeResponse,
+  DifficultWordsTabState,
+  DifficultWordsThresholdChange,
+} from "./difficult-words/types"
 import type { GuideDictionaryNotebaseCompletionInput } from "./guide/dictionary-notebase"
 import type {
   BuiltInAiPromptEvent,
   FeatureUsageContext,
   FeatureUsedEventProperties,
+  SiteIntroAction,
 } from "@/types/analytics"
 import type {
   BackgroundGenerateTextPayload,
@@ -11,11 +21,7 @@ import type {
 } from "@/types/background-generate-text"
 import type { Config } from "@/types/config/config"
 import type { TranslationTextFormat } from "@/types/config/translate"
-import type {
-  EdgeTTSHealthStatus,
-  EdgeTTSSynthesizeRequest,
-  EdgeTTSSynthesizeWireResponse,
-} from "@/types/edge-tts"
+import type { EdgeTTSHealthStatus } from "@/types/edge-tts"
 import type { ProviderRequestRouting } from "@/types/hosted-request"
 import type { ProxyRequest, ProxyResponse } from "@/types/proxy-fetch"
 import type {
@@ -23,6 +29,7 @@ import type {
   TTSPlaybackStartResponse,
   TTSPlaybackStopRequest,
 } from "@/types/tts-playback"
+import type { TTSSynthesizeRequest, TTSSynthesizeWireResponse } from "@/types/tts-synthesize"
 import type { FreeTranslateProviderId } from "@/utils/config/free-translate-provider"
 import type { DiagnosticsReport } from "@/utils/diagnostics/report"
 import type { GlossarySnapshot } from "@/utils/glossary/active-matcher"
@@ -31,9 +38,11 @@ import type { HostedAiStatus } from "@/utils/hosted-ai/types"
 import type { LogRecord } from "@/utils/logging/logger"
 import type { ForwardingLogContext } from "@/utils/logging/stored-record"
 import type { NotionAction } from "@/utils/notion/connection"
+import type { PdfReadFailure } from "@/utils/pdf-reader-handoff/read-pdf"
 import type { ProviderCycleFeature } from "@/utils/providers/provider-cycle"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
+import type { SiteIntroId } from "@/utils/site-intro/registry"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
 interface ProtocolMap {
@@ -71,6 +80,11 @@ interface ProtocolMap {
   // Automatic page translation may ask to upgrade in a dialog once a browser session; the
   // first ask gets true. Kept in the background: content scripts can't read session storage.
   claimBuiltInAiAutoPrompt: () => boolean
+  // Site intro cards (background/site-intro.ts). A card asks right before it would show and
+  // shows only on true: the background keeps every intro's record, across tabs.
+  claimSiteIntro: (data: { introId: SiteIntroId }) => boolean
+  // What someone did with the card. Its button ends the intro for good.
+  reportSiteIntroAction: (data: { introId: SiteIntroId; action: SiteIntroAction }) => void
   // glossary — the terms live in IndexedDB, which a content script cannot open,
   // so it asks the background once per page and compiles a matcher locally.
   // `url` says which page is asking; glossaries scoped to other sites are left
@@ -203,6 +217,13 @@ interface ProtocolMap {
     glossaryTerms?: MatchedTerm[]
     glossaryRevision?: number
   }) => Promise<string>
+  // A machine translation of one line, shown until the AI one arrives; its own
+  // queue, so a pause on the AI provider's does not hold it.
+  translateSubtitleWithMachine: (data: {
+    text: string
+    langConfig: Config["language"]
+    hash: string
+  }) => Promise<string>
   getSubtitlesSummary: (data: {
     videoTitle: string
     subtitlesContext: string
@@ -233,6 +254,31 @@ interface ProtocolMap {
   // Null means "no verdict" (fetch failed); callers fail open on it.
   getHostedAiStatus: () => Promise<HostedAiStatus | null>
   showProviderCycleToast: (data: { feature: ProviderCycleFeature; providerName: string }) => void
+  // difficult words. The background owns the server traffic: the access
+  // verdict, cached for every tab, and the queue of what the reader did with
+  // marked words, which must outlive the page it happened on.
+  // `fresh` skips the cached verdict: the popup asks it so a new grant shows at once.
+  getDifficultWordsAccess: (data?: { fresh?: boolean }) => DifficultWordsAccess
+  // `events` are queued first, so the blocks are judged with them counted. An
+  // undo among them waits for the request carrying the record it takes back.
+  // `ask`: the page may still ask the reader about words, so the server picks some.
+  judgeDifficultWords: (data: {
+    own?: LanguageTag
+    blocks: VocabJudgeBlock[]
+    events?: VocabEvent[]
+    ask?: boolean
+  }) => DifficultWordsJudgeResponse
+  recordDifficultWordEvents: (data: { events: VocabEvent[] }) => void
+  // Marked words the reader saw: each lemma goes once a UTC day, with the next request.
+  recordDifficultWordsSeen: (data: { seen: DifficultWordSeen[] }) => void
+  broadcastDifficultWordLemma: (data: DifficultWordLemmaChange) => void
+  // The reader picked a level, in a page or the settings: every tab judges the language again.
+  broadcastDifficultWordsLevel: (data: { lang: VocabLang; v: number }) => void
+  // to a tab's top frame
+  difficultWordLemmaChanged: (data: DifficultWordLemmaChange) => void
+  difficultWordsThresholdChanged: (data: DifficultWordsThresholdChange) => void
+  getDifficultWordsState: () => DifficultWordsTabState
+  setDifficultWordsEnabled: (data: { enabled: boolean }) => DifficultWordsTabState
   // network proxy
   backgroundFetch: (data: ProxyRequest) => Promise<ProxyResponse>
   // local log — the background owns it; every other context hands it its
@@ -247,8 +293,24 @@ interface ProtocolMap {
   // "signed out" entry cached while the permission was missing would outlive
   // the grant. Awaiting it before refetching keeps the two ordered.
   invalidateAuthCache: () => Promise<void>
+  // PDF handoff from the browser's own PDF viewer to the website's reader
+  // (background/pdf-reader-handoff.ts). Bytes travel as base64 chunks: Chrome
+  // messages are JSON only. The PDF's tab uploads it...
+  beginPdfReaderHandoff: (data: { fileName: string; size: number }) => { handoffId: string }
+  appendPdfReaderHandoff: (data: { handoffId: string; base64: string }) => void
+  finishPdfReaderHandoff: (data: { handoffId: string }) => void
+  // ...or, for a local file, has the background read it.
+  handOffLocalPdf: () => Promise<
+    { ok: true; handoffId: string } | { ok: false; reason: PdfReadFailure }
+  >
+  // The reader's page, in that same tab, collects it once.
+  claimPdfReaderHandoff: (data: {
+    handoffId: string
+  }) => { ok: true; fileName: string; size: number } | { ok: false }
+  readPdfReaderHandoff: (data: { handoffId: string; offset: number }) => { base64: string }
+  // tts: Edge TTS, or Read Frog's own speech for a paid account that turned it on
+  ttsSynthesize: (data: TTSSynthesizeRequest) => Promise<TTSSynthesizeWireResponse>
   // edge tts
-  edgeTtsSynthesize: (data: EdgeTTSSynthesizeRequest) => Promise<EdgeTTSSynthesizeWireResponse>
   edgeTtsListVoices: () => Promise<EdgeTTSVoice[]>
   edgeTtsHealthCheck: () => Promise<EdgeTTSHealthStatus>
   // tts playback

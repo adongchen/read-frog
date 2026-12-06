@@ -8,7 +8,7 @@ import { getHostedAiModelsFromStatus } from "@/utils/hosted-ai/models"
 import { getHostedAiTierStatus } from "@/utils/hosted-ai/status"
 import {
   getHostedFeatureForCapability,
-  isDurablyUnusableTier,
+  isPlanWalledTier,
 } from "@/utils/providers/provider-availability"
 import { isSystemProviderSelectorItem } from "@/utils/providers/provider-display"
 import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
@@ -63,7 +63,7 @@ export function getPopupProviderCycleOptions(
     const tierStatus = getHostedAiTierStatus(hostedAiStatus, hostedFeature, provider.tier)
     return {
       ...provider,
-      disabled: isDurablyUnusableTier(tierStatus),
+      disabled: isPlanWalledTier(tierStatus),
     }
   })
 

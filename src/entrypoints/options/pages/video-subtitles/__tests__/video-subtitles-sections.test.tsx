@@ -5,6 +5,7 @@ import type { Config } from "@/types/config/config"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { subtitlesPlatformSchema } from "@/types/config/subtitles"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { CustomPromptsSection } from "../custom-prompts"
 import { PreferenceSection } from "../preference"
@@ -96,14 +97,15 @@ describe("video subtitles page sections", () => {
 
   it("greys out the logo of each platform that is off, and only those", () => {
     testState.videoSubtitles!.platforms.netflix = "off"
+    testState.videoSubtitles!.platforms.primevideo = "off"
     testState.videoSubtitles!.platforms.youtube = "auto"
     renderInRouter(<PreferenceSection />)
 
     const logos = screen
       .getByRole("link", { name: /preference\.enable\.title/ })
-      .querySelectorAll("svg")
-    expect(logos).toHaveLength(6)
-    expect([...logos].filter((logo) => logo.classList.contains("grayscale"))).toHaveLength(1)
+      .querySelectorAll("svg, img")
+    expect(logos).toHaveLength(subtitlesPlatformSchema.options.length)
+    expect([...logos].filter((logo) => logo.classList.contains("grayscale"))).toHaveLength(2)
   })
 
   it("writes each switch on its own, leaving the other alone", () => {

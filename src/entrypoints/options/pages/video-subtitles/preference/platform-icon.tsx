@@ -1,9 +1,11 @@
 import type { ReactNode } from "react"
 import type { SubtitlesPlatform } from "@/types/config/subtitles"
+import primeVideoIcon from "@/assets/icons/prime-video.png"
 import { cn } from "@/utils/styles/utils"
 
-// CC0 marks from `logos`, and Simple Icons for Bilibili and edX, inlined so some can change:
-// Netflix keeps only its "N", and the black of X, edX and Udemy follows the text color.
+// CC0 marks from `logos` and Simple Icons (Bilibili, edX), inlined so some can change:
+// Netflix keeps only its "N", and X, edX and Udemy follow the text color. Prime Video's wordmark is
+// unreadable at icon size, so it is the app icon primevideo.com serves, the same file the website shows.
 function YoutubeIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 256 180" aria-hidden className={className}>
@@ -79,6 +81,10 @@ function EdxIcon({ className }: { className?: string }) {
   )
 }
 
+function PrimeVideoIcon({ className }: { className?: string }) {
+  return <img src={primeVideoIcon} alt="" className={cn("rounded-[22%]", className)} />
+}
+
 const PLATFORM_ICONS = {
   youtube: YoutubeIcon,
   xcom: XIcon,
@@ -86,6 +92,7 @@ const PLATFORM_ICONS = {
   bilibili: BilibiliIcon,
   udemy: UdemyIcon,
   edx: EdxIcon,
+  primevideo: PrimeVideoIcon,
 } satisfies Record<SubtitlesPlatform, (props: { className?: string }) => ReactNode>
 
 /** The full-color logo of a site video subtitles translate on. */

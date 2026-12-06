@@ -15,7 +15,9 @@ import {
   resolveSubtitlesProvider,
   fetchSubtitlesSummary,
   getSubtitlesPassLimits,
+  shouldUseMachinePlaceholder,
 } from "@/utils/subtitles/processor/translator"
+import { getWordSeparator } from "@/utils/subtitles/utils"
 import { currentTimeMsAtom, sourceLanguageAtom, sourceTrackAtom, subtitlesStore } from "../atoms"
 import { SegmentationPipeline } from "../segmentation-pipeline"
 import { TranslationCoordinator } from "../translation-coordinator"
@@ -148,7 +150,9 @@ export class SubtitlesSession {
     const videoContext: SubtitlesVideoContext = {
       videoTitle: getSourceDocumentTitle(),
       videoDescription: getDocumentDescription(document),
-      subtitlesTextContent: this.sessionSubtitles.map((f) => f.text).join(""),
+      subtitlesTextContent: this.sessionSubtitles
+        .map((f) => f.text)
+        .join(getWordSeparator(this.getFetcher().getSourceLanguage())),
     }
 
     if (useAiSegmentation) {
@@ -186,6 +190,8 @@ export class SubtitlesSession {
       onTranslated: (fragments) => scheduler.supplementSubtitles(fragments),
       onStateChange: (state, data) => scheduler.setState(state, data),
       batchLimits: config ? getSubtitlesPassLimits(config) : undefined,
+      machinePlaceholder: !!config && shouldUseMachinePlaceholder(config),
+      onMachineTranslationsDropped: () => scheduler.removeMachineTranslations(),
       onBuiltInAiRefused: (error) => {
         promptForSubtitlesRefusal(error, {
           videoKey: this.config.getVideoId?.() ?? window.location.href,

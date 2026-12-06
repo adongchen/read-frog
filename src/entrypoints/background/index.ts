@@ -27,6 +27,7 @@ import {
   setUpDatabaseCleanup,
 } from "./db-cleanup"
 import { setupDiagnosticsHandlers } from "./diagnostics"
+import { setupDifficultWordsHandlers } from "./difficult-words"
 import { setupEdgeTTSMessageHandlers } from "./edge-tts"
 import { setupFeatureUsedEventHandlers } from "./feature-used-event"
 import { setupGlossaryMessageHandlers } from "./glossary"
@@ -38,10 +39,12 @@ import { newUserGuide } from "./new-user-guide"
 import { setupNotebasePendingSaveProcessor } from "./notebase-pending-save"
 import { setupNotionNotesHandlers } from "./notion-notes"
 import { setupPageTranslationHandlers } from "./page-translation"
+import { setupPdfReaderHandoff } from "./pdf-reader-handoff"
 import { setupProviderCycleShortcuts } from "./provider-cycle-shortcuts"
 import { proxyFetch } from "./proxy-fetch"
 import { setupSelectionToolbarHiddenUntilReload } from "./selection-toolbar-hidden"
 import { setupSidePanelMessageHandler } from "./side-panel"
+import { setupSiteIntroHandlers } from "./site-intro"
 import { setUpSiteRulesUpdate } from "./site-rules-update"
 import { setupSubtitlesTranslationHandlers } from "./subtitles-translation"
 import { translationMessage } from "./translation-signal"
@@ -168,6 +171,7 @@ export default defineBackground({
     proxyFetch()
     setupHostedAiStatusHandler()
     setupProviderCycleShortcuts()
+    setupDifficultWordsHandlers()
     setupGlossaryMessageHandlers()
     setupNotebasePendingSaveProcessor(() => backgroundReady)
     setupNotionNotesHandlers()
@@ -179,6 +183,8 @@ export default defineBackground({
     // Setup on-demand iframe injection after page translation is enabled.
     setupIframeInjection()
     setupSelectionToolbarHiddenUntilReload()
+    setupPdfReaderHandoff()
+    setupSiteIntroHandlers()
 
     // i18n bootstrap for the non-React background context. Runs after the synchronous
     // listener registration above (MV3 requires listeners before the first await). The

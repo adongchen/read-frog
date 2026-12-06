@@ -51,12 +51,10 @@ popup:
         action: Nhấp để chuyển sang song ngữ
   hub:
     tooltip: Dịch văn bản với nhiều mô hình đồng thời
-  discord:
-    tooltip: Tham gia Discord để kết nối với các nhà phát triển và truy cập sớm các tính năng mới
   blog:
     notification: Có gì mới trong Read Frog
   aiSmartContext: Ngữ cảnh thông minh AI
-  aiSmartContextDescription: Sử dụng ngữ cảnh trang web để cải thiện chất lượng dịch. Yêu cầu nhà cung cấp dịch LLM.
+  aiSmartContextDescription: Sử dụng ngữ cảnh trang web để cải thiện chất lượng dịch. Yêu cầu nhà cung cấp LLM.
   storeReview:
     title: Bạn thấy Read Frog thế nào?
     description: Một đánh giá trên cửa hàng sẽ giúp nhiều người đọc khác tìm thấy nó.
@@ -114,11 +112,22 @@ options:
     features: Tính năng
     translation: Dịch
     product: Sản phẩm
+  pdf:
+    title: "PDF"
+    pageDescription: "Dịch PDF, hoặc đọc PDF bằng các công cụ của Read Frog, trên trang web Read Frog."
+    demoImageAlt: 'Trình xem PDF có sẵn của trình duyệt, với nút "Mở trong Read Frog" ở góc trên bên phải'
+    open: "Mở"
+    translate:
+      title: "Dịch PDF"
+      description: "Dịch toàn bộ PDF, giữ nguyên công thức, bảng và hình ảnh, rồi đọc song song với bản gốc ngay trên web."
+    read:
+      title: "Đọc PDF"
+      description: "Mở PDF trên máy tính trong trình đọc PDF của Read Frog, chọn văn bản là được dịch. PDF chỉ lưu trong trình duyệt của bạn và không bao giờ được tải lên."
+      viewerButton:
+        title: 'Hiện nút "Mở trong Read Frog" trong trình xem PDF của trình duyệt'
+        description: "Tiện ích không hoạt động bên trong trình xem PDF có sẵn của trình duyệt. Nút này mở cùng PDF đó trong trình đọc PDF của Read Frog."
   tools:
     translationHub: Trung tâm Dịch thuật
-    pdfTranslation: Dịch PDF
-  product:
-    roadmap: Lộ trình
   helpAndCommunity:
     title: Trợ giúp và cộng đồng
     pageDescription: Tìm hiểu cách dùng Read Frog, nhờ nhóm hỗ trợ, hoặc tham gia cộng đồng cùng những người dùng khác.
@@ -129,10 +138,13 @@ options:
       description: Đọc tài liệu để biết cách sử dụng Read Frog
     email:
       title: Gửi email cho chúng tôi
-      description: Liên hệ trực tiếp với nhóm qua contact@readfrog.app
+      description: Liên hệ trực tiếp với nhóm qua support@readfrog.app
     featureRequest:
       title: Đề xuất tính năng
       description: Đề xuất ý tưởng và bình chọn cho tính năng nhóm sẽ làm tiếp theo
+    roadmap:
+      title: Lộ trình
+      description: Xem nhóm đang làm gì và sắp làm gì tiếp theo
     bugReport:
       title: Báo lỗi
       description: Mở phiếu hỗ trợ và theo dõi cho đến khi được khắc phục
@@ -152,13 +164,38 @@ options:
       title: Nhóm WeChat
       description: Quét mã QR để tham gia nhóm thảo luận trên WeChat
       qrCodeAlt: Mã QR WeChat
+  usage:
+    title: Mức sử dụng
+    pageDescription: Gói của bạn và hạn mức AI còn lại.
+    notSignedIn: Chưa đăng nhập
+    guest: Khách
+    manageSubscription: Quản lý gói đăng ký
+    logInToView: Đăng nhập để xem
+    footer:
+      logIn: Đăng nhập để nhận hạn mức AI miễn phí mỗi tuần
+      upgrade: Nâng cấp lên Pro để mở khóa phụ đề AI và thêm hạn mức AI tích hợp
+      upgradeAction: Nâng cấp
+    signedInBrowsers:
+      title: Trình duyệt đang đăng nhập
+      description: "Mỗi tài khoản có thể đăng nhập cùng lúc trên tối đa $1 trình duyệt. Khi đăng nhập thêm, trình duyệt đăng nhập sớm nhất sẽ tự động bị đăng xuất."
+      current: Hiện tại
+      lastActive: "Hoạt động $1"
+      today: "hôm nay"
+      yesterday: "hôm qua"
+      daysAgo: "$1 ngày trước"
+      signedInOn: "Đăng nhập $1"
+      signOut: Đăng xuất
+      signOutLabel: "Đăng xuất $1"
+      signOutOthers: Đăng xuất các trình duyệt khác
+      unknownBrowser: Trình duyệt không xác định
+      loadError: Không tải được danh sách trình duyệt.
   apiProviders:
     title: Nhà cung cấp API
-    pageDescription: Kết nối các dịch vụ AI mà Read Frog sử dụng và chọn dịch vụ cho từng tính năng.
-    description: Thêm các nhà cung cấp mà Read Frog có thể gọi. Hơn 20 nhà cung cấp được tích hợp sẵn; bạn cũng có thể thêm API tùy chỉnh tương thích Chat Completions và API Open Responses.
+    pageDescription: Dùng các mô hình tích hợp của Read Frog hoặc kết nối dịch vụ AI bên thứ ba, rồi chọn dịch vụ cho từng tính năng.
+    description: Dùng các mô hình tích hợp của Read Frog hoặc thêm nhà cung cấp bên thứ ba. Hơn 20 nhà cung cấp đã được cấu hình sẵn; bạn cũng có thể thêm API tùy chỉnh tương thích Chat Completions và API Open Responses.
     configTitle: Cấu hình nhà cung cấp
     addProvider: Thêm nhà cung cấp
-    builtInProvider: Nhà cung cấp tích hợp
+    builtInProvider: Mô hình tích hợp
     thirdPartyProviders: Nhà cung cấp bên thứ ba
     builtInModel:
       reasoningDescription: "Mức độ $1 suy nghĩ trước khi trả lời. Mức càng cao càng xử lý tốt văn bản khó, nhưng trả lời chậm hơn và dùng nhiều hạn mức hơn."
@@ -194,21 +231,21 @@ options:
         languageDetection: Phát hiện ngôn ngữ
         pdfTranslation: Dịch PDF
     sponsorCta: Nhận AI nhanh, tiết kiệm chi phí
-    sponsorCtaJalapenoCloud: Nhận ưu đãi giảm 50% GLM 5.3
+    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash giảm 50%"
     sponsorCtaIfapi: Tặng thêm 10% với mã READFROG
     setApiKeyWarning:
       message: Hãy đặt API Key ở trang $1
     badges:
       featureCount: $1 tính năng
       sponsor: Tài trợ
-      sponsorJalapenoCloud: Miễn phí $$1
+      sponsorJalapenoCloud: "1$$ + tặng 60%"
       sponsorIfapi: Mô hình -90%
     dialog:
       title: Thêm nhà cung cấp mới
       groups:
         builtInProviders:
-          title: Nhà cung cấp LLM tích hợp sẵn
-          description: Các nhà cung cấp mô hình ngôn ngữ lớn tích hợp sẵn, không cần điền hầu hết các cấu hình như Base URL
+          title: Nhà cung cấp LLM cấu hình sẵn
+          description: Các nhà cung cấp mô hình ngôn ngữ lớn đã cấu hình sẵn — không cần điền hầu hết thiết lập như Base URL
         compatibleProviders:
           title: Nhà cung cấp API tương thích
           description: Dùng Tùy chỉnh Chat Complete cho API tương thích Chat Completions hoặc Tùy chỉnh Responses cho API Open Responses.
@@ -276,15 +313,13 @@ options:
       invalidJson: Định dạng JSON không hợp lệ
     providers:
       name:
-        builtInAi: AI tích hợp
-        builtInAiAdvance: AI tích hợp nâng cao
         customChatComplete: Tùy chỉnh Chat Complete
         customResponses: Tùy chỉnh Responses
       attribution:
-        builtInAi: Mô hình tiêu chuẩn do Read Frog lưu trữ. Người dùng Pro và Ultra dùng được ở mọi tính năng trong hạn mức tuần; ở gói miễn phí chỉ dùng được trong hành động AI tùy chỉnh.
-        builtInAiAdvance: Mô hình nâng cao do Read Frog lưu trữ, dành riêng cho thành viên Ultra. Dùng được ở mọi tính năng AI tích hợp — dịch trang, hành động AI tùy chỉnh và hơn nữa — với hạn mức tuần dùng chung. Tiêu hao hạn mức nhanh hơn mô hình tiêu chuẩn.
+        builtInAi: Mô hình tiêu chuẩn do Read Frog lưu trữ. Miễn phí sau khi đăng nhập, theo hạn mức tuần.
+        builtInAiAdvance: Mô hình nâng cao do Read Frog lưu trữ, dành riêng cho thành viên Ultra. Tiêu hao hạn mức nhanh hơn các mô hình tiêu chuẩn.
       description:
-        openai: Cung cấp các mô hình như GPT-4o
+        openai: API chính thức của OpenAI cho các mô hình GPT
         azure: Mô hình OpenAI lưu trữ trên Azure qua các bản triển khai của bạn
         deepseek: Khuyến nghị sử dụng ở Trung Quốc
         openrouter: Giao diện thống nhất cho nhiều nhà cung cấp LLM với giá trả theo lần sử dụng
@@ -293,7 +328,7 @@ options:
         anthropic: Các mô hình Claude nổi tiếng về độ an toàn và khả năng suy luận xuất sắc
         xai: Công ty AI của Elon Musk cung cấp các mô hình Grok với truy cập dữ liệu thời gian thực
         atlascloud: Nền tảng hợp nhất tương thích OpenAI cho các mô hình mới như DeepSeek, Kimi, Qwen, Doubao và GLM
-        jalapenocloud: AI cấp doanh nghiệp được các đội ngũ hàng đầu sử dụng, nay dành cho bạn!
+        jalapenocloud: "GLM-5.3 giảm 40%"
         ifapi: GPT, Claude, Gemini và nhiều mô hình khác, chỉ từ 10% giá chính thức
         siliconflow: Nền tảng suy luận hiệu suất cao cho các mô hình Trung Quốc và quốc tế
         tensdaq: Nền tảng MaaS đấu giá AI cách mạng với giá thị trường, loại bỏ giá cố định cao
@@ -421,6 +456,7 @@ options:
         lastSyncTime: Đồng bộ lần cuối lúc
         logout: Đăng xuất
         logoutSuccess: Đã đăng xuất khỏi tài khoản Google
+        unsupported: Trình duyệt này chưa hỗ trợ đồng bộ Google Drive
         unresolved:
           title: Giải quyết đồng bộ cấu hình
           description: Cấu hình cục bộ và từ xa khác nhau. Vui lòng chọn phiên bản nào để giữ cho mỗi trường.
@@ -560,6 +596,9 @@ options:
     translationMode:
       title: Chế độ dịch
       description: Chuyển giữa song ngữ và chỉ bản dịch.
+    difficultWords:
+      title: Quét từ khó
+      description: Tô sáng những từ trên trang mà có lẽ bạn chưa biết. Nhấn lần nữa để xóa.
     selectionTranslation:
       title: Dịch vùng chọn
       description: Dịch văn bản bạn đã chọn.
@@ -570,6 +609,11 @@ options:
       title: Dịch khi di chuột
       description: Di chuột hoặc nhấn giữ một đoạn để chỉ dịch đoạn đó.
       customDescription: Nhấn các phím này khi di chuột lên một đoạn văn để dịch đoạn đó.
+    inputTranslation:
+      title: Dịch đầu vào
+      description: Dịch nội dung bạn đã gõ trong ô nhập.
+      tripleSpace: Ba dấu cách
+      customDescription: Nhấn các phím này trong ô nhập để dịch nội dung bạn vừa gõ.
     translationHub:
       title: Trung tâm Dịch thuật
       description: Mở Trung tâm Dịch thuật trong tab mới.
@@ -597,13 +641,14 @@ options:
     pageDescription: Dịch nội dung bạn gõ trong ô nhập trước khi gửi đi.
     trigger:
       title: Kích hoạt
-      enable:
-        title: Bật
-        description: Nhấn phím cách nhanh ba lần trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ.
+      description: Nhấn phím cách nhanh ba lần trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ.
       threshold:
         title: Ngưỡng kích hoạt
         description: Khoảng cách tối đa giữa các lần nhấn, tính bằng mili giây. Tăng lên nếu không kích hoạt được, giảm xuống nếu bị kích hoạt khi đang gõ.
         error: Nhập giá trị từ $1 đến $2
+      shortcut:
+        title: Phím tắt
+        description: Nhấn phím tắt của bạn trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ.
     languages:
       title: Ngôn ngữ dịch
       pair:
@@ -617,12 +662,13 @@ options:
   floatingButton:
     title: Nút nổi
     pageDescription: Đặt vị trí nút nổi, hành động khi nhấp và những trang web cần ẩn nút.
+    pageDescriptionWithoutClickAction: Đặt vị trí nút nổi và những trang web cần ẩn nút.
     demoImageAlt: Demo nút nổi
-    enable:
-      title: Bật nút nổi
-      description: Hiển thị nút nổi trên các trang web để truy cập nhanh các tính năng Read Frog
     display:
       title: Hiển thị
+      visible:
+        title: "Hiển thị nút nổi"
+        description: "Hiển thị nút ở cạnh trang web"
       side:
         title: Vị trí nút
         description: Chọn cạnh của trang để ghim nút nổi
@@ -640,6 +686,7 @@ options:
       translate: Bật/tắt dịch trang
     closeMenu:
       title: Ẩn nút nổi
+    pageTranslationOff: "Dịch trang đang tắt trong chế độ đơn giản"
     tooltips:
       togglePageTranslation: Bật/tắt dịch trang
       floatingButtonOptions: Tùy chọn nút nổi
@@ -650,9 +697,6 @@ options:
     title: Thanh công cụ chọn
     pageDescription: Đặt các thao tác xuất hiện khi bạn chọn văn bản và nơi hiển thị thanh công cụ.
     demoImageAlt: Demo thanh công cụ chọn văn bản
-    enable:
-      title: Bật thanh công cụ chọn văn bản
-      description: Hiển thị thanh công cụ khi chọn văn bản trên trang web để dịch nhanh, đọc to và dùng các hành động AI
     annotation:
       title: "Chú thích từ"
       enable:
@@ -664,13 +708,10 @@ options:
     actions:
       title: Hành động
       translate:
-        title: Dịch
         description: Hiển thị nút dịch trên thanh công cụ
       speak:
-        title: Đọc
         description: Hiển thị nút đọc, dùng để đọc to văn bản đã chọn
       noteSuggestion:
-        title: Gợi ý ghi chú
         description: Sau khi dịch vùng chọn bằng nhà cung cấp AI, gợi ý các từ để lưu vào Notebase
         action: Hành động
         actionDescription: Hành động tạo ra gợi ý
@@ -678,6 +719,9 @@ options:
         providerDescription: Nhà cung cấp AI tạo ra gợi ý
     display:
       title: Hiển thị
+      visible:
+        title: "Hiển thị thanh công cụ"
+        description: "Mở thanh công cụ khi bạn chọn văn bản. Khi tắt, phím tắt và menu ngữ cảnh vẫn hoạt động"
       placement:
         title: Vị trí
         description: Chọn thanh công cụ hiện ở phía nào của văn bản đã chọn. Nếu phía đã chọn không đủ chỗ, thanh sẽ hiện ở phía còn lại
@@ -748,6 +792,8 @@ options:
         outputSchema: Schema đầu ra
         addField: Thêm trường
         fieldName: Tên trường
+        fieldSource: "Nguồn"
+        fieldSourceModel: "Do AI viết"
         fieldType: Loại trường
         fieldDescription: Mô tả
         fieldDescriptionPlaceholder: Mô tả nội dung mà trường này nên chứa...
@@ -831,6 +877,8 @@ options:
             newlineToBrNotLast: newline_to_br chỉ hoạt động khi là bộ lọc cuối cùng của một đầu ra.
             mathFilterNotLast: $1 chỉ hoạt động khi là bộ lọc cuối cùng của một đầu ra.
             mathFilterInAttribute: Đừng dùng $1 trong giá trị thuộc tính. Công thức nó vẽ có dấu ngoặc kép, sẽ kết thúc thuộc tính.
+            mediaFilterNotLast: media chỉ hoạt động khi là bộ lọc cuối cùng của một đầu ra.
+            mediaFilterInAttribute: Đừng dùng media trong giá trị thuộc tính. Hình ảnh hoặc âm thanh nó vẽ có dấu ngoặc kép, sẽ kết thúc thuộc tính.
             tooLong: Bố cục này dài hơn $1 ký tự và không thể lưu.
             fieldNotShown: '"$1" không được hiển thị trong bố cục này.'
             reservedFieldName: Tên trường "$1" là tên dành riêng trong bố cục. Hãy đổi tên trường.
@@ -1096,8 +1144,8 @@ options:
       pageDescription: Đặt bản dịch cố định cho những từ quan trọng với bạn, và chọn nơi áp dụng cho từng danh sách.
       untitled: Bảng thuật ngữ chưa đặt tên
       noGlossaries: Chưa có bảng thuật ngữ nào.
-      enable:
-        title: Bật
+      appliesTo:
+        title: Áp dụng cho
         description: Gửi các thuật ngữ khớp cho LLM để dịch đúng theo cách bạn muốn. Bảng thuật ngữ được gửi kèm trong câu lệnh, nên nó chỉ áp dụng cho các tính năng chạy trên nhà cung cấp LLM.
       library:
         title: Bảng thuật ngữ của bạn
@@ -1197,13 +1245,28 @@ options:
           confirm: Xác nhận
           cancel: Hủy
           description: "Toàn bộ $1 thuật ngữ sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác."
+  difficultWords:
+    title: Từ khó
+    pageDescription: Tô sáng những từ trên trang mà có lẽ bạn chưa biết. Bấm vào một từ để tra nghĩa, và đánh dấu những từ đã biết để chúng không được tô sáng nữa.
+    enable:
+      title: Bật Từ khó
+      description: Hiện nút quét trong cửa sổ bật lên và trên nút nổi, đồng thời bật phím tắt của nó
+    usage:
+      title: Cách dùng
+    lookupAction:
+      title: Khi bấm vào một từ sẽ chạy
+      description: Hành động AI mở ra khi bạn bấm vào một từ được tô sáng. Mặc định là Từ điển có sẵn, trừ khi bạn chọn cái khác.
+    levels:
+      title: Trình độ đọc của bạn
+      description: Mỗi ngôn ngữ có trình độ riêng. Bạn sẽ được hỏi khi quét một trang bằng ngôn ngữ đó lần đầu, và trình độ tự điều chỉnh khi bạn đánh dấu những từ đã biết.
+      empty: Chưa có. Lần đầu bạn quét một trang bằng một ngôn ngữ, bạn sẽ được hỏi trình độ của mình ở ngôn ngữ đó.
+      known: Có lẽ bạn biết $1 từ thông dụng nhất
+      loginRequired: Đăng nhập để xem và đổi trình độ của bạn ở từng ngôn ngữ
+      loadError: Không tải được trình độ đọc của bạn. Hãy thử lại sau.
   contextMenu:
     title: Menu ngữ cảnh
     pageDescription: Kiểm soát các mục Read Frog trong menu chuột phải của trình duyệt.
     demoImageAlt: Demo menu ngữ cảnh
-    enable:
-      title: Bật dịch menu ngữ cảnh
-      description: Thêm các tùy chọn dịch vào menu chuột phải của trình duyệt để dịch nhanh trang hoặc văn bản đã chọn
   translation:
     title: Dịch trang
     pageDescription: Kiểm soát cách dịch trang — chế độ, phạm vi, prompt và giới hạn yêu cầu.
@@ -1421,6 +1484,8 @@ options:
       title: Giọng nói
       selectPlaceholder: Chọn giọng nói
       noVoicesFound: Không tìm thấy giọng nói
+      readFrog:
+        title: Dùng giọng Read Frog
       language:
         title: Giọng nói theo ngôn ngữ
         description: Chọn một ngôn ngữ, rồi chọn giọng đọc ngôn ngữ đó. Đặt lại sẽ trả về giọng mà Read Frog chọn cho ngôn ngữ này.
@@ -1465,8 +1530,6 @@ options:
     aiQuota:
       title: Hạn mức phụ đề AI
       description: AI dùng công nghệ nhận dạng giọng nói để tạo phụ đề chính xác cho mọi video
-      launchBonusPromo: Đăng ký trước $1 để nhận thêm 300 phút chuyển lời nói thành văn bản
-      loginRequired: Đăng nhập để xem hạn mức phụ đề AI của bạn
       upgradeRequired: Phụ đề AI cần gói Pro hoặc Ultra
       pools:
         subscription: Hạn mức hằng tháng
@@ -1572,6 +1635,107 @@ options:
           confirm: Xác nhận
           cancel: Hủy
           description: Tất cả kết quả AI phân đoạn đã lưu trong bộ nhớ đệm sẽ bị xóa. Lần tới khi phát video có bật AI phân đoạn, phụ đề sẽ được xử lý lại.
+  simpleMode:
+    title: "Chế độ đơn giản"
+    pageDescription: "Tính năng đã tắt sẽ như chưa từng được cài: không xuất hiện trên trang web và phím tắt không còn tác dụng. Cài đặt của nó vẫn được giữ, nên bật lại thì mọi thứ vẫn như cũ."
+    drawerDescription: "Tính năng đã tắt sẽ không xuất hiện ở đâu cả. Cài đặt vẫn được giữ"
+    tips:
+      title: "Gợi ý"
+      siteIntros:
+        title: "Giới thiệu tính năng trên trang web"
+        description: "Trên ChatGPT, Claude và các trang bài báo, sách điện tử, từ điển, một thẻ cho biết Read Frog làm được gì ở đó. Tối đa một thẻ mỗi tuần."
+    features:
+      title: "Tính năng"
+      customActions:
+        title: "Hành động AI tùy chỉnh"
+        description: "Các hành động AI trên thanh công cụ chọn và menu chuột phải, gồm cả Từ điển và Phân tích câu có sẵn"
+      pageTranslation:
+        title: "Dịch trang"
+        description: "Dịch toàn bộ trang web"
+        hover:
+          title: "Dịch khi di chuột"
+          description: "Di chuột hoặc nhấn giữ một đoạn để chỉ dịch đoạn đó"
+      videoSubtitles:
+        title: "Phụ đề video"
+        description: "Thêm nút phụ đề đã dịch vào trình phát video"
+      inputTranslation:
+        title: "Dịch đầu vào"
+        description: "Nhấn phím cách nhanh ba lần, hoặc phím tắt bạn đã đặt, trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ"
+      floatingButton:
+        title: "Nút nổi"
+        description: "Hiển thị nút nổi trên các trang web để truy cập nhanh các tính năng Read Frog"
+      selectionToolbar:
+        title: "Thanh công cụ chọn"
+        description: "Hiển thị thanh công cụ khi chọn văn bản trên trang web để dịch nhanh, đọc to và dùng các hành động AI"
+        annotation:
+          title: "Chú thích từ"
+          description: "Gạch chân từ hoặc cụm từ đã chọn và ghi nghĩa của nó giữa các dòng"
+        translate:
+          title: "Dịch vùng chọn"
+          description: "Hiển thị nút dịch trên thanh công cụ"
+          noteSuggestion:
+            title: "Gợi ý ghi chú"
+            description: "Sau khi dịch vùng chọn bằng nhà cung cấp AI, gợi ý các từ để lưu vào Notebase"
+        speak:
+          title: "Đọc"
+          description: "Hiển thị nút đọc, dùng để đọc to văn bản đã chọn"
+      contextMenu:
+        title: "Menu ngữ cảnh"
+        description: "Các mục Read Frog trong menu chuột phải của trình duyệt"
+      translationHub:
+        title: "Trung tâm Dịch thuật"
+        description: "Dịch văn bản với nhiều mô hình đồng thời"
+      glossary:
+        title: "Bảng thuật ngữ"
+        description: "Dịch những từ quan trọng với bạn theo cách bạn đã chọn"
+  gift:
+    title: "Tặng Pro"
+    pageDescription: "Tặng bạn bè một tháng dùng thử Pro. Khi bạn bè thanh toán sau thời gian dùng thử, bạn nhận 10 triệu token."
+    createInvite: "Tạo liên kết mời"
+    createInviteError: "Không tạo được liên kết mời"
+    loadError: "Không tải được suất tặng của bạn. Hãy thử lại sau."
+    slotsLeft: "Còn $1 trên $2"
+    slotsUsedUp: "Đã tặng hết $1 suất năm nay"
+    nextSlots: "Suất của năm sau mở từ ngày $1"
+    dialog:
+      title: "Tặng bạn bè một tháng Pro"
+      description: "Là thành viên năm, năm nay bạn có thể tặng $1 người bạn."
+      friendLabel: "Bạn bè"
+      friendValue: "Dùng thử Pro miễn phí 1 tháng"
+      friendNote: "Thêm một thẻ khi nhận"
+      youLabel: "Bạn"
+      youValue: "10 triệu token"
+      youNote: "Khi bạn bè thanh toán sau dùng thử"
+      later: "Để sau"
+      go: "Tặng bạn bè"
+    album:
+      title: "Album tem Read Frog"
+      count: "$1 tem"
+      stampValue: "1 tháng"
+      slot:
+        next: "Tặng bạn bè"
+        empty: "Trống"
+        pending: "Chờ nhận"
+        trialing: "Đang dùng thử"
+        paid: "+10 triệu"
+        canceled: "Đã hủy"
+    sent:
+      title: "Đã gửi"
+      pendingTitle: "Đang chờ bạn bè nhận"
+      pendingExpires: "Hiệu lực đến $1"
+      trialing: "Đang dùng thử · hết hạn $1"
+      trialingNoDate: "Đang dùng thử"
+      paid: "Đã thanh toán · bạn nhận 10 triệu token"
+      canceled: "Đã hủy trong thời gian dùng thử · không hoàn lại suất"
+      friendDeleted: "Tài khoản đã xóa"
+      copy: "Sao chép liên kết"
+      copied: "Đã sao chép"
+    how:
+      title: "Bạn bè nhận thế nào"
+      step1: "Mở liên kết bạn gửi và đăng nhập Read Frog"
+      step2: "Thêm một thẻ để bắt đầu một tháng dùng thử Pro miễn phí"
+      step3: "Hủy trước khi hết hạn thì không mất phí; khi thanh toán, bạn nhận 10 triệu token"
+      eligibility: "Chỉ dành cho tài khoản chưa từng đăng ký Pro hoặc Ultra"
   whatsNew:
     title: Có gì mới
     postType:
@@ -1589,8 +1753,8 @@ side:
 translateService:
   title: Dịch vụ dịch thuật
   description: Chỉ để dịch trang web
-  builtInModels: Built-in Models
-  llmModels: LLM Models
+  builtInModels: Mô hình tích hợp
+  llmModels: Mô hình bên thứ ba
   normalTranslator: Trình dịch thông thường
   selectServices: Chọn dịch vụ
   translationProviders: Dịch vụ dịch thuật
@@ -1604,7 +1768,7 @@ languageLevels:
   intermediate: Trung cấp
   advanced: Nâng cao
 noAPIKeyConfig:
-  warning: Nếu bạn muốn sử dụng mô hình AI, vui lòng đặt API key trên trang tùy chọn trước
+  warning: Vui lòng đặt API key cho nhà cung cấp này trên trang tùy chọn trước
   warningWithLink:
     youMust: Bạn phải
     setTheAPIKey: đặt API key
@@ -1617,6 +1781,7 @@ translation:
   sameLanguage: Ngôn ngữ nguồn và đích phải khác nhau
   autoModeSameLanguage: Ngôn ngữ phát hiện '$1' giống với ngôn ngữ đích
   extensionContextInvalidated: Tiện ích đã được cập nhật. Hãy tải lại trang này rồi thử lại.
+  inputTranslationFailed: "Dịch đầu vào thất bại"
 pageDiagnosis:
   title: "Chẩn đoán trang"
   summary: "Đã dịch $1, chưa dịch $2"
@@ -1654,14 +1819,50 @@ speak:
   fetchingAudio: Đang tạo âm thanh...
   playingAudio: Đang phát âm thanh...
   failedToGenerateSpeech: Không thể tạo giọng nói
+  failedToPlaySound: Không thể phát âm thanh
+  playbackBlocked: Safari chỉ phát âm thanh ngay sau khi bạn nhấp vào trang. Vui lòng thử lại.
+  useReadFrogVoice: Chuyển sang giọng Read Frog
+  readFrogVoiceDailyLimit: Bạn đã dùng hết lượt giọng Read Frog hôm nay. Hãy thử lại sau hoặc tắt nó trong cài đặt Chuyển văn bản thành giọng nói.
+  readFrogVoiceUnavailable: Giọng Read Frog hiện không khả dụng. Hãy thử lại hoặc tắt nó trong cài đặt Chuyển văn bản thành giọng nói.
   noTextSelected: Không có văn bản nào được chọn
   openaiNotConfigured: Nhà cung cấp OpenAI chưa được cấu hình hoặc chưa được bật
   openaiApiKeyNotConfigured: API key OpenAI chưa được cấu hình
+pdfViewerButton:
+  open: "Mở trong Read Frog"
+  opening: "Đang mở…"
+  hide: "Ẩn trên trang này"
+  openReader: "Mở trình đọc PDF"
+  readerHint: "Trong trình đọc PDF của Read Frog, chọn văn bản để dịch, tra Từ điển, Phân tích câu hoặc đọc thành tiếng."
+  failed: "Không đọc được PDF này ở đây. Hãy tải xuống rồi mở trong trình đọc PDF."
+  tooLarge: "PDF này lớn hơn 100 MB. Hãy tải xuống rồi mở trong trình đọc PDF."
+siteIntro:
+  close: "Đóng"
+  neverShow: "Ẩn gợi ý"
+  mcpChatgpt:
+    title: "Để ChatGPT làm việc với từ vựng của bạn"
+    description: "Sau khi kết nối, ChatGPT có thể kiểm tra bạn và biến từ vựng thành thẻ ghi nhớ."
+    action: "Kết nối"
+  mcpClaude:
+    title: "Để Claude làm việc với từ vựng của bạn"
+    description: "Sau khi kết nối, Claude có thể kiểm tra bạn và biến từ vựng thành thẻ ghi nhớ."
+    action: "Kết nối"
+  paper:
+    title: "Dịch toàn bộ bài báo"
+    description: "Công thức, bảng và hình giữ nguyên vị trí, bên cạnh bản gốc."
+    action: "Dịch PDF"
+  ebook:
+    title: "Đọc cuốn sách này bằng hai ngôn ngữ"
+    description: "Mở EPUB trong Read Frog, mỗi đoạn nằm cạnh bản dịch."
+    action: "Mở trình đọc"
+  dictionary:
+    title: "Lưu lại những từ bạn đã tra"
+    description: "Tra từ ngay trên trang, lưu kèm câu chứa nó và ôn lại trước khi quên."
+    action: "Về Notebase"
 hideMenu:
   untilReload: Cho đến khi tải lại trang
   onSite: Trên $1
   onAllSites: Trên mọi trang web
-  restoreHint: Có thể bật lại trong $1.
+  restoreHint: "Có thể hiển thị lại trong $1."
 action:
   copy: Sao chép
   copied: Đã sao chép
@@ -1791,7 +1992,9 @@ subtitles:
     aiSubscriptionRequired: Phụ đề AI cần gói Pro hoặc Ultra
     aiPaymentRequired: Cập nhật phương thức thanh toán để tiếp tục tạo phụ đề AI
     aiVideoTooLong: Video này quá dài để tạo phụ đề AI
-    aiLiveReplayUnsupported: Phụ đề AI chưa hỗ trợ bản phát lại của buổi phát trực tiếp
+    aiVideoMismatch: Video này không khớp với bài đăng chứa nó. Hãy mở trang của bài đăng rồi thử lại
+    aiLiveReplayUnsupported: Phụ đề AI chưa hỗ trợ buổi phát trực tiếp và bản phát lại của chúng
+    aiLiveStreamUnsupported: Phụ đề AI chưa hỗ trợ buổi phát trực tiếp đang diễn ra. Hãy yêu cầu sau khi có bản phát lại
     aiStillProcessing: Quá trình phiên âm vẫn đang chạy — hãy bấm lại sau vài phút
     aiRequestFailed: Yêu cầu phụ đề AI thất bại, vui lòng thử lại sau
     aiNoResponse: Dịch vụ AI không phản hồi, hiển thị văn bản gốc
@@ -1810,6 +2013,9 @@ hostedAi:
     serviceUnavailable: Tạm thời không khả dụng
     usedPercent: "Đã dùng hạn mức: $1%"
     resetsAt: "Đặt lại lúc $1"
+  requestId:
+    label: "Mã yêu cầu:"
+    copy: "Sao chép mã yêu cầu"
   errors:
     rateLimited: Quá nhiều yêu cầu, vui lòng thử lại sau.
     guestRateLimited: Quá nhiều yêu cầu từ khách. Vui lòng thử lại sau.
@@ -1864,3 +2070,46 @@ translationHub:
   translationFailed: Dịch Thất Bại
   translationFailedFallback: Dịch thất bại
   retryTranslation: Thử lại dịch
+difficultWords:
+  name: Từ khó
+  scan: Quét từ
+  clear: Xóa
+  clearCount: Xóa $1 từ khó
+  scanTooltip: Tô sáng những từ trên trang này mà có lẽ bạn chưa biết
+  clearTooltip: Bỏ tô sáng trên trang này
+  translationOnlyUnavailable: Không dùng được ở chế độ "Chỉ bản dịch", vì chế độ này không giữ văn bản gốc trên trang
+  unavailableHere: Read Frog không bật trên trang này
+  unavailableHereHint: Nếu trang đã mở từ trước khi cài đặt hoặc cập nhật Read Frog, hãy tải lại trang rồi thử lại.
+  known: Đã biết
+  knownDescription: Đánh dấu là đã biết. Từ này sẽ không được tô sáng nữa, trên trang này hay trang khác.
+  markKnown: Tôi biết từ này
+  markedKnown: Đã đánh dấu là đã biết
+  undo: Hoàn tác
+  offline: Hiện không kết nối được máy chủ. Việc quét sẽ tự tiếp tục khi có kết nối lại.
+  empty: Trang này không có đoạn văn nào để quét
+  signInRequired: Đăng nhập để quét từ khó
+  restricted: Từ khó đang trong giai đoạn beta và chưa mở cho tài khoản của bạn
+  dailyLimit: Bạn đã dùng hết hạn mức từ khó hôm nay. Hạn mức được đặt lại lúc $1.
+  unsupportedBrowser: Trình duyệt này không tô sáng được từ trên trang. Hãy cập nhật trình duyệt để dùng Từ khó.
+  spotCheck:
+    title: Bạn có biết từ này không?
+    known: Đã biết
+    unknown: Chưa biết
+    note: Hãy trả lời, lần sau từ khó sẽ được tô sáng chính xác hơn.
+    dismiss: Để sau
+    progress: Câu hỏi $1/$2
+  level:
+    title: Trình độ đọc $1 của bạn thế nào?
+    description: Chọn mức gần nhất. Mức này quyết định những từ nào được tô sáng lúc đầu.
+    footer: Mức sẽ tự điều chỉnh khi bạn đánh dấu những từ đã biết.
+    later: Để sau
+    unsure: Không chắc
+    saveFailed: Không lưu được trình độ. Hãy thử lại sau.
+    descriptions:
+      A1: Tên, từ quen thuộc và những câu rất đơn giản, như trên thông báo, áp phích và danh mục
+      A2: Văn bản rất ngắn, đơn giản; tìm thông tin cần thiết trong quảng cáo, thực đơn, lịch trình; thư cá nhân ngắn
+      B1: Văn bản chủ yếu dùng ngôn ngữ thường ngày, về cuộc sống hằng ngày hay công việc; mô tả sự việc, cảm xúc và mong muốn trong thư cá nhân
+      B2: Bài báo và báo cáo về các vấn đề thời sự, trong đó tác giả có lập trường rõ ràng; văn xuôi văn học đương đại
+      C1: Văn bản dài, phức tạp, mang tính thông tin hay văn học, phân biệt được văn phong; bài viết chuyên ngành và hướng dẫn kỹ thuật dài ngoài lĩnh vực của bạn
+      C2: Hầu như mọi dạng văn viết, kể cả văn bản trừu tượng có cấu trúc và ngôn ngữ phức tạp, như sách hướng dẫn, bài viết chuyên ngành và tác phẩm văn học
+      unsure: Tính là A2. Nên bắt đầu ở mức thấp; tô sáng quá nhiều thì đánh dấu từ đã biết là sửa được ngay, còn quá ít thì chẳng có gì để bấm.

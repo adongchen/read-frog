@@ -1,6 +1,6 @@
 import type { SubtitlesFragment, SubtitleWord } from "../types"
 import { PAUSE_TIMEOUT_MS } from "@/utils/constants/subtitles"
-import { getTextLength, isCJKLanguage } from "@/utils/subtitles/utils"
+import { getTextLength, getWordSeparator, isCJKLanguage } from "@/utils/subtitles/utils"
 
 export const SENTENCE_TERMINATOR_PATTERN = /[.。?？！!；;…؟۔]['"”’）)]?$/
 
@@ -130,13 +130,13 @@ function shouldKeepBoundary(left: SubtitlesFragment, right: SubtitlesFragment): 
 export function buildMacroSentences(
   fragments: SubtitlesFragment[],
   isCJK: boolean,
+  separator: "" | " " = isCJK ? "" : " ",
 ): SubtitlesFragment[] {
   const result: SubtitlesFragment[] = []
   let buffer: SubtitlesFragment[] = []
 
   const flush = () => {
     if (buffer.length === 0) return
-    const separator = isCJK ? "" : " "
     const text = buffer
       .map((f) => cleanText(f.text))
       .join(separator)
@@ -179,10 +179,11 @@ export function buildMacroSentences(
 export function mergeShortSentences(
   sentences: SubtitlesFragment[],
   isCJK: boolean,
+  separator: "" | " " = isCJK ? "" : " ",
 ): SubtitlesFragment[] {
   if (sentences.length <= 1) return sentences
 
-  const separator = isCJK ? "" : " "
+  const joinLength = getTextLength(separator, isCJK)
   const min = isCJK ? TARGET_MIN_CJK : TARGET_MIN_NON_CJK
   const max = isCJK ? TARGET_MAX_CJK : TARGET_MAX_NON_CJK
 
@@ -196,7 +197,7 @@ export function mergeShortSentences(
     while (currentLength < min && i + 1 < sentences.length) {
       const next = sentences[i + 1]!
       const nextLength = getTextLength(next.text, isCJK)
-      const combinedLength = currentLength + nextLength
+      const combinedLength = currentLength + joinLength + nextLength
 
       if (combinedLength > max || shouldKeepBoundary(current, next)) {
         break
@@ -481,12 +482,13 @@ export function optimizeSubtitles(
   if (fragments.length === 0) return []
 
   const isCJK = isCJKLanguage(language)
+  const separator = getWordSeparator(language)
 
   // 1. Build macro sentences from true sentence terminators & natural pauses
-  const macroSentences = buildMacroSentences(fragments, isCJK)
+  const macroSentences = buildMacroSentences(fragments, isCJK, separator)
 
   // 2. Merge short sentences under min length, protecting leading transition phrases & terminators
-  const merged = mergeShortSentences(macroSentences, isCJK)
+  const merged = mergeShortSentences(macroSentences, isCJK, separator)
 
   // 3. Balanced multi-tier splitting for long sentences
   const result: SubtitlesFragment[] = []

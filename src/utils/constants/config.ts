@@ -24,8 +24,10 @@ import {
   createImproveWritingDefinition,
   createSentenceAnalysisDefinition,
 } from "./custom-action-templates"
+import { DEFAULT_DIFFICULT_WORDS_SHORTCUT_KEY } from "./difficult-words"
 import { DEFAULT_GLOSSARY_CONFIG } from "./glossary"
 import { DEFAULT_NODE_TRANSLATION_SHORTCUT_KEY } from "./hotkeys"
+import { DEFAULT_INPUT_TRANSLATION_SHORTCUT_KEY } from "./input-translation"
 import {
   DEFAULT_SUBTITLE_TRANSLATE_PROMPTS_CONFIG,
   DEFAULT_TRANSLATE_PROMPTS_CONFIG,
@@ -78,7 +80,7 @@ export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
 export const THEME_STORAGE_KEY = "theme"
 export const DEFAULT_DETECTED_CODE = "en" as const
-export const CONFIG_SCHEMA_VERSION = 129
+export const CONFIG_SCHEMA_VERSION = 140
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -175,6 +177,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   providersConfig: DEFAULT_PROVIDER_CONFIG_LIST,
   pageTranslation: {
+    enabled: true,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
     mode: "bilingual",
     modeShortcut: DEFAULT_TRANSLATION_MODE_SHORTCUT_KEY,
@@ -223,6 +226,7 @@ export const DEFAULT_CONFIG: Config = {
   tts: DEFAULT_TTS_CONFIG,
   floatingButton: {
     enabled: true,
+    visible: true,
     position: DEFAULT_FLOATING_BUTTON_POSITION,
     side: DEFAULT_FLOATING_BUTTON_SIDE,
     disabledFloatingButtonPatterns: [],
@@ -231,6 +235,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   selectionToolbar: {
     enabled: true,
+    visible: true,
     disabledSelectionToolbarPatterns: [],
     opacity: DEFAULT_SELECTION_OVERLAY_OPACITY,
     placement: "followDirection",
@@ -288,15 +293,21 @@ export const DEFAULT_CONFIG: Config = {
   contextMenu: {
     enabled: true,
   },
+  customActions: {
+    enabled: true,
+  },
   inputTranslation: {
     enabled: true,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
     fromLang: "targetCode",
     toLang: "sourceCode",
     enableCycle: false,
+    hotkey: "tripleSpace",
+    shortcut: DEFAULT_INPUT_TRANSLATION_SHORTCUT_KEY,
     timeThreshold: 300,
   },
   videoSubtitles: {
+    enabled: true,
     platforms: {
       youtube: "manual",
       xcom: "manual",
@@ -304,6 +315,7 @@ export const DEFAULT_CONFIG: Config = {
       bilibili: "manual",
       udemy: "manual",
       edx: "manual",
+      primevideo: "manual",
     },
     toggleShortcut: DEFAULT_SUBTITLES_TOGGLE_SHORTCUT_KEY,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
@@ -353,6 +365,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   uiLanguage: "auto",
   translationHub: {
+    enabled: true,
     shortcut: DEFAULT_TRANSLATION_HUB_SHORTCUT_KEY,
     selectedProviderIds: null,
     sourceCode: null,
@@ -361,6 +374,13 @@ export const DEFAULT_CONFIG: Config = {
   },
   glossary: { ...DEFAULT_GLOSSARY_CONFIG },
   builtInAi: { models: {} },
+  difficultWords: {
+    enabled: true,
+    shortcut: DEFAULT_DIFFICULT_WORDS_SHORTCUT_KEY,
+    lookupActionId: BUILT_IN_DICTIONARY_ACTION_ID,
+  },
+  pdf: { viewerButton: true },
+  siteIntros: { enabled: true },
 }
 
 /**

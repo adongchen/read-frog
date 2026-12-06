@@ -280,6 +280,32 @@ describe("background analytics", () => {
     })
   })
 
+  it("reports where difficult words were switched on, with the reader's language and the site", async () => {
+    storageGetItemMock.mockResolvedValueOnce(true).mockResolvedValueOnce("install-123")
+    const event = {
+      feature: "difficult_words",
+      surface: "floating_button",
+      outcome: "success",
+      latency_ms: 0,
+      provider: "unknown",
+      backend_kind: "unknown",
+      target_language: "zh-Hans",
+    } as const
+
+    const { captureFeatureUsedEventInBackground } = createAnalytics()
+    await captureFeatureUsedEventInBackground(event, { id: 42, url: "https://example.com/post" })
+    await captureFeatureUsedEventInBackground(
+      { ...event, surface: "selection_toolbar" } as unknown as typeof event,
+      { id: 42, url: "https://example.com/post" },
+    )
+
+    expect(posthogCaptureMock).toHaveBeenCalledTimes(1)
+    expect(posthogCaptureMock).toHaveBeenCalledWith("feature_used", {
+      ...event,
+      site_domain: "example.com",
+    })
+  })
+
   it("reports no site domain for non-web tabs", async () => {
     storageGetItemMock.mockResolvedValueOnce(true).mockResolvedValueOnce("install-123")
 
@@ -320,29 +346,33 @@ describe("background analytics", () => {
     })
   })
 
-  it("reads the ISO 639-3 codes an older content script reports as tags", async () => {
-    storageGetItemMock.mockResolvedValueOnce(true).mockResolvedValueOnce("install-123")
+  it("takes languages only as tags, not as the ISO 639-3 codes builds before tags reported", async () => {
+    storageGetItemMock.mockImplementation(async (key) =>
+      key.endsWith("analyticsInstallId") ? "install-123" : true,
+    )
 
     const { captureFeatureUsedEventInBackground } = createAnalytics()
-    await captureFeatureUsedEventInBackground({
+    const pageEvent = {
       feature: "page_translation",
       surface: "popup",
       outcome: "success",
       latency_ms: 100,
       ...PAGE_EVENT_FIELDS,
-      target_language: "cmn",
+    }
+    await captureFeatureUsedEventInBackground({
+      ...pageEvent,
+      target_language: "zh-Hans",
       source_language: "jpn",
     } as unknown as FeatureUsedEventProperties)
+    await captureFeatureUsedEventInBackground({
+      ...pageEvent,
+      target_language: "cmn",
+    } as unknown as FeatureUsedEventProperties)
 
-    expect(posthogCaptureMock).toHaveBeenCalledWith("feature_used", {
-      feature: "page_translation",
-      surface: "popup",
-      outcome: "success",
-      latency_ms: 100,
-      ...PAGE_EVENT_FIELDS,
-      target_language: "zh-Hans",
-      source_language: "ja",
-    })
+    // The source is left out, and an event without a target is dropped.
+    const { source_language: _source, ...withoutSource } = pageEvent
+    expect(posthogCaptureMock).toHaveBeenCalledTimes(1)
+    expect(posthogCaptureMock).toHaveBeenCalledWith("feature_used", withoutSource)
   })
 
   it("drops properties that the reported feature does not define", async () => {
@@ -911,6 +941,45 @@ describe("background analytics", () => {
         action: "dismissed",
       },
     })
+
+    expect(posthogInitMock).not.toHaveBeenCalled()
+    expect(posthogCaptureMock).not.toHaveBeenCalled()
+  })
+
+  it("records every site intro event with the sender tab's site, unthrottled", async () => {
+    mockEnabledAnalyticsStorage()
+    const { cache } = createMemoryFeatureUsageCache()
+    const { captureSiteIntroEventInBackground } = createAnalytics({ featureUsageCache: cache })
+    const tab = { id: 7, url: "https://arxiv.org/abs/1706.03762?context=cs" }
+
+    const properties = { intro_id: "paper", show_count: 1 } as const
+    await captureSiteIntroEventInBackground({ event: "site_intro_shown", properties }, tab)
+    await captureSiteIntroEventInBackground(
+      { event: "site_intro_dismissed", properties: { ...properties, method: "never" } },
+      tab,
+    )
+    // A tab without an http(s) page adds no site.
+    await captureSiteIntroEventInBackground({ event: "site_intro_clicked", properties })
+
+    expect(posthogCaptureMock.mock.calls).toEqual([
+      ["site_intro_shown", { intro_id: "paper", show_count: 1, site_domain: "arxiv.org" }],
+      [
+        "site_intro_dismissed",
+        { intro_id: "paper", show_count: 1, method: "never", site_domain: "arxiv.org" },
+      ],
+      ["site_intro_clicked", { intro_id: "paper", show_count: 1 }],
+    ])
+    expect(cache.getLastReportedDay).not.toHaveBeenCalled()
+  })
+
+  it("does not record site intro events when analytics is disabled", async () => {
+    storageGetItemMock.mockResolvedValue(false)
+
+    const { captureSiteIntroEventInBackground } = createAnalytics()
+    await captureSiteIntroEventInBackground(
+      { event: "site_intro_shown", properties: { intro_id: "mcp", show_count: 2 } },
+      { id: 1, url: "https://chatgpt.com/" },
+    )
 
     expect(posthogInitMock).not.toHaveBeenCalled()
     expect(posthogCaptureMock).not.toHaveBeenCalled()

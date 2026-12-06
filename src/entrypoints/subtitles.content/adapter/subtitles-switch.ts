@@ -43,7 +43,7 @@ export class SubtitlesSwitch {
   // Dropped by a newer start, a navigation reset or a leave; it may wait on a start that hangs.
   private trackChangeRefreshPromise: Promise<void> | null = null
   private pendingTranscriptLoads = 0
-  // The start a switch is running: a track check waits for the track it loads.
+  // The start a switch is running: a track check waits for its track, and X keeps its player.
   private pendingStart: Promise<boolean> | null = null
 
   get supportsAiSubtitles(): boolean {
@@ -69,6 +69,15 @@ export class SubtitlesSwitch {
     this.hasPendingNavigationReset = hasPendingNavigationReset
     this.startTranslation = startTranslation
     this.fetcher = fetchers.native()
+  }
+
+  // From the switch until its start settles, translation included; a refusal or turning off ends it.
+  isAwaitingAiSubtitles(): boolean {
+    return (
+      this.source === SUBTITLES_SOURCE.AI &&
+      !!this.pendingStart &&
+      !!this.getScheduler()?.isActive()
+    )
   }
 
   async handleSourceTrackChanged(): Promise<void> {
@@ -175,8 +184,10 @@ export class SubtitlesSwitch {
   }
 
   private revertToNativeSource() {
-    // A track check that waited on the failed start would lay a session over the native captions.
+    // A track check that waited on the failed start would lay a session over the native captions,
+    // and an active scheduler would have the next one start that session.
     this.lifecycle.switchGeneration.next()
+    this.getScheduler()?.hide()
     this.fetcher.cleanup()
     this.source = SUBTITLES_SOURCE.NATIVE
     this.fetcher = this.fetchers.native()
@@ -228,7 +239,12 @@ export class SubtitlesSwitch {
     scheduler.reset()
     scheduler.setState("loading")
 
-    await this.startTranslation()
+    const succeeded = await this.startTranslation()
+    // As after a switch: an AI track that fails to reload ends the AI session, or the next track
+    // check would request it again, as Bilibili's every second.
+    if (!succeeded && this.source !== SUBTITLES_SOURCE.NATIVE && !isOvertaken()) {
+      this.revertToNativeSource()
+    }
   }
 
   dropPendingStart() {

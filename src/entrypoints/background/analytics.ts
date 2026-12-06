@@ -6,9 +6,10 @@ import type {
   BuiltInAiPromptEvent,
   FeatureProviderAnalytics,
   FeatureUsedEventProperties,
+  SiteIntroEvent,
   SurfaceByFeature,
 } from "@/types/analytics"
-import { languageTagSchema, NOTE_SAVE_SURFACES, resolveLanguage } from "@read-frog/definitions"
+import { languageTagSchema, NOTE_SAVE_SURFACES } from "@read-frog/definitions"
 import { posthog } from "posthog-js/dist/module.no-external"
 import { match } from "ts-pattern"
 import { storage } from "#imports"
@@ -80,7 +81,13 @@ const FEATURE_SURFACES = listEveryFeatureSurface({
     "touch_gesture",
   ],
   selection_translation: ["selection_toolbar", "context_menu", "shortcut"],
-  custom_ai_action: ["selection_toolbar", "context_menu", "shortcut", "video_subtitles"],
+  custom_ai_action: [
+    "selection_toolbar",
+    "context_menu",
+    "shortcut",
+    "video_subtitles",
+    "difficult_words",
+  ],
   input_translation: ["input_translation"],
   translation_hub: ["translation_hub"],
   video_subtitles: ["video_subtitles", "video_subtitles_auto", "shortcut"],
@@ -96,6 +103,7 @@ const FEATURE_SURFACES = listEveryFeatureSurface({
   note_save: ["selection_toolbar", "video_subtitles"],
   glossary: ["page_translation", "video_subtitles", "selection_toolbar", "input_translation"],
   word_annotation: ["selection_toolbar", "shortcut", "annotation_mode"],
+  difficult_words: ["popup", "floating_button", "shortcut"],
 })
 
 /** The tab a feature was used in, as reported by the message sender. */
@@ -388,18 +396,6 @@ function isLanguageCode(value: unknown): value is LanguageTag {
   return languageTagSchema.safeParse(value).success
 }
 
-// A content script from before languages were keyed by tag reports ISO 639-3
-// codes (`eng`); read as their tags rather than dropping the event. Anything
-// that does not resolve stays as it is, and the checks below still refuse it.
-function withLanguageTags<T extends object>(properties: T): T {
-  const event = { ...properties } as Record<string, unknown>
-  for (const key of ["target_language", "source_language"]) {
-    const value = event[key]
-    if (typeof value === "string") event[key] = resolveLanguage(value) ?? value
-  }
-  return event as T
-}
-
 function isCharCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0
 }
@@ -453,7 +449,7 @@ function normalizeFeatureUsedEvent(
 
   // Unknown steps (e.g. from a newer content script) fall through to null at
   // runtime, while a step added to the types without a branch fails to compile.
-  return match(withLanguageTags(properties))
+  return match(properties)
     .with({ feature: "page_translation" }, (event) => {
       if (!isLanguageCode(event.target_language)) return null
       if (!translationModeSchema.safeParse(event.translation_mode).success) return null
@@ -503,6 +499,16 @@ function normalizeFeatureUsedEvent(
       }
     })
     .with({ feature: "video_subtitles" }, (event) => {
+      if (!isLanguageCode(event.target_language)) return null
+      return {
+        ...common,
+        ...siteProperties,
+        feature: event.feature,
+        surface: event.surface,
+        target_language: event.target_language,
+      }
+    })
+    .with({ feature: "difficult_words" }, (event) => {
       if (!isLanguageCode(event.target_language)) return null
       return {
         ...common,
@@ -842,13 +848,42 @@ export function createBackgroundAnalytics(
     }
   }
 
+  /**
+   * A site intro card's events. Like the Built-in AI prompt's, every one counts: a card
+   * shows at most twice per feature, so there is nothing to throttle. Off with the rest of
+   * analytics; the card's rules don't depend on it (background/site-intro.ts).
+   */
+  async function captureSiteIntroEventInBackground(
+    input: SiteIntroEvent,
+    tab?: FeatureUsedEventTab,
+  ): Promise<void> {
+    if (!(await isAnalyticsEnabled())) {
+      return
+    }
+
+    const siteDomain = getAnalyticsSiteDomain(tab?.url)
+    try {
+      const client = await getPostHogClient()
+      client?.capture(input.event, {
+        ...input.properties,
+        ...(siteDomain ? { site_domain: siteDomain } : {}),
+      })
+    } catch (error) {
+      runtime.warn(`Failed to capture ${input.event} in background`, { error })
+    }
+  }
+
   return {
     captureFeatureUsedEventInBackground,
     captureBuiltInAiPromptEventInBackground,
+    captureSiteIntroEventInBackground,
   }
 }
 
 const backgroundAnalytics = createBackgroundAnalytics()
 
-export const { captureFeatureUsedEventInBackground, captureBuiltInAiPromptEventInBackground } =
-  backgroundAnalytics
+export const {
+  captureFeatureUsedEventInBackground,
+  captureBuiltInAiPromptEventInBackground,
+  captureSiteIntroEventInBackground,
+} = backgroundAnalytics

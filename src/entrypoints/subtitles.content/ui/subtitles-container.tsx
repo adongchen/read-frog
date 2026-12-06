@@ -33,7 +33,11 @@ export function SubtitlesContainer() {
             <StaticSubtitleOverlayProvider>
               <SubtitlesView showContent={showContent} />
             </StaticSubtitleOverlayProvider>
-            <StateMessage state={showState} message={stateData?.message} />
+            <StateMessage
+              state={showState}
+              message={stateData?.message}
+              requestId={stateData?.requestId}
+            />
           </>
         )}
       </div>

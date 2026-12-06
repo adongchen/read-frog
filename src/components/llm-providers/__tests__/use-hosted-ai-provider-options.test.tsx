@@ -5,8 +5,7 @@ import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import { renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useHostedAiProviderOptions } from "@/components/llm-providers/use-hosted-ai-provider-options"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
-import { testHostedAiModels } from "@/utils/hosted-ai/__tests__/test-models"
+import { LUNA_PROVIDER_ID, testHostedAiModels } from "@/utils/hosted-ai/__tests__/test-models"
 import { findHostedAiModel, sanitizeHostedAiModels } from "@/utils/hosted-ai/models"
 import { createBuiltInAiSelectorItem } from "@/utils/providers/provider-registry"
 
@@ -130,6 +129,44 @@ describe("useHostedAiProviderOptions", () => {
     const { result } = renderHook(() => useHostedAiProviderOptions("customAction", PROVIDERS))
 
     expect(getDisabled(result.current)).toEqual([false, true])
+  })
+
+  it("lets a guest pick what signing in unlocks, keeping plan-gated tiers grayed", () => {
+    // As the server answers a guest: sign-in on both tiers, and the plan the
+    // tier needs once signed in. The run asks a guest to log in; only a model
+    // that would still need a plan stays locked, as it is for a free account.
+    hostedAiState.value = {
+      isSignedIn: false,
+      isPending: false,
+      isError: false,
+      status: {
+        pools: [customActionDailyCredit()],
+        models: testHostedAiModels(),
+        features: allFeatures({
+          pageTranslation: {
+            normal: tier({
+              accessAllowed: false,
+              available: false,
+              unavailableReason: "authentication_required",
+            }),
+            advance: tier({
+              accessAllowed: false,
+              available: false,
+              unavailableReason: "authentication_required",
+              upgradeTo: "ultra",
+            }),
+          },
+        }),
+      },
+    }
+
+    const { result } = renderHook(() => useHostedAiProviderOptions("pageTranslation", PROVIDERS))
+
+    expect(getDisabled(result.current)).toEqual([false, true])
+    expect(result.current.map((p) => ("upgradeTo" in p ? p.upgradeTo : "absent"))).toEqual([
+      undefined,
+      "ultra",
+    ])
   })
 
   it("badges each option with the plan the server says this account lacks", () => {
@@ -330,7 +367,7 @@ describe("useHostedAiProviderOptions", () => {
 
       expect(result.current).not.toBe(PROVIDERS)
       expect(result.current[0]).toMatchObject({
-        id: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+        id: LUNA_PROVIDER_ID,
         disabled: expect.any(Boolean),
       })
     }

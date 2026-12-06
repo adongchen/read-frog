@@ -51,12 +51,10 @@ popup:
         action: İki dilli moda geçmek için tıklayın
   hub:
     tooltip: Birden fazla çeviri modeliyle aynı anda metin çevirin
-  discord:
-    tooltip: Geliştiricilerle bağlantı kurmak ve yeni özelliklere erken erişim sağlamak için Discord'a katılın
   blog:
     notification: Read Frog'da yenilikler
   aiSmartContext: AI Akıllı Bağlam
-  aiSmartContextDescription: Çeviri kalitesini artırmak için web sayfası bağlamını kullanır. LLM çeviri sağlayıcısı gerektirir.
+  aiSmartContextDescription: Çeviri kalitesini artırmak için web sayfası bağlamını kullanır. LLM sağlayıcısı gerektirir.
   storeReview:
     title: Read Frog'u beğendiniz mi?
     description: Mağazaya bırakacağınız kısa bir değerlendirme, diğer okurların onu bulmasına yardımcı olur.
@@ -114,11 +112,22 @@ options:
     features: Özellikler
     translation: Çeviri
     product: Ürün
+  pdf:
+    title: "PDF"
+    pageDescription: "PDF'leri Read Frog web sitesinde çevirin ya da Read Frog araçlarıyla okuyun."
+    demoImageAlt: 'Tarayıcının kendi PDF görüntüleyicisi, sağ üstte "Read Frog''da aç" düğmesiyle'
+    open: "Aç"
+    translate:
+      title: "PDF çevir"
+      description: "Formülleri, tabloları ve görselleri yerinde tutarak PDF'nin tamamını çevirin, ardından çevrimiçi olarak orijinalle yan yana okuyun."
+    read:
+      title: "PDF oku"
+      description: "Bilgisayarınızdaki bir PDF'yi Read Frog PDF okuyucuda açın; seçtiğiniz metin çevrilir. PDF tarayıcınızda kalır, hiçbir yere yüklenmez."
+      viewerButton:
+        title: 'Tarayıcının PDF görüntüleyicisinde "Read Frog''da aç" düğmesini göster'
+        description: "Uzantı, tarayıcının yerleşik PDF görüntüleyicisinde çalışamaz. Bu düğme aynı PDF'yi Read Frog PDF okuyucuda açar."
   tools:
     translationHub: Çeviri Merkezi
-    pdfTranslation: PDF çevirisi
-  product:
-    roadmap: Yol Haritası
   helpAndCommunity:
     title: Yardım ve topluluk
     pageDescription: Read Frog'u nasıl kullanacağınızı öğrenin, ekipten yardım alın ya da toplulukta diğer kullanıcılara katılın.
@@ -129,10 +138,13 @@ options:
       description: Belgeleri okuyun ve Read Frog'u nasıl kullanacağınızı öğrenin
     email:
       title: Bize e-posta gönderin
-      description: Ekibe doğrudan contact@readfrog.app adresinden ulaşın
+      description: Ekibe doğrudan support@readfrog.app adresinden ulaşın
     featureRequest:
       title: Özellik önerisi
       description: Bir fikir önerin ve ekibin sırada ne geliştireceğini oylayın
+    roadmap:
+      title: Yol Haritası
+      description: Ekibin şu an neler geliştirdiğini ve sırada ne olduğunu görün
     bugReport:
       title: Hata bildir
       description: Destek talebi açın ve çözülene kadar takip edin
@@ -152,13 +164,38 @@ options:
       title: WeChat grubu
       description: WeChat tartışma grubuna katılmak için QR kodu tarayın
       qrCodeAlt: WeChat QR kodu
+  usage:
+    title: Kullanım
+    pageDescription: Planın ve kalan yapay zekâ kotan.
+    notSignedIn: Giriş yapılmadı
+    guest: Misafir
+    manageSubscription: Aboneliği yönet
+    logInToView: Görmek için giriş yap
+    footer:
+      logIn: Giriş yap, her hafta ücretsiz yapay zekâ kotası kazan
+      upgrade: Yapay zekâ altyazılarının kilidini açmak ve daha fazla yerleşik AI kotası için Pro'ya geç
+      upgradeAction: Yükselt
+    signedInBrowsers:
+      title: Oturum açık tarayıcılar
+      description: "Bir hesapla aynı anda en fazla $1 tarayıcıda oturum açılabilir. Bir tane daha açılırsa, ilk oturum açılan tarayıcının oturumu kapatılır."
+      current: Geçerli
+      lastActive: "Son etkinlik: $1"
+      today: "bugün"
+      yesterday: "dün"
+      daysAgo: "$1 gün önce"
+      signedInOn: "Oturum açılışı: $1"
+      signOut: Oturumu kapat
+      signOutLabel: "$1 oturumunu kapat"
+      signOutOthers: Diğer tarayıcılardaki oturumları kapat
+      unknownBrowser: Bilinmeyen tarayıcı
+      loadError: Oturum açık tarayıcılar yüklenemedi.
   apiProviders:
     title: API Sağlayıcıları
-    pageDescription: Read Frog'un çağırdığı yapay zekâ servislerini bağlayın ve her özelliğin hangisini kullanacağını seçin.
-    description: Read Frog'un çağırabileceği sağlayıcıları ekleyin. 20'den fazlası yerleşik gelir; ayrıca Chat Completions uyumlu ve Open Responses API'lerini özel olarak ekleyebilirsiniz.
+    pageDescription: Read Frog'un yerleşik modellerini kullanın veya üçüncü taraf yapay zekâ servislerini bağlayın, ardından her özellik için hangisinin kullanılacağını seçin.
+    description: Read Frog'un yerleşik modellerini kullanın veya üçüncü taraf sağlayıcılar ekleyin. 20'den fazla sağlayıcı önceden yapılandırılmıştır; ayrıca Chat Completions uyumlu ve Open Responses API'lerini özel olarak ekleyebilirsiniz.
     configTitle: Sağlayıcı yapılandırması
     addProvider: Sağlayıcı ekle
-    builtInProvider: Yerleşik sağlayıcı
+    builtInProvider: Yerleşik modeller
     thirdPartyProviders: Üçüncü taraf sağlayıcılar
     builtInModel:
       reasoningDescription: "$1 modelinin yanıt vermeden önce ne kadar düşüneceği. Yüksek seviyeler zor metinlerde daha iyi sonuç verir, ancak daha yavaş yanıt verir ve kotanızdan daha fazlasını kullanır."
@@ -194,21 +231,21 @@ options:
         languageDetection: Dil algılama
         pdfTranslation: PDF çevirisi
     sponsorCta: Hızlı ve uygun maliyetli yapay zekâ al
-    sponsorCtaJalapenoCloud: GLM 5.3ʼte %50 indirim al
+    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash %50 indirimli"
     sponsorCtaIfapi: READFROG koduyla +%10 bakiye
     setApiKeyWarning:
       message: API anahtarınızı $1 sayfasında ayarlayın
     badges:
       featureCount: $1 özellik
       sponsor: Sponsor
-      sponsorJalapenoCloud: $$1 ücretsiz
+      sponsorJalapenoCloud: "1$$ + %60 ek"
       sponsorIfapi: Modeller -%90
     dialog:
       title: Yeni sağlayıcı ekle
       groups:
         builtInProviders:
-          title: Yerleşik LLM sağlayıcıları
-          description: Yerleşik büyük dil modeli sağlayıcıları, Base URL gibi çoğu yapılandırmayı doldurmaya gerek yok
+          title: Ön ayarlı LLM sağlayıcıları
+          description: Önceden yapılandırılmış büyük dil modeli sağlayıcıları — Base URL gibi çoğu ayarı doldurmanız gerekmez
         compatibleProviders:
           title: Uyumlu API sağlayıcıları
           description: Chat Completions uyumlu API'ler için Özel Chat Complete, Open Responses API'leri için Özel Responses kullanın.
@@ -276,15 +313,13 @@ options:
       invalidJson: Geçersiz JSON formatı
     providers:
       name:
-        builtInAi: Yerleşik AI
-        builtInAiAdvance: Gelişmiş yerleşik AI
         customChatComplete: Özel Chat Complete
         customResponses: Özel Responses
       attribution:
-        builtInAi: Read Frog tarafından barındırılan standart model. Pro ve Ultra kullanıcıları haftalık kotayla tüm özelliklerde kullanabilir; ücretsiz planda yalnızca özel AI eylemlerinde kullanılabilir.
-        builtInAiAdvance: Read Frog tarafından barındırılan gelişmiş model, yalnızca Ultra üyelerine özeldir. Sayfa çevirisi, özel AI eylemleri ve diğer tüm yerleşik AI özelliklerinde çalışır; haftalık kota ortaktır. Kotayı standart modelden daha hızlı tüketir.
+        builtInAi: Read Frog tarafından barındırılan standart model. Giriş yaptığınızda haftalık kotayla ücretsiz kullanabilirsiniz.
+        builtInAiAdvance: Read Frog tarafından barındırılan gelişmiş model, yalnızca Ultra üyelerine özeldir. Kotayı standart modellerden daha hızlı tüketir.
       description:
-        openai: GPT-4o gibi modeller sağlar
+        openai: GPT modelleri için OpenAI'ın resmi API'si
         azure: Azure dağıtımlarınız üzerinden OpenAI modelleri
         deepseek: Çin'de kullanım için önerilir
         openrouter: Kullandıkça öde fiyatlandırmasıyla birden fazla LLM sağlayıcısı için birleşik arayüz
@@ -293,7 +328,7 @@ options:
         anthropic: Güvenlik ve akıl yürütme mükemmelliğiyle tanınan Claude modelleri
         xai: Gerçek zamanlı veri erişimli Grok modelleri sunan Elon Musk'ın AI şirketi
         atlascloud: DeepSeek, Kimi, Qwen, Doubao ve GLM gibi yeni modellere OpenAI uyumlu birleşik erişim platformu
-        jalapenocloud: En iyi ekiplerin kullandığı kurumsal düzeyde yapay zekâ, şimdi sizin için!
+        jalapenocloud: "GLM-5.3 %40 indirimli"
         ifapi: GPT, Claude, Gemini ve daha fazlası, resmi fiyatın %10'undan başlayan fiyatlarla
         siliconflow: Çin ve uluslararası modeller için yüksek performanslı çıkarım platformu
         tensdaq: Yüksek maliyetli sabit fiyatlandırmayı ortadan kaldıran pazar odaklı fiyatlandırma ile devrimci açık artırma AI MaaS platformu
@@ -421,6 +456,7 @@ options:
         lastSyncTime: Son senkronizasyon
         logout: Çıkış yap
         logoutSuccess: Google hesabından çıkış yapıldı
+        unsupported: Google Drive senkronizasyonu bu tarayıcıda henüz kullanılamıyor
         unresolved:
           title: Yapılandırma senkronizasyon çözümü
           description: Yerel ve uzak yapılandırmalar farklı. Lütfen her alan için hangi sürümün tutulacağını seçin.
@@ -560,6 +596,9 @@ options:
     translationMode:
       title: Çeviri modu
       description: İki dilli ve yalnızca çeviri arasında geçiş yapar.
+    difficultWords:
+      title: Zor kelimeleri tara
+      description: Sayfada muhtemelen bilmediğiniz kelimeleri vurgular. Temizlemek için yeniden basın.
     selectionTranslation:
       title: Seçim çevirisi
       description: Seçtiğiniz metni çevirir.
@@ -570,6 +609,11 @@ options:
       title: Üzerine gelme çevirisi
       description: Bir paragrafın üzerine gelin veya uzun basın; yalnızca o paragraf çevrilir.
       customDescription: Bir paragrafın üzerindeyken bu tuşlara basarak o paragrafı çevirin.
+    inputTranslation:
+      title: Giriş çevirisi
+      description: Bir giriş alanına yazdıklarınızı çevirin.
+      tripleSpace: Üç boşluk
+      customDescription: Yazdıklarınızı çevirmek için bir giriş alanında bu tuşlara basın.
     translationHub:
       title: Çeviri Merkezi
       description: Çeviri Merkezini yeni bir sekmede açar.
@@ -597,13 +641,14 @@ options:
     pageDescription: Giriş kutularına yazdıklarınızı göndermeden önce çevirin.
     trigger:
       title: Tetikleme
-      enable:
-        title: Etkinleştir
-        description: Herhangi bir giriş alanında boşluk tuşuna hızlıca üç kez basarak yazdıklarınızı çevirin.
+      description: Herhangi bir giriş alanında boşluk tuşuna hızlıca üç kez basarak yazdıklarınızı çevirin.
       threshold:
         title: Tetikleme eşiği
         description: Basışlar arasında izin verilen süre, milisaniye cinsinden. Çeviri tetiklenmiyorsa artırın, yazarken kendiliğinden tetikleniyorsa azaltın.
         error: $1 ile $2 arasında bir değer girin
+      shortcut:
+        title: Kısayol
+        description: Yazdıklarınızı çevirmek için herhangi bir giriş alanında kısayolunuza basın.
     languages:
       title: Çeviri dilleri
       pair:
@@ -617,12 +662,13 @@ options:
   floatingButton:
     title: Yüzen Buton
     pageDescription: Yüzen düğmenin hangi tarafta duracağını, tıklamanın ne yapacağını ve nerede gizleneceğini ayarlayın.
+    pageDescriptionWithoutClickAction: Yüzen düğmenin hangi tarafta duracağını ve nerede gizleneceğini ayarlayın.
     demoImageAlt: Yüzen buton demosu
-    enable:
-      title: Yüzen butonu etkinleştir
-      description: Read Frog özelliklerine hızlı erişim için web sayfalarında yüzen butonu görüntüle
     display:
       title: Görünüm
+      visible:
+        title: "Yüzen butonu göster"
+        description: "Butonu web sayfalarının kenarında gösterir"
       side:
         title: Düğme tarafı
         description: Yüzen düğmenin sayfanın hangi kenarına sabitleneceğini seçin
@@ -640,6 +686,7 @@ options:
       translate: Sayfa çevirisini aç/kapat
     closeMenu:
       title: Yüzen butonu gizle
+    pageTranslationOff: "Sayfa Çevirisi sade modda kapalı"
     tooltips:
       togglePageTranslation: Sayfa çevirisini aç/kapat
       floatingButtonOptions: Kayan düğme seçenekleri
@@ -650,9 +697,6 @@ options:
     title: Seçim Araç Çubuğu
     pageDescription: Metin seçtiğinizde hangi eylemlerin görüneceğini ve araç çubuğunun nerede çıkacağını belirleyin.
     demoImageAlt: Seçim araç çubuğu demosu
-    enable:
-      title: Seçim araç çubuğunu etkinleştir
-      description: Web sayfalarında metin seçtiğinizde araç çubuğunu göstererek hızlı çeviri, seslendirme ve AI eylemleri sunar
     annotation:
       title: "Sözcük notları"
       enable:
@@ -664,13 +708,10 @@ options:
     actions:
       title: Eylemler
       translate:
-        title: Çeviri
         description: Araç çubuğunda çeviri düğmesini göster
       speak:
-        title: Sesli okuma
         description: Seçili metni sesli okuyan seslendirme düğmesini araç çubuğunda göster
       noteSuggestion:
-        title: Not önerileri
         description: Bir yapay zekâ sağlayıcısıyla seçim çevirisinden sonra Notebase'inize kaydedilecek kelimeler önerilir
         action: Eylem
         actionDescription: Öneriyi üreten eylem
@@ -678,6 +719,9 @@ options:
         providerDescription: Öneriyi üreten yapay zekâ sağlayıcısı
     display:
       title: Görünüm
+      visible:
+        title: "Araç çubuğunu göster"
+        description: "Metin seçtiğinizde araç çubuğunu açar. Kapalıyken kısayolları ve bağlam menüsü çalışmaya devam eder"
       placement:
         title: Konum
         description: Araç çubuğunun seçili metnin hangi tarafında görüneceğini seçin. Seçilen tarafta yer yoksa diğer tarafta görünür
@@ -748,6 +792,8 @@ options:
         outputSchema: Çıkış şeması
         addField: Alan ekle
         fieldName: Alan adı
+        fieldSource: "Kaynak"
+        fieldSourceModel: "Yapay zekâ yazar"
         fieldType: Alan türü
         fieldDescription: Açıklama
         fieldDescriptionPlaceholder: Bu alanın ne içermesi gerektiğini açıklayın...
@@ -831,6 +877,8 @@ options:
             newlineToBrNotLast: newline_to_br yalnızca bir çıktının son filtresi olarak çalışır.
             mathFilterNotLast: $1 yalnızca bir çıktının son filtresi olarak çalışır.
             mathFilterInAttribute: $1 filtresini bir öznitelik değerinin içinde kullanmayın. Çizdiği formüllerdeki tırnaklar özniteliği kapatır.
+            mediaFilterNotLast: media yalnızca bir çıktının son filtresi olarak çalışır.
+            mediaFilterInAttribute: media filtresini bir öznitelik değerinin içinde kullanmayın. Çizdiği görsel veya sesteki tırnaklar özniteliği kapatır.
             tooLong: Bu düzen $1 karakterden uzun ve kaydedilemez.
             fieldNotShown: '"$1" bu düzende gösterilmiyor.'
             reservedFieldName: '"$1" alan adı düzenlerde ayrılmıştır. Alanı yeniden adlandırın.'
@@ -1096,8 +1144,8 @@ options:
       pageDescription: Sizin için önemli olan sözcüklere sabit bir çeviri verin ve her listenin nerede geçerli olacağını seçin.
       untitled: Adsız terim sözlüğü
       noGlossaries: Henüz terim sözlüğü yok.
-      enable:
-        title: Etkinleştir
+      appliesTo:
+        title: Geçerli olduğu yerler
         description: Eşleşen terimleri LLM'ye gönderir, böylece onları istediğiniz gibi çevirir. Terim sözlüğü istemin içinde gönderilir, bu yüzden yalnızca LLM sağlayıcısı üzerinde çalışan özellikler için geçerlidir.
       library:
         title: Terim sözlükleriniz
@@ -1197,13 +1245,28 @@ options:
           confirm: Onayla
           cancel: İptal
           description: "$1 terimin tamamı kalıcı olarak silinecek. Bu işlem geri alınamaz."
+  difficultWords:
+    title: Zor kelimeler
+    pageDescription: Bir sayfada muhtemelen bilmediğiniz kelimeleri vurgular. Anlamına bakmak için birine tıklayın; bildiklerinizi işaretleyin ki bir daha vurgulanmasın.
+    enable:
+      title: Zor kelimeleri etkinleştir
+      description: Tarama butonunu açılır pencerede ve yüzen butonda gösterir, kısayolunu açar
+    usage:
+      title: Kullanım
+    lookupAction:
+      title: Bir kelimeye tıklayınca çalışır
+      description: Vurgulanan bir kelimeye tıkladığınızda açılan AI eylemi. Başkasını seçmediğiniz sürece yerleşik Sözlük.
+    levels:
+      title: Okuma seviyeniz
+      description: Her dilin kendi seviyesi vardır. O dilde bir sayfayı ilk kez taradığınızda sorulur ve bildiğiniz kelimeleri işaretledikçe ayarlanır.
+      empty: Henüz yok. Bir dilde bir sayfayı ilk kez taradığınızda o dildeki seviyeniz sorulur.
+      known: Muhtemelen en yaygın $1 kelimeyi biliyorsunuz
+      loginRequired: Her dildeki seviyenizi görmek ve değiştirmek için giriş yapın
+      loadError: Okuma seviyeleriniz yüklenemedi. Daha sonra tekrar deneyin.
   contextMenu:
     title: Bağlam Menüsü
     pageDescription: Tarayıcının sağ tık menüsündeki Read Frog seçeneklerini yönetin.
     demoImageAlt: Bağlam menüsü demosu
-    enable:
-      title: Bağlam menüsü çevirisini etkinleştir
-      description: Sayfa veya seçili metni hızlıca çevirmek için tarayıcı sağ tıklama menüsüne çeviri seçenekleri ekle
   translation:
     title: Sayfa Çevirisi
     pageDescription: Sayfaların nasıl çevrileceğini belirleyin — mod, kapsam, istemler ve istek limitleri.
@@ -1421,6 +1484,8 @@ options:
       title: Ses
       selectPlaceholder: Bir ses seçin
       noVoicesFound: Ses bulunamadı
+      readFrog:
+        title: Read Frog sesini kullan
       language:
         title: Dil sesi
         description: Bir dil seçin, ardından o dili okuyacak sesi belirleyin. Sıfırlamak, Read Frog'un o dil için seçtiği sesi geri getirir.
@@ -1465,8 +1530,6 @@ options:
     aiQuota:
       title: Yapay zekâ altyazı kotası
       description: Yapay zeka konuşma tanıma ile her video için doğru altyazı üretir
-      launchBonusPromo: $1 tarihinden önce abone olun, 300 dakika ek deşifre hediyesi kazanın
-      loginRequired: Yapay zeka altyazı kotanızı görmek için giriş yapın
       upgradeRequired: Yapay zeka altyazıları için Pro veya Ultra aboneliği gerekir
       pools:
         subscription: Aylık kota
@@ -1572,6 +1635,107 @@ options:
           confirm: Onayla
           cancel: İptal
           description: Tüm önbelleğe alınmış AI bölümlendirme sonuçları silinecektir. AI bölümlendirme etkinleştirilmiş bir video oynatıldığında altyazılar yeniden işlenecektir.
+  simpleMode:
+    title: "Sade mod"
+    pageDescription: "Kapattığınız bir özellik hiç yüklenmemiş gibi olur: web sayfalarında görünmez ve kısayolları çalışmaz. Ayarları korunur; yeniden açtığınızda her şey eskisi gibi olur."
+    drawerDescription: "Kapattığınız özellikler hiçbir yerde görünmez. Ayarları korunur"
+    tips:
+      title: "İpuçları"
+      siteIntros:
+        title: "Web sitelerinde özellik tanıtımı"
+        description: "ChatGPT, Claude ve makale, e-kitap ve sözlük sitelerinde bir kart, Read Frog'un orada neler yapabildiğini anlatır. Haftada en fazla bir tane."
+    features:
+      title: "Özellikler"
+      customActions:
+        title: "Özel AI Eylemleri"
+        description: "Seçim araç çubuğundaki ve sağ tık menüsündeki AI eylemleri; yerleşik Sözlük ve Cümle Analizi dahil"
+      pageTranslation:
+        title: "Sayfa Çevirisi"
+        description: "Web sayfalarının tamamını çevirir"
+        hover:
+          title: "Üzerine gelme çevirisi"
+          description: "Bir paragrafın üzerine gelin veya uzun basın; yalnızca o paragraf çevrilir"
+      videoSubtitles:
+        title: "Video Altyazıları"
+        description: "Video oynatıcılara çevrilmiş altyazı düğmesi ekler"
+      inputTranslation:
+        title: "Giriş Çevirisi"
+        description: "Herhangi bir giriş alanında boşluk tuşuna hızlıca üç kez ya da belirlediğiniz kısayola basarak yazdıklarınızı çevirin"
+      floatingButton:
+        title: "Yüzen Buton"
+        description: "Read Frog özelliklerine hızlı erişim için web sayfalarında yüzen butonu görüntüle"
+      selectionToolbar:
+        title: "Seçim Araç Çubuğu"
+        description: "Web sayfalarında metin seçtiğinizde araç çubuğunu göstererek hızlı çeviri, seslendirme ve AI eylemleri sunar"
+        annotation:
+          title: "Sözcük notları"
+          description: "Seçili sözcüğün veya ifadenin altını çizer ve anlamını satırların arasına yazar"
+        translate:
+          title: "Seçim çevirisi"
+          description: "Araç çubuğunda çeviri düğmesini göster"
+          noteSuggestion:
+            title: "Not önerileri"
+            description: "Bir yapay zekâ sağlayıcısıyla seçim çevirisinden sonra Notebase'inize kaydedilecek kelimeler önerilir"
+        speak:
+          title: "Sesli okuma"
+          description: "Seçili metni sesli okuyan seslendirme düğmesini araç çubuğunda göster"
+      contextMenu:
+        title: "Bağlam Menüsü"
+        description: "Tarayıcının sağ tık menüsündeki Read Frog seçenekleri"
+      translationHub:
+        title: "Çeviri Merkezi"
+        description: "Birden fazla çeviri modeliyle aynı anda metin çevirin"
+      glossary:
+        title: "Terim sözlüğü"
+        description: "Sizin için önemli sözcükleri belirlediğiniz şekilde çevirir"
+  gift:
+    title: "Pro hediye et"
+    pageDescription: "Arkadaşlarına bir aylık Pro denemesi hediye et. Arkadaşın denemeden sonra ödediğinde 10 milyon token kazanırsın."
+    createInvite: "Davet bağlantısı oluştur"
+    createInviteError: "Davet bağlantısı oluşturulamadı"
+    loadError: "Hediye hakların yüklenemedi. Daha sonra tekrar dene."
+    slotsLeft: "$2 hakkın $1 tanesi kaldı"
+    slotsUsedUp: "Bu yılın $1 hakkının hepsi hediye edildi"
+    nextSlots: "Gelecek yılın hakları $1 tarihinde açılır"
+    dialog:
+      title: "Arkadaşlarına bir ay Pro hediye et"
+      description: "Yıllık üye olarak bu yıl $1 arkadaşına hediye edebilirsin."
+      friendLabel: "Arkadaş"
+      friendValue: "Bir ay ücretsiz Pro"
+      friendNote: "Alırken bir kart ekler"
+      youLabel: "Sen"
+      youValue: "10 milyon token"
+      youNote: "Arkadaşın denemeden sonra ödeyince"
+      later: "Şimdi değil"
+      go: "Hediye et"
+    album:
+      title: "Read Frog pul albümü"
+      count: "$1 pul"
+      stampValue: "1 ay"
+      slot:
+        next: "Hediye et"
+        empty: "Boş"
+        pending: "Bekliyor"
+        trialing: "Denemede"
+        paid: "+10 milyon"
+        canceled: "İptal edildi"
+    sent:
+      title: "Gönderilenler"
+      pendingTitle: "Arkadaşın bekleniyor"
+      pendingExpires: "$1 tarihine kadar geçerli"
+      trialing: "Denemede · $1 bitiyor"
+      trialingNoDate: "Denemede"
+      paid: "Ödendi · 10 milyon token kazandın"
+      canceled: "Denemede iptal edildi · hak geri gelmez"
+      friendDeleted: "Silinmiş hesap"
+      copy: "Bağlantıyı kopyala"
+      copied: "Kopyalandı"
+    how:
+      title: "Arkadaşların nasıl alır"
+      step1: "Gönderdiğin bağlantıyı açar ve Read Frog'a giriş yapar"
+      step2: "Bir kart ekleyip bir aylık ücretsiz Pro denemesini başlatır"
+      step3: "Bitmeden iptal ederse ödemez; öderse sen 10 milyon token kazanırsın"
+      eligibility: "Yalnızca hiç Pro ya da Ultra almamış hesaplar"
   whatsNew:
     title: Yenilikler
     postType:
@@ -1589,8 +1753,8 @@ side:
 translateService:
   title: Çeviri Servisi
   description: Yalnızca web sayfası çevirisi için
-  builtInModels: Built-in Models
-  llmModels: LLM Models
+  builtInModels: Yerleşik modeller
+  llmModels: Üçüncü taraf modeller
   normalTranslator: Normal Çevirmen
   selectServices: Hizmet seçin
   translationProviders: Çeviri Hizmetleri
@@ -1604,7 +1768,7 @@ languageLevels:
   intermediate: Orta
   advanced: İleri
 noAPIKeyConfig:
-  warning: AI modelleri kullanmak istiyorsanız, lütfen önce seçenekler sayfasında API anahtarını ayarlayın
+  warning: Lütfen önce seçenekler sayfasında bu sağlayıcı için API anahtarını ayarlayın
   warningWithLink:
     youMust: Önce
     setTheAPIKey: API anahtarını ayarlamalısınız
@@ -1617,6 +1781,7 @@ translation:
   sameLanguage: Kaynak ve hedef diller farklı olmalıdır
   autoModeSameLanguage: Algılanan dil '$1' hedef dille aynı
   extensionContextInvalidated: Uzantı güncellendi. Bu sayfayı yenileyip tekrar deneyin.
+  inputTranslationFailed: "Giriş çevirisi başarısız"
 pageDiagnosis:
   title: "Sayfa tanılaması"
   summary: "$1 çevrildi, $2 çevrilmedi"
@@ -1654,14 +1819,50 @@ speak:
   fetchingAudio: Ses oluşturuluyor...
   playingAudio: Ses çalınıyor...
   failedToGenerateSpeech: Konuşma oluşturulamadı
+  failedToPlaySound: Ses çalınamadı
+  playbackBlocked: Safari yalnızca sayfaya tıkladıktan hemen sonra ses çalar. Lütfen yeniden deneyin.
+  useReadFrogVoice: Read Frog sesine geç
+  readFrogVoiceDailyLimit: Read Frog sesi için bugünkü sınıra ulaştınız. Daha sonra yeniden deneyin veya Metinden Konuşmaya ayarlarından kapatın.
+  readFrogVoiceUnavailable: Read Frog sesi şu anda kullanılamıyor. Yeniden deneyin veya Metinden Konuşmaya ayarlarından kapatın.
   noTextSelected: Metin seçilmedi
   openaiNotConfigured: OpenAI sağlayıcısı yapılandırılmadı veya etkinleştirilmedi
   openaiApiKeyNotConfigured: OpenAI API anahtarı yapılandırılmadı
+pdfViewerButton:
+  open: "Read Frog'da aç"
+  opening: "Açılıyor…"
+  hide: "Bu sayfada gizle"
+  openReader: "PDF okuyucuyu aç"
+  readerHint: "Read Frog PDF okuyucuda metin seçerek çevirebilir, Sözlük'te arayabilir, Cümle Analizi yapabilir ya da sesli okutabilirsiniz."
+  failed: "Bu PDF burada okunamadı. İndirip PDF okuyucuda açın."
+  tooLarge: "Bu PDF 100 MB'tan büyük. İndirip PDF okuyucuda açın."
+siteIntro:
+  close: "Kapat"
+  neverShow: "Gizle"
+  mcpChatgpt:
+    title: "ChatGPT kelimelerinizle çalışsın"
+    description: "Bağlandıktan sonra ChatGPT sizi sınayabilir ve kelimelerinizi kartlara dönüştürebilir."
+    action: "Bağlan"
+  mcpClaude:
+    title: "Claude kelimelerinizle çalışsın"
+    description: "Bağlandıktan sonra Claude sizi sınayabilir ve kelimelerinizi kartlara dönüştürebilir."
+    action: "Bağlan"
+  paper:
+    title: "Makalenin tamamını çevirin"
+    description: "Formüller, tablolar ve şekiller yerinde kalır, orijinalin yanında."
+    action: "PDF'yi çevir"
+  ebook:
+    title: "Bu kitabı iki dilde okuyun"
+    description: "EPUB'u Read Frog'da açın; her paragraf çevirisinin yanında."
+    action: "Okuyucuyu aç"
+  dictionary:
+    title: "Baktığınız kelimeleri saklayın"
+    description: "Kelimelere sayfada bakın, cümlesiyle birlikte kaydedin ve unutmadan önce tekrar edin."
+    action: "Notebase hakkında"
 hideMenu:
   untilReload: Sayfayı yenileyene kadar
   onSite: $1 sitesinde
   onAllSites: Tüm sitelerde
-  restoreHint: $1 bölümünden yeniden açabilirsiniz.
+  restoreHint: "$1 bölümünden yeniden gösterebilirsiniz."
 action:
   copy: Kopyala
   copied: Kopyalandı
@@ -1791,7 +1992,9 @@ subtitles:
     aiSubscriptionRequired: Yapay zeka altyazıları için Pro veya Ultra aboneliği gerekir
     aiPaymentRequired: Yapay zeka altyazıları oluşturmaya devam etmek için ödeme yönteminizi güncelleyin
     aiVideoTooLong: Bu video yapay zeka altyazıları için çok uzun
-    aiLiveReplayUnsupported: Canlı yayın tekrarları için yapay zeka altyazıları henüz kullanılamıyor
+    aiVideoMismatch: Bu video geldiği gönderiyle eşleşmiyor. Gönderinin sayfasını açıp tekrar deneyin
+    aiLiveReplayUnsupported: Canlı yayınlar ve tekrarları için yapay zeka altyazıları henüz kullanılamıyor
+    aiLiveStreamUnsupported: Yayın canlıyken yapay zeka altyazıları kullanılamıyor. Tekrarı yayınlandığında isteyin
     aiStillProcessing: Yazıya dökme hâlâ sürüyor — birkaç dakika sonra tekrar tıklayın
     aiRequestFailed: Yapay zeka altyazı isteği başarısız oldu, lütfen daha sonra tekrar deneyin
     aiNoResponse: AI hizmeti yanıt vermedi, orijinal metin gösteriliyor
@@ -1810,6 +2013,9 @@ hostedAi:
     serviceUnavailable: Geçici olarak kullanılamıyor
     usedPercent: "Kota kullanımı: %$1"
     resetsAt: "$1'de sıfırlanır"
+  requestId:
+    label: "İstek kimliği:"
+    copy: "İstek kimliğini kopyala"
   errors:
     rateLimited: Çok fazla istek, lütfen daha sonra tekrar deneyin.
     guestRateLimited: Çok fazla misafir isteği. Lütfen daha sonra tekrar deneyin.
@@ -1864,3 +2070,46 @@ translationHub:
   translationFailed: Çeviri Başarısız
   translationFailedFallback: Çeviri başarısız
   retryTranslation: Çeviriyi yeniden dene
+difficultWords:
+  name: Zor kelimeler
+  scan: Kelimeleri tara
+  clear: Temizle
+  clearCount: $1 zor kelimeyi temizle
+  scanTooltip: Bu sayfada muhtemelen bilmediğiniz kelimeleri vurgular
+  clearTooltip: Bu sayfadaki vurguları kaldırır
+  translationOnlyUnavailable: Sayfada orijinal metin bırakmayan "Yalnızca çeviri" modunda kullanılamaz
+  unavailableHere: Read Frog bu sayfada açık değil
+  unavailableHereHint: Sayfa Read Frog yüklenmeden veya güncellenmeden önce açıldıysa yenileyip tekrar deneyin.
+  known: Biliyorum
+  knownDescription: Bilinen olarak işaretle. Ne bu sayfada ne de diğerlerinde bir daha vurgulanmaz.
+  markKnown: Bu kelimeyi biliyorum
+  markedKnown: Bilinen olarak işaretlendi
+  undo: Geri al
+  offline: Şu anda sunucuya ulaşılamıyor. Bağlantı geri geldiğinde tarama kendiliğinden devam eder.
+  empty: Bu sayfada taranacak paragraf yok
+  signInRequired: Zor kelimeleri taramak için giriş yapın
+  restricted: Zor kelimeler beta aşamasında ve henüz hesabınıza açık değil
+  dailyLimit: Bugünkü zor kelime sınırına ulaştınız. Sınır $1 itibarıyla sıfırlanır.
+  unsupportedBrowser: Bu tarayıcı sayfadaki kelimeleri vurgulayamıyor. Zor kelimeleri kullanmak için tarayıcınızı güncelleyin.
+  spotCheck:
+    title: Bu kelimeyi biliyor musunuz?
+    known: Biliyorum
+    unknown: Bilmiyorum
+    note: Yanıtlarsanız zor kelimeler bir dahaki sefere daha doğru vurgulanır.
+    dismiss: Şimdi değil
+    progress: Soru $1/$2
+  level:
+    title: $1 okuma seviyeniz nedir?
+    description: En yakın olanı seçin. Başta hangi kelimelerin vurgulanacağını bu belirler.
+    footer: Bildiğiniz kelimeleri işaretledikçe kendiliğinden ayarlanır.
+    later: Şimdi değil
+    unsure: Emin değilim
+    saveFailed: Seviyeniz kaydedilemedi. Daha sonra tekrar deneyin.
+    descriptions:
+      A1: Duyurular, afişler ve kataloglardaki gibi tanıdık adlar, kelimeler ve çok basit cümleler
+      A2: Çok kısa, basit metinler; ilan, menü ve tarifelerde aradığını bulmak; kısa kişisel mektuplar
+      B1: Çoğunlukla gündelik dille yazılmış, günlük yaşam ya da işle ilgili metinler; kişisel mektuplarda olay, duygu ve dilek anlatımları
+      B2: Yazarın belirli bir tutum aldığı güncel sorunlarla ilgili makale ve raporlar; çağdaş edebi düzyazı
+      C1: Üslup farklarını sezerek okunan uzun, karmaşık, olgusal ve edebi metinler; alanınız dışındaki uzmanlık makaleleri ve uzun teknik talimatlar
+      C2: Kullanım kılavuzları, uzmanlık makaleleri ve edebi eserler gibi yapısı ve dili karmaşık soyut metinler dahil, hemen her tür yazılı dil
+      unsure: A2 olarak sayılır. Düşükten başlamak daha iyidir; fazla vurgu bildiğiniz kelimeleri işaretleyerek çabucak düzelir, çok az vurguda ise tıklanacak bir şey kalmaz.
