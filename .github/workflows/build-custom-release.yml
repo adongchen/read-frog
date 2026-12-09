@@ -1,0 +1,137 @@
+name: Build Custom Chrome Extension Release
+
+on:
+  push:
+    branches:
+      - custom
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: "Run type-check and unit tests before zipping"
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-custom-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    name: Build & Publish Chrome Extension (custom-latest)
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0
+      SKIP_ENV_VALIDATION: true
+      WXT_SKIP_ENV_VALIDATION: true
+    steps:
+      - name: Checkout custom branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 20
+
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Optional type-check and unit tests
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
+        env:
+          SKIP_FREE_API: true
+        run: |
+          pnpm type-check
+          pnpm test
+
+      - name: Build Chrome extension zip
+        run: pnpm zip
+
+      - name: Prepare stable release assets
+        id: meta
+        run: |
+          shopt -s nullglob
+          zips=(.output/*-chrome.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "Expected exactly one *-chrome.zip in .output, found: ${#zips[@]}"
+            ls -la .output || true
+            exit 1
+          fi
+
+          export VERSION=$(node -p "require('./package.json').version")
+          export SHORT_SHA="${GITHUB_SHA:0:8}"
+          export BUILT_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          export COMMIT_SUBJECT=$(git log -1 --pretty=%s)
+
+          cp "${zips[0]}" .output/read-frog-custom-chrome.zip
+
+          node -e '
+            const fs = require("fs");
+            const meta = {
+              version: process.env.VERSION,
+              commit: process.env.GITHUB_SHA,
+              shortSha: process.env.SHORT_SHA,
+              builtAt: process.env.BUILT_AT,
+              commitSubject: process.env.COMMIT_SUBJECT,
+              assetName: "read-frog-custom-chrome.zip"
+            };
+            fs.writeFileSync(".output/build-meta.json", JSON.stringify(meta, null, 2) + "\n");
+          '
+
+          {
+            echo "version=${VERSION}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "built_at=${BUILT_AT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Update rolling tag custom-latest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f custom-latest "${GITHUB_SHA}"
+          git push -f origin refs/tags/custom-latest
+
+      - name: Publish rolling GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RELEASE_NOTES_FILE=$(mktemp)
+          {
+            echo "## Read Frog Custom Build"
+            echo ""
+            echo "- **Version**: \`v${{ steps.meta.outputs.version }}\`"
+            echo "- **Commit**: \`${{ steps.meta.outputs.short_sha }}\` (\`${GITHUB_SHA}\`)"
+            echo "- **Built at (UTC)**: \`${{ steps.meta.outputs.built_at }}\`"
+            echo ""
+            echo "### Recent commits on \`custom\`"
+            echo '```text'
+            git log -n 10 --pretty=format:"%h %s"
+            echo ""
+            echo '```'
+          } > "$RELEASE_NOTES_FILE"
+
+          if gh release view custom-latest >/dev/null 2>&1; then
+            gh release edit custom-latest \
+              --title "Read Frog Custom (v${{ steps.meta.outputs.version }} @ ${{ steps.meta.outputs.short_sha }})" \
+              --notes-file "$RELEASE_NOTES_FILE" \
+              --prerelease
+            gh release upload custom-latest \
+              .output/read-frog-custom-chrome.zip \
+              .output/build-meta.json \
+              --clobber
+          else
+            gh release create custom-latest \
+              .output/read-frog-custom-chrome.zip \
+              .output/build-meta.json \
+              --target custom \
+              --title "Read Frog Custom (v${{ steps.meta.outputs.version }} @ ${{ steps.meta.outputs.short_sha }})" \
+              --notes-file "$RELEASE_NOTES_FILE" \
+              --prerelease
+          fi
+
+          rm -f "$RELEASE_NOTES_FILE"
