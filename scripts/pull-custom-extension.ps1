@@ -42,11 +42,14 @@ if ($UnregisterStartupTask) {
 
 if ($RegisterStartupTask) {
   $scriptPath = (Resolve-Path $PSCommandPath).Path
+  $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
   $argList = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptPath`" -Repo `"$Repo`" -ReleaseTag `"$ReleaseTag`" -InstallDir `"$InstallDir`""
   $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $argList
-  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
+  $trigger.Delay = "PT30S"
+  $principal = New-ScheduledTaskPrincipal -UserId $currentUser -LogonType Interactive -RunLevel Limited
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-  Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
+  Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
   Write-Host "Registered logon task '$TaskName' -> $InstallDir"
   exit 0
 }
