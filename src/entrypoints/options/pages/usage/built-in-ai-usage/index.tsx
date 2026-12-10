@@ -3,7 +3,7 @@ import type {
   HostedAiOneTimeCreditStatus,
   HostedAiRecurringCreditStatus,
 } from "@/utils/hosted-ai/types"
-import { Icon } from "@iconify/react"
+import { IconList } from "@tabler/icons-react"
 import { useHostedAiStatus } from "@/components/llm-providers/use-hosted-ai-status"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/base-ui/tooltip"
 import { formatHostedAiResetAtLocal, getHostedAiPools } from "@/utils/hosted-ai/status"
@@ -19,6 +19,7 @@ const FEATURE_LABEL_I18N_KEYS = {
   inputTranslation: "options.apiProviders.builtInAiUsage.features.inputTranslation",
   languageDetection: "options.apiProviders.builtInAiUsage.features.languageDetection",
   pdfTranslation: "options.apiProviders.builtInAiUsage.features.pdfTranslation",
+  chat: "options.apiProviders.builtInAiUsage.features.chat",
 } as const satisfies Record<HostedAiFeature, string>
 
 const PERIOD_LABEL_I18N_KEYS = {
@@ -61,7 +62,7 @@ function PoolUsage({
                 <span className="inline-flex cursor-default items-center text-muted-foreground" />
               }
             >
-              <Icon icon="tabler:list" className="size-3.5" />
+              <IconList className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent>
               <ul className="list-inside list-disc marker:text-green-500">

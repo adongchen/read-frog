@@ -93,7 +93,6 @@ vi.mock("@/components/ui/base-ui/toast", () => ({
 }))
 
 vi.mock("@/hooks/use-text-to-speech", () => ({
-  selectTTSVoice: (_config: unknown, language: string) => `voice:${language}`,
   useTextToSpeech: () => ({
     play: ttsPlayMock,
     stop: ttsStopMock,
@@ -126,7 +125,7 @@ describe("TranslationCard speech", () => {
     }
   })
 
-  it("plays the card's translation with the voice for the language it was translated into", () => {
+  it("plays the card's translation in the language it was translated into", () => {
     render(
       <TranslationCard
         providerId="provider-1"
@@ -138,7 +137,7 @@ describe("TranslationCard speech", () => {
     fireEvent.click(screen.getByRole("button", { name: "translationHub.speakTranslation" }))
 
     expect(ttsPlayMock).toHaveBeenCalledWith("Translated text", ttsConfig, {
-      forcedVoice: "voice:pt-PT",
+      language: { language: "pt-PT", source: "context" },
     })
   })
 
@@ -321,7 +320,7 @@ describe("TranslationCard built-in translation", () => {
         providerId: "read-frog-ai:gpt-6-luna",
         hostedFeature: "pageTranslation",
         requestId: expect.any(String),
-        instructions: expect.any(String),
+        instructions: expect.arrayContaining([expect.any(String)]),
         prompt: expect.any(String),
       }),
       { signal: expect.any(AbortSignal) },
@@ -329,6 +328,21 @@ describe("TranslationCard built-in translation", () => {
     // No cache keeps a Hub result, so the background asks for the level the
     // user picked for the model when it sends the request.
     expect(streamBackgroundTextMock.mock.calls[0]![0]).not.toHaveProperty("builtInAiReasoning")
+    // The Hub has no page to give: only the typed text is counted, as one segment.
+    expect(streamBackgroundTextMock.mock.calls[0]![0]).toMatchObject({
+      builtInAiDiagnostics: {
+        contextChars: 0,
+        contentChars: "Hello".length,
+        meta: {
+          v: 1,
+          task: "translate",
+          segments: 1,
+          smartContext: false,
+          customPrompt: false,
+          glossaryTerms: 0,
+        },
+      },
+    })
   })
 
   it("uses the Hub prompt snapshot and a fresh hosted request ID each time", async () => {
@@ -363,14 +377,14 @@ describe("TranslationCard built-in translation", () => {
     expect(await mutationFnState.current!({ ...request, timestamp: 2 })).toBe("result")
 
     const first = streamBackgroundTextMock.mock.calls[0] as unknown as [
-      { requestId: string; instructions: string; prompt: string },
+      { requestId: string; instructions: readonly string[]; prompt: string },
       { signal: AbortSignal },
     ]
     const second = streamBackgroundTextMock.mock.calls[1] as unknown as [
       { requestId: string },
       { signal: AbortSignal },
     ]
-    expect(first[0]).toMatchObject({ instructions: "Hub system", prompt: "Hub prompt" })
+    expect(first[0]).toMatchObject({ instructions: ["Hub system"], prompt: "Hub prompt" })
     expect(first[0].requestId).not.toBe(second[0].requestId)
     expect(first[1].signal.aborted).toBe(true)
     expect(second[1].signal.aborted).toBe(false)
@@ -560,5 +574,62 @@ describe("TranslationCard when Built-in AI refuses", () => {
 
     expect(screen.getByText("Built-in AI quota used up")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "action.upgrade" })).not.toBeInTheDocument()
+  })
+})
+
+describe("TranslationCard header", () => {
+  beforeEach(() => {
+    providerRefState.kind = "local"
+    useMutationMock.current = {
+      data: "Translated text",
+      isError: false,
+      isPending: false,
+      mutate: vi.fn<(request: unknown) => void>(),
+      error: undefined,
+    }
+  })
+
+  it("folds the card from its header", () => {
+    const onExpandedChange = vi.fn<(expanded: boolean) => void>()
+    render(
+      <TranslationCard providerId="provider-1" isExpanded onExpandedChange={onExpandedChange} />,
+    )
+
+    fireEvent.click(screen.getByTitle("translationHub.collapseCard"))
+
+    expect(onExpandedChange).toHaveBeenCalledWith(false)
+  })
+
+  it("has nothing to fold before a translation arrives", () => {
+    useMutationMock.current.data = undefined
+    render(
+      <TranslationCard
+        providerId="provider-1"
+        isExpanded
+        onExpandedChange={vi.fn<(expanded: boolean) => void>()}
+      />,
+    )
+
+    expect(screen.getByRole("button", { name: /Provider icon/ })).toBeDisabled()
+  })
+
+  it("keeps retry and remove in the card's menu", async () => {
+    render(
+      <TranslationCard
+        providerId="provider-1"
+        isExpanded
+        onExpandedChange={vi.fn<(expanded: boolean) => void>()}
+      />,
+    )
+
+    const trigger = screen.getByRole("button", { name: "action.moreActions" })
+    fireEvent.pointerDown(trigger)
+    fireEvent.click(trigger)
+
+    // No request has been made yet, so there is nothing to retry.
+    expect(
+      await screen.findByRole("menuitem", { name: "translationHub.retryTranslation" }),
+    ).toHaveAttribute("aria-disabled", "true")
+    expect(screen.getByRole("menuitem", { name: "translationHub.deleteCard" })).toBeInTheDocument()
   })
 })

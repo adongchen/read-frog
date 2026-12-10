@@ -22,6 +22,21 @@ sidePanel:
   firefoxUserActionHint: Firefox에서는 브라우저 사이드바에서 Read Frog를 열어 주세요.
   firefoxUserActionHelpText: Firefox 사이드바 여는 방법 보기
   firefoxUserActionHelpUrl: https://support.mozilla.org/ko/kb/use-sidebar-access-tools-and-vertical-tabs
+  tools:
+    label: "도구"
+    chat: "채팅"
+    translate: "번역"
+    review: "복습"
+  close: "닫기"
+  settings: "설정"
+  openFullPage: "전체 페이지로 열기"
+  followSelection: "페이지에서 선택한 텍스트 번역"
+  comingSoon: "곧 출시 예정"
+  chatDescription: "읽고 있는 페이지에 대해 AI에게 묻고, 읽으면서 단어를 저장하세요."
+  reviewDescription: "복습할 단어와 익힌 단어 수를 확인하세요."
+  tooNarrow:
+    title: "패널이 너무 좁습니다"
+    description: "가장자리를 끌어서 넓혀 주세요."
 popup:
   theme: 테마
   autoLang: 자동
@@ -73,6 +88,11 @@ popup:
     joinWechat: WeChat 그룹 참여
     starGithub: Github에서 스타
     rateUs: 리뷰 남기기
+configSync:
+  accountSwitched: "이 계정의 설정으로 전환했습니다. 이전 설정은 설정 백업에 있습니다."
+  dismiss: "확인"
+  locked: "업데이트 후 사용 가능"
+  lockedDescription: "새 버전의 확장 프로그램에서 만든 항목입니다. 수정하려면 확장 프로그램을 업데이트하세요."
 errorRecovery:
   title: 문제가 발생했습니다
   description: 복구 모드가 활성화되었습니다. 현재 설정을 백업으로 내보낸 뒤 설정을 초기화하고 다시 시도하세요.
@@ -108,9 +128,9 @@ options:
     open: 설정 검색
   sidebar:
     toggle: 사이드바 전환
+    readAndTranslate: "읽기 및 번역"
+    tools: "도구"
     settings: 설정
-    features: 기능
-    translation: 번역
     product: 제품
   pdf:
     title: "PDF"
@@ -126,6 +146,24 @@ options:
       viewerButton:
         title: "브라우저 내장 PDF 뷰어에 'Read Frog에서 열기' 버튼 표시"
         description: "확장 프로그램은 브라우저 내장 PDF 뷰어 안에서 작동하지 않습니다. 이 버튼을 누르면 같은 PDF를 Read Frog PDF 리더에서 엽니다."
+  ebooks:
+    title: "전자책"
+    pageDescription: "Read Frog 웹사이트의 리더에서 EPUB 책을 읽으세요. 모든 단락 아래에 번역이 표시됩니다."
+    demoImageAlt: "Read Frog 리더에서 연 전자책, 각 단락 아래에 번역이 있음"
+    library:
+      title: "내 서재"
+      progress: "$1% 읽음"
+      continue: "이어 읽기"
+      start: "읽기 시작"
+      open: "서재 열기"
+      openDescription: "다른 책을 읽거나 새 책을 업로드하세요."
+      empty:
+        title: "아직 책이 없습니다"
+        description: "EPUB을 업로드하면 모든 단락 아래의 번역과 함께 읽을 수 있습니다. 읽던 위치는 자동으로 저장됩니다."
+        action: "책 업로드"
+    translation:
+      title: "책 속 번역"
+      description: "리더의 단락 번역과 선택 영역 번역은 웹 페이지와 같은 설정을 사용합니다."
   tools:
     translationHub: 번역 허브
   helpAndCommunity:
@@ -212,6 +250,7 @@ options:
         removed: "$1 모델은 더 이상 제공되지 않음"
       unavailableDescription: "이 모델을 사용할 수 없는 동안 이 모델을 쓰는 기능은 오류가 납니다. 계속 사용하려면 해당 기능을 $1 모델로 바꾸세요."
       unavailableDescriptionNoAlternatives: "이 모델을 사용할 수 없는 동안 이 모델을 쓰는 기능은 오류가 납니다. 계속 사용하려면 해당 기능을 다른 제공업체로 바꾸세요."
+      advanceQuotaWarning: "표준 모델보다 할당량을 훨씬 많이 소모합니다."
     builtInAiUsage:
       title: 내장 AI 할당량
       remaining: "$1% 남음"
@@ -230,6 +269,7 @@ options:
         inputTranslation: 입력 번역
         languageDetection: 언어 감지
         pdfTranslation: PDF 번역
+        chat: 채팅
     sponsorCta: 빠르고 가성비 좋은 AI 받기
     sponsorCtaJalapenoCloud: "블랙 프라이데이, DS4.1 Flash 50% 할인"
     sponsorCtaIfapi: 첫 충전 +10% · 코드 READFROG
@@ -317,7 +357,7 @@ options:
         customResponses: 사용자 정의 Responses
       attribution:
         builtInAi: Read Frog가 호스팅하는 표준 모델입니다. 로그인하면 주간 할당량 안에서 무료로 사용할 수 있습니다.
-        builtInAiAdvance: Read Frog가 호스팅하는 고급 모델로, Ultra 멤버 전용입니다. 표준 모델보다 할당량이 더 빨리 소모됩니다.
+        builtInAiAdvance: Read Frog가 호스팅하는 고급 모델로, Ultra 멤버 전용입니다.
       description:
         openai: GPT 모델을 제공하는 OpenAI 공식 API
         azure: Azure 배포를 통해 OpenAI 모델 사용
@@ -437,10 +477,37 @@ options:
       patterns:
         enterUrlPattern: "URL 패턴 입력 (예: example.com)"
         urlPattern: URL 패턴
+    shortcuts:
+      manage: "단축키 관리"
     config:
       title: 설정
+      cloudSync:
+        title: "클라우드 자동 동기화"
+        description: "로그인한 브라우저 사이에서 설정, AI 작업, API 제공자를 동기화합니다. API 키는 이 기기에만 남고 업로드되지 않습니다."
+        signInHint: "로그인하면 사용할 수 있습니다."
+        signIn: "로그인"
+        upgradeTooltip: "클라우드 자동 동기화는 Pro 이상 요금제에서 사용할 수 있습니다"
+        lastSync: "마지막 동기화: $1"
+        never: "아직 동기화하지 않았습니다"
+        syncNow: "지금 동기화"
+        syncing: "동기화 중..."
+        result:
+          synced: "동기화했습니다"
+          failed: "동기화에 실패했습니다. 잠시 후 자동으로 다시 시도합니다."
+          signedOut: "동기화하려면 로그인하세요."
+          subscription: "클라우드 자동 동기화는 Pro 이상 요금제에서 사용할 수 있습니다."
+          rateLimited: "동기화가 너무 잦습니다. 잠시 후 다시 시도합니다."
+          outdated: "이 버전은 더 이상 동기화할 수 없습니다. 확장 프로그램을 업데이트하세요."
+        status:
+          retry: "동기화 오류. 다음 시도: $1"
+          rateLimited: "잠시 멈춤. 다음 동기화: $1"
+          outdated: "이 버전의 확장 프로그램은 더 이상 동기화할 수 없습니다. 업데이트하면 계속 동기화합니다."
+          signedOut: "로그아웃되었습니다. 다시 로그인하면 계속 동기화합니다."
+          limit: "동기화할 수 있는 내용이 한도에 도달해 일부는 동기화되지 않았습니다."
+          tooLarge: "너무 커서 동기화할 수 없는 항목이 있습니다."
+          locked: "항목 $1개는 새 버전의 확장 프로그램이 필요합니다."
       googleDrive:
-        title: Google Drive 클라우드 동기화
+        title: Google Drive 동기화
         description: 원격이 최신이면 다운로드, 로컬이 최신이면 업로드. 용어집은 별도 파일로 오가며, 통째로 덮어쓰지 않고 항목별로 병합됩니다.
         sync: Google Drive 동기화
         syncing: 동기화 중...
@@ -572,20 +639,25 @@ options:
         title: 기본 설정 복원
         description: 모든 설정을 기본값으로 되돌립니다. 용어집은 영향을 받지 않습니다
         dialog:
+          syncNote: "클라우드 자동 동기화가 켜져 있어 이 초기화는 다른 기기에도 동기화됩니다."
           title: 기본 설정 복원
           trigger: 설정 초기화
           confirm: 확인
           cancel: 취소
           description: 이 작업은 모든 사용자 설정을 지우고 기본값으로 되돌립니다. 용어집은 유지됩니다 — 삭제하려면 용어집 페이지에서 진행하세요. 확인해 주세요.
-    userExperience:
-      title: 사용자 경험
-      beta:
-        title: Beta 체험
-        description: 아직 불안정할 수 있는 실험적 기능을 켭니다
-      analytics:
-        title: 사용자 경험 개선에 기여
-        tooltip: 켜면 Read Frog가 익명 사용 신호를 전송하여 버그를 찾아내고, 기능 안정성을 검증하고, 성능과 UX 디테일을 개선하며, 앞으로 무엇을 우선적으로 만들지 결정하는 데 활용합니다.
-        description: 버그를 찾고 UI 레이아웃을 다듬는 등 Read Frog 개선에 기여합니다
+    betaExperience:
+      title: Beta 체험
+      description: 아직 불안정할 수 있는 실험적 기능을 켭니다
+      features:
+        sidePanel:
+          title: 사이드 패널
+          description: 플로팅 버튼으로 브라우저 사이드 패널에서 Read Frog를 엽니다
+        cloudSync:
+          title: "클라우드 자동 동기화"
+          description: "로그인한 브라우저 사이에서 설정, AI 작업, API 제공자를 동기화합니다. API 키는 이 기기에만 남고 업로드되지 않습니다."
+        toolkit:
+          title: "도구 모음"
+          description: "플로팅 버튼 위에 도구 모음 버튼을 추가합니다. 패널에서 어떤 도구든 열고, 페이지에 둘 도구와 순서를 고를 수 있습니다."
   shortcuts:
     title: 단축키
     pageDescription: 읽는 중에 번역, 읽기, AI 액션을 실행하는 키를 설정합니다.
@@ -637,7 +709,7 @@ options:
   overlayTools:
     title: 오버레이 도구
   inputTranslation:
-    title: 입력 번역
+    title: "입력란"
     pageDescription: 입력창에 쓴 내용을 보내기 전에 번역합니다.
     trigger:
       title: 트리거
@@ -689,10 +761,26 @@ options:
     pageTranslationOff: "페이지 번역이 심플 모드에서 꺼져 있습니다"
     tooltips:
       togglePageTranslation: 페이지 번역 전환
+      toggleSidePanel: "사이드 패널 전환"
       floatingButtonOptions: 플로팅 버튼 옵션
       lockPosition: 위치 잠금
       unlockPosition: 위치 잠금 해제
       settings: 설정
+    toolkit:
+      title: "도구 모음"
+      tools:
+        sidePanel: "사이드 패널"
+        difficultWords: "어려운 단어"
+        translate: "페이지 번역"
+      pin: "페이지에 고정"
+      unpin: "페이지에서 고정 해제"
+      keepOnScreen:
+        title: "버튼 항상 표시"
+        description: "버튼을 화면 가장자리에 숨기지 않고 계속 표시합니다."
+      frogClick:
+        title: "개구리 클릭"
+        translate: "페이지 번역"
+        panel: "사이드 패널 열기"
   selectionToolbar:
     title: 선택 툴바
     pageDescription: 텍스트를 선택했을 때 나타날 동작과 도구 모음을 표시할 사이트를 설정하세요.
@@ -742,6 +830,8 @@ options:
       customActionFailed: 사용자 지정 작업 실패
       customActionFailedFallback: 사용자 지정 작업 요청에 실패했습니다
       actionUnavailable: 선택한 작업을 사용할 수 없습니다
+      actionInvalid: 이 작업의 설정이 서로 맞지 않아 실행할 수 없습니다. 설정 페이지에서 열어 수정하세요.
+      actionNeedsUpdate: "새 버전의 확장 프로그램에서 만든 항목입니다. 사용하거나 수정하려면 확장 프로그램을 업데이트하세요."
       missingSelection: 선택된 텍스트가 없습니다
       providerDisabled: 선택한 제공업체가 비활성화되었습니다
       providerUnavailable: 선택한 제공업체를 사용할 수 없습니다
@@ -858,7 +948,7 @@ options:
             condition: 필드에 값이 있을 때만 내용을 표시합니다.
             loop: 모든 필드에 대해 순서대로 반복합니다. f.name, f.value, f.type을 사용할 수 있습니다.
             speak: data-speak가 있는 요소는 응답이 완료된 후 값(비어 있으면 요소 자신의 텍스트)을 읽어 줍니다.
-            speakLang: data-speak-lang에 언어 코드(es, en-US 등)를 지정하면 그 언어의 음성으로 읽어 줍니다. 지정하지 않으면 언어를 자동으로 감지하는데, 단어 하나는 잘못 감지되는 경우가 많습니다.
+            speakLang: data-speak-lang에 언어 코드(es, en-US 등)를 지정하면 그 언어의 음성으로 읽어 줍니다. 지정하지 않으면 선택한 텍스트의 언어로 읽습니다. 대상 언어의 문자로만 쓸 수 있는 텍스트나, 30자 이상(선택한 텍스트의 언어를 알 수 없으면 200자 이상)이면서 대상 언어로 감지된 텍스트는 대상 언어로 읽습니다.
             speakAutoplay: data-speak-autoplay가 있는 요소는 응답이 완료되면 자동으로 읽어 줍니다. 이런 요소가 여러 개면 첫 번째만 재생됩니다.
             status: 상태별로 스타일을 지정합니다. 호스트의 data-status는 streaming, done, error 중 하나입니다.
             filters: newline_to_br는 줄바꿈을 유지하고(마지막에 사용), lines는 텍스트를 줄 목록으로 나눕니다.
@@ -1139,6 +1229,15 @@ options:
   advanced:
     title: 고급
     pageDescription: 자주 쓰지는 않지만 강력한 설정입니다.
+    otherSettings:
+      title: 기타 설정
+      pageDescription: 개인정보 보호 및 제품 개선과 관련된 추가 확장 프로그램 설정입니다.
+      userExperience:
+        title: 사용자 경험
+        analytics:
+          title: 사용자 경험 개선에 기여
+          tooltip: 켜면 Read Frog가 익명 사용 신호를 전송하여 버그를 찾아내고, 기능 안정성을 검증하고, 성능과 UX 디테일을 개선하며, 앞으로 무엇을 우선적으로 만들지 결정하는 데 활용합니다.
+          description: 버그를 찾고 UI 레이아웃을 다듬는 등 Read Frog 개선에 기여합니다
     glossary:
       title: 용어집
       pageDescription: 중요한 단어에 고정된 번역을 지정하고, 각 목록이 적용될 곳을 선택하세요.
@@ -1268,7 +1367,7 @@ options:
     pageDescription: 브라우저 우클릭 메뉴에 표시되는 Read Frog 항목을 설정하세요.
     demoImageAlt: 컨텍스트 메뉴 데모
   translation:
-    title: 페이지 번역
+    title: "웹 페이지"
     pageDescription: 페이지 번역 방식을 설정하세요 — 모드, 범위, 프롬프트, 요청 제한.
     preference:
       title: 기본 설정
@@ -1486,6 +1585,7 @@ options:
       noVoicesFound: 음성을 찾을 수 없습니다
       readFrog:
         title: Read Frog 음성 사용
+        description: 켜면 Read Frog의 음성 서비스로, 끄면 Microsoft Edge의 음성 서비스로 읽어 줍니다.
       language:
         title: 언어별 음성
         description: 언어를 고른 다음 그 언어를 읽어 줄 음성을 지정합니다. 재설정하면 Read Frog가 그 언어에 정해 둔 음성으로 돌아갑니다.
@@ -1507,7 +1607,7 @@ options:
         description: 음성 본래의 크기보다 얼마나 크거나 작게 읽을지, -100에서 100 퍼센트.
       error: $1에서 $2 사이의 정수를 입력하세요
   videoSubtitles:
-    title: 비디오 자막
+    title: "비디오"
     pageDescription: 영상을 보면서 자막을 번역하고, 제공업체·스타일·요청 설정을 따로 지정하세요.
     preference:
       title: 기본 설정
@@ -1775,6 +1875,10 @@ noAPIKeyConfig:
     firstOnThe: 먼저
     optionsPage: 옵션
     page: 페이지에서
+configReference:
+  reselect: 다시 선택하세요
+  reselectProvider: 설정 페이지에서 제공자를 다시 선택하세요.
+  actionNeedsFix: 수정 필요
 languageDetection:
   llmFailed: LLM 언어 감지 실패, 기본 감지로 대체되었습니다
 translation:
@@ -1814,6 +1918,10 @@ annotation:
   failed: "뜻을 가져오지 못했습니다"
   remove: "주석 삭제"
 speak:
+  readAloudIn: 읽기 언어
+  auto: 자동
+  fallbackVoice: 대체 음성
+  moreLanguages: 다른 언어…
   languageDetectionFallback: 로컬 언어 감지로 전환했습니다
   languageDetectionSettingsHint: 설정에서 사용 가능한 LLM을 선택하거나 로컬 감지로 바꾸세요.
   fetchingAudio: 오디오 생성 중...
@@ -2040,6 +2148,29 @@ hostedAi:
     useMachineTranslation: "기계 번역 사용"
     switched: "이제 $1에 $2을(를) 사용합니다."
     switchFailed: "기계 번역으로 바꾸지 못했습니다. 다시 시도해 주세요."
+    upgradeToPro: "Pro로 업그레이드"
+    sharedQuotaNote: "모든 내장 AI 기능이 이 할당량을 함께 쓰며, 7일마다 초기화됩니다. 수치는 이 기능만 쓴다고 가정한 추정치입니다."
+    upgradeFirst:
+      videoSubtitles:
+        description: "Pro로 업그레이드하면 자막을 바로 이어서 AI로 번역합니다."
+        benefit1: "매달 비디오 자막 약 200시간, 무료 플랜은 약 3시간"
+        benefit2: "매달 AI 자막 300분, 자막이 없는 비디오도 시청 가능"
+        benefit3: "노트 무제한, 플래시카드 복습 무제한"
+      pageTranslation:
+        description: "Pro로 업그레이드하면 이 페이지를 바로 이어서 AI로 번역합니다."
+        benefit1: "매달 웹페이지 약 3,000개, 무료 플랜은 약 50개"
+        benefit2: "매달 PDF 약 5,000페이지 번역, 수식과 표는 제자리에 그대로"
+        benefit3: "노트 무제한, 플래시카드 복습 무제한"
+      selectionTranslation:
+        description: "Pro로 업그레이드하면 선택한 텍스트를 바로 이어서 AI로 번역합니다."
+        benefit1: "매달 선택 번역 약 6만 회, 무료 플랜은 약 1,000회"
+        benefit2: "찾아본 단어를 모두 노트에 저장하고 무제한 복습"
+        benefit3: "매달 커스텀 AI 액션 약 1.3만 회"
+      inputTranslation:
+        description: "Pro로 업그레이드하면 입력창을 바로 이어서 AI로 번역합니다."
+        benefit1: "매달 입력창 번역 약 4만 회, 무료 플랜은 약 700회"
+        benefit2: "매달 커스텀 AI 액션 약 1.3만 회, 다시 쓰기와 다듬기에 활용"
+        benefit3: "노트 무제한, 플래시카드 복습 무제한"
 hotkey:
   control: Ctrl
   alt: Option

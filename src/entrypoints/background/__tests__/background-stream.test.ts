@@ -8,7 +8,7 @@ import { env } from "@/env"
 import { DEFAULT_PROVIDER_CONFIG } from "@/utils/constants/providers"
 import { testHostedAiModels } from "@/utils/hosted-ai/__tests__/test-models"
 import { ProviderSetupError } from "@/utils/providers/provider-setup-error"
-import { defaultRequestRetryPolicy } from "@/utils/request/retry-policy"
+import { defaultRequestRetryPolicy, isOutputLengthLimitError } from "@/utils/request/retry-policy"
 
 const streamTextMock = vi.fn<(...args: any[]) => any>()
 const outputObjectMock = vi.fn<(...args: any[]) => any>((params: Record<string, unknown>) => params)
@@ -772,6 +772,37 @@ describe("background-stream", () => {
     )
   })
 
+  it("marks a Built-in AI answer cut short at the length limit as not to be sent again", async () => {
+    // The server settles the request id once the truncated answer is billed, so a
+    // retry under the same id could only come back as a 409.
+    hostedStreamTextMock.mockResolvedValue(
+      (async function* () {
+        yield { type: "start" }
+        yield { type: "text-delta", id: "text-1", text: "partial" }
+        yield { type: "finish", finishReason: "length" }
+      })(),
+    )
+
+    const { runStreamTextInBackground } = await import("../background-stream")
+    const caught = await runStreamTextInBackground({
+      providerKind: "system",
+      providerId: "read-frog-ai:gpt-6-luna",
+      hostedFeature: "pageTranslation",
+      requestId: "123e4567-e89b-42d3-a456-426614174040",
+      instructions: "Translate text",
+      prompt: "Hello world",
+    }).catch((error: unknown) => error)
+
+    expect(caught).toMatchObject({
+      code: "output_validation_failed",
+      message:
+        "The AI output reached the length limit. Please reduce the requested output length and try again.",
+      builtInAiRequestId: "123e4567-e89b-42d3-a456-426614174040",
+    })
+    expect(isOutputLengthLimitError(caught)).toBe(true)
+    expect(defaultRequestRetryPolicy.decide(caught, RETRY_CONTEXT)).toEqual({ action: "fail" })
+  })
+
   it("streams text via background stream port handler", async () => {
     getModelByIdMock.mockResolvedValue("mock-model")
     streamTextMock.mockReturnValue({
@@ -892,6 +923,40 @@ describe("background-stream", () => {
     )
   })
 
+  it("ends each instruction block with a cache breakpoint on a local Claude stream", async () => {
+    const providerConfig = DEFAULT_PROVIDER_CONFIG.anthropic
+    getLanguageModelForConfigMock.mockReturnValue({
+      provider: "anthropic.messages",
+      modelId: "claude-haiku-5-5",
+    })
+    streamTextMock.mockReturnValue({
+      stream: (async function* () {
+        yield { type: "text-delta", text: "Bonjour" }
+        yield { type: "finish", finishReason: "stop" }
+      })(),
+    })
+    const { handleStreamTextPort } = await import("../background-stream")
+    const mockPort = createMockPort("stream-text")
+    handleStreamTextPort(mockPort.port as never)
+    await mockPort.emitMessage({
+      type: "start",
+      streamRequestId: "claude-blocks",
+      payload: {
+        providerKind: "local",
+        providerId: providerConfig.id,
+        providerConfig,
+        instructions: ["Rules", "Page"],
+        prompt: "Hello",
+      },
+    })
+
+    const breakpoint = { anthropic: { cacheControl: { type: "ephemeral" } } }
+    expect(streamTextMock.mock.calls[0]![0].instructions).toEqual([
+      { role: "system", content: "Rules", providerOptions: breakpoint },
+      { role: "system", content: "\n\nPage", providerOptions: breakpoint },
+    ])
+  })
+
   it.each([
     {
       providerKind: "local",
@@ -980,6 +1045,43 @@ describe("background-stream", () => {
     })
     expect(chunkSnapshots.at(-1)).toEqual(result)
   })
+
+  it.each([
+    { blocks: ["Rules", "Page"], parts: ["Rules", "Page"] },
+    { blocks: ["Rules", "Page", "More", "Last"], parts: ["Rules", "Page", "More\n\nLast"] },
+    { blocks: ["Mine", { text: "Terms", cache: false as const }], parts: ["Mine", "Terms"] },
+    {
+      blocks: [
+        { text: "Mine: Hola", cache: false as const },
+        { text: "Terms", cache: false as const },
+      ],
+      parts: ["Mine: Hola\n\nTerms"],
+    },
+  ])(
+    "sends Built-in AI the instruction blocks as parts, at most three",
+    async ({ blocks, parts }) => {
+      hostedStreamTextMock.mockResolvedValue(
+        (async function* () {
+          yield { type: "text-delta", id: "text-1", text: "Hola" }
+          yield { type: "finish", finishReason: "stop" }
+        })(),
+      )
+
+      const { runStreamTextInBackground } = await import("../background-stream")
+      await runStreamTextInBackground({
+        providerKind: "system",
+        providerId: "read-frog-ai:gpt-6-luna",
+        hostedFeature: "pageTranslation",
+        instructions: blocks,
+        prompt: "Hello world",
+      })
+
+      expect(hostedStreamTextMock.mock.calls[0]![0]).toMatchObject({
+        instructions: parts,
+        prompt: "Hello world",
+      })
+    },
+  )
 
   it("routes hosted text streams with an explicit pageTranslation feature to the translate procedure", async () => {
     hostedStreamTextMock.mockResolvedValue(
@@ -1978,6 +2080,213 @@ describe("background-stream", () => {
         .find((message) => message.type === "error")
       expect(errorMessage?.error?.message).toBe("Invalid API key")
       expect(errorMessage?.error).not.toHaveProperty("builtInAiRequestId")
+    })
+  })
+
+  describe("Built-in AI diagnostics", () => {
+    const INSTRUCTIONS = "Translate the page. Title: Frogs & Toads"
+    const PROMPT = "Hello world"
+    const PAGE_DIAGNOSTICS = {
+      contextChars: 13,
+      contentChars: 11,
+      meta: {
+        v: 1,
+        task: "translate",
+        segments: 1,
+        smartContext: false,
+        customPrompt: false,
+        glossaryTerms: 0,
+      },
+    } as const
+
+    function finishedStream() {
+      return (async function* () {
+        yield { type: "start" }
+        yield { type: "text-delta", id: "text-1", text: "Hola" }
+        yield { type: "finish", finishReason: "stop" }
+      })()
+    }
+
+    function setAnalyticsEnabled(enabled: boolean) {
+      return fakeBrowser.storage.local.set({ analyticsEnabled: enabled })
+    }
+
+    async function runPageTranslation(builtInAiDiagnostics?: unknown) {
+      hostedStreamTextMock.mockResolvedValue(finishedStream())
+      const { runStreamTextInBackground } = await import("../background-stream")
+      return runStreamTextInBackground({
+        providerKind: "system",
+        providerId: "read-frog-ai:gpt-6-luna",
+        hostedFeature: "pageTranslation",
+        requestId: "123e4567-e89b-42d3-a456-426614174020",
+        instructions: INSTRUCTIONS,
+        prompt: PROMPT,
+        builtInAiDiagnostics: builtInAiDiagnostics as never,
+      })
+    }
+
+    /** The request as it went out, sent without diagnostics. */
+    const PAGE_REQUEST = {
+      instructions: INSTRUCTIONS,
+      prompt: PROMPT,
+      temperature: undefined,
+      model: "gpt-6-luna",
+      modelTier: "normal",
+      requestId: "123e4567-e89b-42d3-a456-426614174020",
+    }
+
+    it("sends what the prompt was made of while Analytics is on", async () => {
+      await setAnalyticsEnabled(true)
+
+      const result = await runPageTranslation(PAGE_DIAGNOSTICS)
+
+      expect(result.output).toBe("Hola")
+      expect(hostedStreamTextMock).toHaveBeenCalledWith(
+        {
+          ...PAGE_REQUEST,
+          diagnostics: {
+            clientVersion: "1.0.0",
+            instructionChars: INSTRUCTIONS.length + PROMPT.length - 13 - 11,
+            contextChars: 13,
+            contentChars: 11,
+            meta: PAGE_DIAGNOSTICS.meta,
+          },
+        },
+        { signal: undefined },
+      )
+    })
+
+    it("leaves them out while Analytics is off, and sends the request otherwise the same", async () => {
+      await setAnalyticsEnabled(false)
+
+      const result = await runPageTranslation(PAGE_DIAGNOSTICS)
+
+      expect(result.output).toBe("Hola")
+      expect(hostedStreamTextMock).toHaveBeenCalledWith(PAGE_REQUEST, { signal: undefined })
+      expect(hostedStreamTextMock.mock.calls[0]![0]).not.toHaveProperty("diagnostics")
+    })
+
+    it("sends the request without diagnostics that do not parse", async () => {
+      await setAnalyticsEnabled(true)
+
+      const result = await runPageTranslation({
+        ...PAGE_DIAGNOSTICS,
+        meta: { v: 1, task: "segmentation" },
+      })
+
+      expect(result.output).toBe("Hola")
+      expect(hostedStreamTextMock).toHaveBeenCalledWith(PAGE_REQUEST, { signal: undefined })
+      expect(hostedStreamTextMock.mock.calls[0]![0]).not.toHaveProperty("diagnostics")
+    })
+
+    it("sends a request that brought none as before", async () => {
+      await setAnalyticsEnabled(true)
+
+      await runPageTranslation()
+
+      expect(hostedStreamTextMock).toHaveBeenCalledWith(PAGE_REQUEST, { signal: undefined })
+      expect(hostedStreamTextMock.mock.calls[0]![0]).not.toHaveProperty("diagnostics")
+    })
+
+    it("carries a one-shot generation's diagnostics, such as a summary's", async () => {
+      await setAnalyticsEnabled(true)
+      hostedStreamTextMock.mockResolvedValue(finishedStream())
+      const { generateTextForProviderRef } = await import("../background-stream")
+
+      const instructions = "Summarize the article."
+      const prompt = "Title: Frogs\n\nContent:\nFrogs croak."
+      await generateTextForProviderRef({
+        providerRef: {
+          kind: "system",
+          providerId: "read-frog-ai:gpt-6-luna",
+          model: "gpt-6-luna",
+          modelTier: "normal",
+          modelRevision: "r1",
+          reasoning: null,
+        },
+        hostedFeature: "pageTranslation",
+        instructions,
+        prompt,
+        builtInAiDiagnostics: {
+          contextChars: 5,
+          contentChars: 12,
+          meta: { v: 1, task: "summary" },
+        },
+      })
+
+      expect(hostedStreamTextMock.mock.calls[0]![0].diagnostics).toEqual({
+        clientVersion: "1.0.0",
+        instructionChars: instructions.length + prompt.length - 5 - 12,
+        contextChars: 5,
+        contentChars: 12,
+        meta: { v: 1, task: "summary" },
+      })
+    })
+
+    it("sends a custom action's diagnostics in its feature's shape", async () => {
+      await setAnalyticsEnabled(true)
+      hostedStreamStructuredObjectMock.mockResolvedValue(
+        (async function* () {
+          yield { type: "text-delta", id: "text-1", text: '{"summary":"Frogs"}' }
+          yield { type: "finish", finishReason: "stop" }
+        })(),
+      )
+      const { runStructuredObjectStreamInBackground } = await import("../background-stream")
+
+      const instructions = "Explain the selection."
+      const prompt = "Selection: frog"
+      await runStructuredObjectStreamInBackground({
+        providerId: "read-frog-ai:gpt-6-luna",
+        instructions,
+        prompt,
+        outputSchema: [{ name: "summary", type: "string" }],
+        builtInAiDiagnostics: { contextChars: 0, contentChars: 4, meta: { v: 1, builtIn: true } },
+      })
+
+      expect(hostedStreamStructuredObjectMock.mock.calls[0]![0].diagnostics).toEqual({
+        clientVersion: "1.0.0",
+        instructionChars: instructions.length + prompt.length - 4,
+        contextChars: 0,
+        contentChars: 4,
+        meta: { v: 1, builtIn: true },
+      })
+    })
+
+    it("sends a note suggestion's diagnostics, and none while Analytics is off", async () => {
+      const hostedObject = {
+        action: { createNewDictionaryAction: false, targetActionId: null, summaryFieldName: null },
+        notes: [],
+      }
+      const instructions = "Suggest words."
+      const prompt = "Selected Text: frog"
+      const run = async () => {
+        hostedNoteSuggestionStreamMock.mockResolvedValue(
+          (async function* () {
+            yield { type: "text-delta", id: "text-1", text: JSON.stringify(hostedObject) }
+            yield { type: "finish", finishReason: "stop" }
+          })(),
+        )
+        const { runNoteSuggestionStreamInBackground } = await import("../background-stream")
+        await runNoteSuggestionStreamInBackground({
+          providerId: "read-frog-ai:gpt-6-luna",
+          instructions,
+          prompt,
+          builtInAiDiagnostics: { contextChars: 0, contentChars: 4, meta: { v: 1 } },
+        })
+        return hostedNoteSuggestionStreamMock.mock.calls.at(-1)![0]
+      }
+
+      await setAnalyticsEnabled(true)
+      expect((await run()).diagnostics).toEqual({
+        clientVersion: "1.0.0",
+        instructionChars: instructions.length + prompt.length - 4,
+        contextChars: 0,
+        contentChars: 4,
+        meta: { v: 1 },
+      })
+
+      await setAnalyticsEnabled(false)
+      expect(await run()).not.toHaveProperty("diagnostics")
     })
   })
 })

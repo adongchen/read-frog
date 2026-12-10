@@ -22,6 +22,21 @@ sidePanel:
   firefoxUserActionHint: 在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙。
   firefoxUserActionHelpText: 檢視 Firefox 側邊欄說明
   firefoxUserActionHelpUrl: https://support.mozilla.org/zh-TW/kb/use-sidebar-access-tools-and-vertical-tabs
+  tools:
+    label: "工具"
+    chat: "對話"
+    translate: "翻譯"
+    review: "複習"
+  close: "關閉"
+  settings: "設定"
+  openFullPage: "在完整頁面中開啟"
+  followSelection: "翻譯我在網頁上選取的文字"
+  comingSoon: "即將推出"
+  chatDescription: "針對正在閱讀的網頁向 AI 提問，邊讀邊儲存生詞。"
+  reviewDescription: "查看哪些單字該複習了，以及已經掌握了多少。"
+  tooNarrow:
+    title: "側邊欄太窄了"
+    description: "拖曳它的邊緣，把它拉寬一些。"
 popup:
   theme: 主題
   autoLang: 自動偵測
@@ -73,6 +88,11 @@ popup:
     joinWechat: 加入微信群
     starGithub: 在 GitHub 加星
     rateUs: 給予好評
+configSync:
+  accountSwitched: "已換成這個帳號的設定，之前的設定在設定備份裡。"
+  dismiss: "知道了"
+  locked: "更新後可用"
+  lockedDescription: "這一筆是新版本的擴充功能建立的，更新擴充功能後才能修改。"
 errorRecovery:
   title: 應用程式發生異常
   description: 已進入復原模式。可先匯出目前設定作為備份，重設設定後再重試。
@@ -108,9 +128,9 @@ options:
     open: 搜尋設定
   sidebar:
     toggle: 切換側邊欄
+    readAndTranslate: "閱讀與翻譯"
+    tools: "工具"
     settings: 設定
-    features: 功能
-    translation: 翻譯
     product: 產品
   pdf:
     title: "PDF"
@@ -126,6 +146,24 @@ options:
       viewerButton:
         title: "在瀏覽器內建的 PDF 閱讀器裡顯示「在陪讀蛙開啟」按鈕"
         description: "擴充功能無法在瀏覽器內建的 PDF 閱讀器裡運作。點這個按鈕，會在陪讀蛙 PDF 閱讀器裡開啟同一份 PDF。"
+  ebooks:
+    title: "電子書"
+    pageDescription: "在 Read Frog 網站的閱讀器裡讀 EPUB 電子書，每段下面都有譯文。"
+    demoImageAlt: "一本電子書在 Read Frog 閱讀器裡開啟，每段下面都有譯文"
+    library:
+      title: "我的書庫"
+      progress: "已讀 $1%"
+      continue: "繼續閱讀"
+      start: "開始閱讀"
+      open: "開啟書庫"
+      openDescription: "讀另一本書，或上傳一本新書。"
+      empty:
+        title: "還沒有書"
+        description: "上傳一本 EPUB，讀的時候每段下面都有譯文。讀到哪裡會自動儲存。"
+        action: "上傳一本書"
+    translation:
+      title: "書裡的翻譯"
+      description: "閱讀器裡的段落翻譯和選取文字翻譯，用的是和網頁相同的設定。"
   tools:
     translationHub: 翻譯中心
   helpAndCommunity:
@@ -212,6 +250,7 @@ options:
         removed: "$1 已不再提供"
       unavailableDescription: "在它無法執行期間，使用它的功能會出錯。如需繼續使用，請將這些功能改用 $1。"
       unavailableDescriptionNoAlternatives: "在它無法執行期間，使用它的功能會出錯。如需繼續使用，請將這些功能改用其他提供者。"
+      advanceQuotaWarning: "進階模型會大幅增加額度消耗。"
     builtInAiUsage:
       title: 內建 AI 額度
       remaining: "剩餘 $1%"
@@ -230,6 +269,7 @@ options:
         inputTranslation: 輸入翻譯
         languageDetection: 語言偵測
         pdfTranslation: PDF 翻譯
+        chat: 對話
     sponsorCta: 取得高速高性價比 AI
     sponsorCtaJalapenoCloud: "黑色星期五，DS4.1 Flash 五折"
     sponsorCtaIfapi: 首儲加贈 10%，優惠碼 READFROG
@@ -318,7 +358,7 @@ options:
         customResponses: 自訂 Responses
       attribution:
         builtInAi: 由 Read Frog 託管的標準模型，登入後即可免費使用，消耗每週額度。
-        builtInAiAdvance: 由 Read Frog 託管的進階模型，Ultra 會員專屬，額度消耗比標準模型更快。
+        builtInAiAdvance: 由 Read Frog 託管的進階模型，Ultra 會員專屬。
       description:
         openai: OpenAI 官方 API，提供 GPT 系列模型
         azure: 透過 Azure 部署使用 OpenAI 模型
@@ -438,10 +478,37 @@ options:
       patterns:
         enterUrlPattern: 輸入 URL 模式（例如 example.com）
         urlPattern: URL 模式
+    shortcuts:
+      manage: "管理快速鍵"
     config:
       title: 設定
+      cloudSync:
+        title: "雲端自動同步"
+        description: "在你登入的瀏覽器之間同步設定、AI 指令和 API 供應商。API key 只留在這台裝置上，不會上傳。"
+        signInHint: "登入後可用。"
+        signIn: "登入"
+        upgradeTooltip: "雲端自動同步需要 Pro 或更高的方案"
+        lastSync: "上次同步：$1"
+        never: "還沒有同步過"
+        syncNow: "立即同步"
+        syncing: "同步中..."
+        result:
+          synced: "已同步"
+          failed: "同步失敗，稍後會自動重試。"
+          signedOut: "登入後才能同步。"
+          subscription: "雲端自動同步需要 Pro 或更高的方案。"
+          rateLimited: "同步太頻繁，稍後會再試。"
+          outdated: "這個版本已無法同步，請更新擴充功能。"
+        status:
+          retry: "同步出錯，下次重試：$1"
+          rateLimited: "暫停一會兒，下次同步：$1"
+          outdated: "這個版本的擴充功能已無法同步，更新後繼續。"
+          signedOut: "登入已失效，重新登入後繼續同步。"
+          limit: "同步的內容已達上限，有些內容沒有同步。"
+          tooLarge: "有內容太大，沒有同步。"
+          locked: "有 $1 筆內容需要更新擴充功能後才能使用。"
       googleDrive:
-        title: Google Drive 雲端同步
+        title: Google Drive 同步
         description: 遠端設定較新時下載，本機設定較新時上傳；術語庫走單獨一個檔案，逐條合併而不是整份覆蓋。
         sync: 同步到 Google Drive
         syncing: 同步中…
@@ -573,20 +640,25 @@ options:
         title: 重設設定
         description: 將所有設定重設為預設，詞彙庫不受影響
         dialog:
+          syncNote: "雲端自動同步開著，這次還原也會同步到你的其他裝置。"
           title: 重設設定
           trigger: 重設設定
           confirm: 確認
           cancel: 取消
           description: 此操作將清空您所有的自訂設定，並重設為預設值。詞彙庫會保留 — 如需刪除請至詞彙庫頁面操作。請確認。
-    userExperience:
-      title: 使用體驗
-      beta:
-        title: Beta 體驗
-        description: 開啟可能還不穩定的實驗性功能
-      analytics:
-        title: 幫助改進使用者體驗
-        tooltip: 開啟後，陪讀蛙會傳送匿名的產品使用訊號，用於發現 bug、驗證功能是否穩定、最佳化效能與互動細節，並協助決定接下來優先投入的方向。
-        description: 透過協助我們定位 bug、最佳化介面配置等改善陪讀蛙
+    betaExperience:
+      title: Beta 體驗
+      description: 開啟可能還不穩定的實驗性功能
+      features:
+        sidePanel:
+          title: 側邊欄
+          description: 透過懸浮按鈕在瀏覽器側邊欄中開啟陪讀蛙
+        cloudSync:
+          title: "雲端自動同步"
+          description: "在你登入的瀏覽器之間同步設定、AI 指令和 API 供應商。API key 只留在這台裝置上，不會上傳。"
+        toolkit:
+          title: "工具箱"
+          description: "在懸浮按鈕上方加一個工具箱按鈕。在面板中開啟任意工具，並選擇哪些工具留在頁面上、按什麼順序排列。"
   shortcuts:
     title: 快速鍵
     pageDescription: 設定閱讀時觸發翻譯、朗讀和 AI 指令的按鍵。
@@ -638,7 +710,7 @@ options:
   overlayTools:
     title: 懸浮工具
   inputTranslation:
-    title: 輸入翻譯
+    title: "輸入框"
     pageDescription: 在送出之前，把你在輸入框裡寫的內容翻譯好。
     trigger:
       title: 觸發方式
@@ -690,10 +762,26 @@ options:
     pageTranslationOff: "網頁翻譯已在簡潔模式中關閉"
     tooltips:
       togglePageTranslation: 切換頁面翻譯
+      toggleSidePanel: "切換側邊欄"
       floatingButtonOptions: 懸浮按鈕選項
       lockPosition: 鎖定位置
       unlockPosition: 解鎖位置
       settings: 設定
+    toolkit:
+      title: "工具箱"
+      tools:
+        sidePanel: "側邊欄"
+        difficultWords: "難詞掃描"
+        translate: "翻譯網頁"
+      pin: "固定到頁面上"
+      unpin: "從頁面上取下"
+      keepOnScreen:
+        title: "按鈕常駐螢幕"
+        description: "按鈕一直顯示，不收進螢幕邊緣。"
+      frogClick:
+        title: "點擊青蛙"
+        translate: "翻譯網頁"
+        panel: "開啟側邊欄"
   selectionToolbar:
     title: 選取工具列
     pageDescription: 設定選取文字時出現哪些操作，以及工具列在哪些網站顯示。
@@ -743,6 +831,8 @@ options:
       customActionFailed: 自訂操作失敗
       customActionFailedFallback: 自訂操作請求失敗
       actionUnavailable: 所選操作無法使用
+      actionInvalid: 這個指令的設定有衝突，暫時無法執行。請在設定頁開啟它修改。
+      actionNeedsUpdate: "這一筆是新版本的擴充功能建立的，更新擴充功能後才能使用和修改。"
       missingSelection: 沒有可用的選取文字
       providerDisabled: 所選提供者已被停用
       providerUnavailable: 所選提供者無法使用
@@ -864,7 +954,7 @@ options:
             condition: 僅當欄位有值時顯示其中的內容。
             loop: 依序對每個欄位重複一次，可使用 f.name、f.value 和 f.type。
             speak: 帶有 data-speak 的任何元素會在回答完成後朗讀該值（值為空時朗讀元素本身的文字）。
-            speakLang: data-speak-lang 指定朗讀語言（如 es、en-US），會用該語言的聲音朗讀；未指定時自動辨識語言，單一詞語常常辨識不準。
+            speakLang: data-speak-lang 指定朗讀語言（如 es、en-US），會用該語言的聲音朗讀；未指定時，依所選文字的語言朗讀。只有目標語言的文字系統能寫出的文字，或 30 個字元以上（所選文字的語言未知時為 200 個）且偵測為目標語言的文字，依目標語言朗讀。
             speakAutoplay: 帶有 data-speak-autoplay 的元素會在回答完成後自動朗讀，只有第一個這樣的元素會播放。
             status: 依狀態設定樣式，宿主的 data-status 為 streaming、done 或 error。
             filters: newline_to_br 保留換行（需放在最後）；lines 將文字拆成逐行的清單。
@@ -1149,6 +1239,15 @@ options:
   advanced:
     title: 進階
     pageDescription: 不屬於日常路徑的強大設定。
+    otherSettings:
+      title: 其他設定
+      pageDescription: 與隱私和產品改進相關的其他擴充功能設定。
+      userExperience:
+        title: 使用體驗
+        analytics:
+          title: 幫助改進使用者體驗
+          tooltip: 開啟後，陪讀蛙會傳送匿名的產品使用訊號，用於發現 bug、驗證功能是否穩定、最佳化效能與互動細節，並協助決定接下來優先投入的方向。
+          description: 透過協助我們定位 bug、最佳化介面配置等改善陪讀蛙
     glossary:
       title: 術語庫
       pageDescription: 為你在意的詞語指定固定的譯文，並決定每份清單在哪些網站生效。
@@ -1278,7 +1377,7 @@ options:
     pageDescription: 控制瀏覽器右鍵選單裡的 Read Frog 選項。
     demoImageAlt: 右鍵選單示範
   translation:
-    title: 網頁翻譯
+    title: "網頁"
     pageDescription: 控制頁面翻譯的方式：模式、範圍、提示詞和請求限制。
     preference:
       title: 基礎設定
@@ -1496,6 +1595,7 @@ options:
       noVoicesFound: 找不到語音
       readFrog:
         title: 使用 Read Frog 語音
+        description: 開啟後使用 Read Frog 的語音服務朗讀，關閉後使用 Microsoft Edge 的語音服務。
       language:
         title: 語言語音
         description: 先選擇一種語言，再挑選朗讀它時使用的語音。重設會換回陪讀蛙為該語言選定的語音。
@@ -1517,7 +1617,7 @@ options:
         description: 相對語音本身的音量大多少或小多少，範圍 -100 到 100 個百分點。
       error: 請輸入 $1 到 $2 之間的整數
   videoSubtitles:
-    title: 影片字幕
+    title: "影片"
     pageDescription: 邊看邊譯影片字幕，並單獨設定提供者、樣式和請求參數。
     preference:
       title: 基礎設定
@@ -1785,6 +1885,10 @@ noAPIKeyConfig:
     firstOnThe: 在
     optionsPage: 選項
     page: 頁
+configReference:
+  reselect: 請重新選擇
+  reselectProvider: 請在設定頁為它重新選擇一個提供商。
+  actionNeedsFix: 需要修改
 languageDetection:
   llmFailed: LLM 語言偵測失敗，已改用基礎偵測
 translation:
@@ -1824,6 +1928,10 @@ annotation:
   failed: "無法取得釋義"
   remove: "移除標註"
 speak:
+  readAloudIn: 朗讀語言
+  auto: 自動
+  fallbackVoice: 備用語音
+  moreLanguages: 更多語言…
   languageDetectionFallback: 已改用本機語言偵測
   languageDetectionSettingsHint: 可在設定中更換可用的大型語言模型，或選擇本機偵測。
   fetchingAudio: 正在取得音訊…
@@ -2050,6 +2158,29 @@ hostedAi:
     useMachineTranslation: "改用機器翻譯"
     switched: "$1已改用 $2"
     switchFailed: "無法切換到機器翻譯，請再試一次"
+    upgradeToPro: "升級 Pro"
+    sharedQuotaNote: "所有內建 AI 功能共用這份額度，每 7 天重置。數量以只用這一個功能估算。"
+    upgradeFirst:
+      videoSubtitles:
+        description: "升級 Pro，字幕馬上接著用 AI 翻譯。"
+        benefit1: "每月約 200 小時影片字幕，免費版約 3 小時"
+        benefit2: "AI 字幕每月 300 分鐘，沒字幕的影片也能看"
+        benefit3: "筆記不限量，閃卡複習不限次"
+      pageTranslation:
+        description: "升級 Pro，這一頁馬上接著用 AI 翻譯。"
+        benefit1: "每月約 3,000 個網頁，免費版約 50 個"
+        benefit2: "PDF 翻譯每月約 5,000 頁，公式和表格留在原位"
+        benefit3: "筆記不限量，閃卡複習不限次"
+      selectionTranslation:
+        description: "升級 Pro，劃詞馬上接著用 AI 翻譯。"
+        benefit1: "每月約 6 萬次劃詞翻譯，免費版約 1,000 次"
+        benefit2: "劃過的詞存進筆記不限量，閃卡複習不限次"
+        benefit3: "自訂 AI 指令每月約 1.3 萬次"
+      inputTranslation:
+        description: "升級 Pro，輸入框馬上接著用 AI 翻譯。"
+        benefit1: "每月約 4 萬次輸入框翻譯，免費版約 700 次"
+        benefit2: "自訂 AI 指令每月約 1.3 萬次，改寫、潤飾都行"
+        benefit3: "筆記不限量，閃卡複習不限次"
 hotkey:
   control: Ctrl
   alt: Option

@@ -32,6 +32,8 @@ export const ANALYTICS_SURFACE = {
   SELECTION_TOOLBAR: "selection_toolbar",
   INPUT_TRANSLATION: "input_translation",
   TRANSLATION_HUB: "translation_hub",
+  /** The Translate tool in the browser's side panel (Chrome, Edge) or sidebar (Firefox). */
+  SIDE_PANEL: "side_panel",
   VIDEO_SUBTITLES: "video_subtitles",
   VIDEO_SUBTITLES_AUTO: "video_subtitles_auto",
   PAGE_TRANSLATION: "page_translation",
@@ -45,6 +47,11 @@ export const ANALYTICS_SURFACE = {
 export type AnalyticsSurface = (typeof ANALYTICS_SURFACE)[keyof typeof ANALYTICS_SURFACE]
 
 export type AnalyticsOutcome = "success" | "failure"
+
+/** How read aloud chose its language: see src/utils/read-aloud/language.ts. */
+export const READ_ALOUD_LANGUAGE_SOURCES = ["picked", "context", "detected", "fallback"] as const
+
+export type ReadAloudLanguageSource = (typeof READ_ALOUD_LANGUAGE_SOURCES)[number]
 
 /** Why a failed attempt failed, so a broken setup can be told from a provider outage. */
 export const ANALYTICS_FAILURE_REASONS = [
@@ -108,7 +115,7 @@ export interface SurfaceByFeature {
     | "video_subtitles"
     | "difficult_words"
   input_translation: "input_translation"
-  translation_hub: "translation_hub"
+  translation_hub: "translation_hub" | "side_panel"
   video_subtitles: "video_subtitles" | "video_subtitles_auto" | "shortcut"
   text_to_speech:
     | "selection_toolbar"
@@ -116,6 +123,7 @@ export interface SurfaceByFeature {
     | "shortcut"
     | "tts_settings"
     | "translation_hub"
+    | "side_panel"
     | "video_subtitles"
   note_suggestion: "selection_toolbar"
   note_save: "selection_toolbar" | "video_subtitles"
@@ -141,7 +149,12 @@ export interface ObservedByFeature {
   input_translation: { char_count: number; target_language: LanguageTag }
   translation_hub: { char_count: number; target_language: LanguageTag }
   video_subtitles: { target_language: LanguageTag }
-  text_to_speech: unknown
+  text_to_speech: {
+    /** Which step of the read-aloud rule chose the language. Absent for a voice sample. */
+    language_source?: ReadAloudLanguageSource
+    /** The language read in; absent for the default voice. */
+    speech_language?: LanguageTag
+  }
   note_suggestion:
     | { action_id: "suggestion_shown" }
     | { action_id: "suggestion_accepted"; action_name: string }
@@ -203,11 +216,22 @@ export const BUILT_IN_AI_PROMPT_ACTIONS = [
 
 export type BuiltInAiPromptAction = (typeof BUILT_IN_AI_PROMPT_ACTIONS)[number]
 
+/**
+ * The arm of the quota-wall experiment (experiment A) an account is in: `control` keeps
+ * the upgrade prompt as it was, `upgrade_first` leads with what Pro gives the feature,
+ * and `checkout` is that same prompt with its button going straight to Stripe.
+ */
+export const BUILT_IN_AI_PROMPT_VARIANTS = ["control", "upgrade_first", "checkout"] as const
+
+export type BuiltInAiPromptVariant = (typeof BUILT_IN_AI_PROMPT_VARIANTS)[number]
+
 export interface BuiltInAiPromptShownEventProperties {
   feature: AnalyticsFeature
   kind: BuiltInAiPromptKind
   presentation: BuiltInAiPromptPresentation
   trigger: BuiltInAiPromptTrigger
+  /** Only on the prompt of an account in the quota-wall experiment. */
+  variant?: BuiltInAiPromptVariant
 }
 
 /** The prompt's own `presentation` and `trigger` come along, so actions split the same way. */

@@ -11,12 +11,15 @@ import type { Config } from "@/types/config/config"
 import type { AISDKReasoning } from "@/types/config/provider"
 import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
 import type { CachedWebPageContext } from "@/utils/host/translate/webpage-context"
+import type { BuiltInAiPromptDiagnostics } from "@/utils/hosted-ai/diagnostics"
 import type { CustomActionProviderRef } from "@/utils/providers/provider-registry"
 
 export interface SelectionToolbarCustomActionRequestSlice {
   language: Config["language"]
   action: SelectionToolbarCustomAction | null
   provider: CustomActionProviderRef | null
+  /** Made or changed by a newer version on another device: it cannot run here until an update. */
+  needsUpdate?: boolean
 }
 import { LANGUAGE_ENGLISH_NAMES } from "@read-frog/definitions"
 import { useEffect, useRef, useState } from "react"
@@ -26,12 +29,14 @@ import {
   isAbortError,
 } from "@/components/ui/selection-popover/inline-error"
 import { ANALYTICS_FEATURE } from "@/types/analytics"
+import { isCustomActionConsistent } from "@/types/config/selection-toolbar"
 import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
 import { classifyFailureReason } from "@/utils/analytics-failure-reason"
 import { classifyResolvedProvider } from "@/utils/analytics-provider"
 import {
   getModelOutputFields,
   getSelectionOutputValues,
+  isBuiltInActionId,
   withSelectionOutputValues,
 } from "@/utils/constants/custom-action"
 import { streamBackgroundStructuredObject } from "@/utils/content-script/background-stream-client"
@@ -40,6 +45,7 @@ import { getRandomUUID } from "@/utils/crypto-polyfill"
 import { truncateContextTextForCustomAction } from "@/utils/custom-action-prompt"
 import {
   buildSelectionToolbarCustomActionSystemPrompt,
+  countSelectionToolbarCustomActionPromptParts,
   replaceSelectionToolbarCustomActionPromptTokens,
 } from "@/utils/custom-action-prompt"
 import { getOrCreateWebPageContext } from "@/utils/host/translate/webpage-context"
@@ -94,6 +100,7 @@ interface CustomActionExecutionRequest {
     reasoning?: AISDKReasoning
     instructions: string
     temperature?: number
+    builtInAiDiagnostics?: BuiltInAiPromptDiagnostics
   }
 }
 
@@ -153,6 +160,22 @@ export function buildCustomActionExecutionPlan(
   if (!action) {
     return {
       error: createSelectionToolbarPrecheckError("customAction", "actionUnavailable"),
+      executionContext: null,
+    }
+  }
+
+  if (customActionRequest.needsUpdate) {
+    return {
+      error: createSelectionToolbarPrecheckError("customAction", "actionNeedsUpdate"),
+      executionContext: null,
+    }
+  }
+
+  // An action whose parts disagree (two output fields of one name, say) is
+  // kept as it is, but cannot run until it is fixed.
+  if (!isCustomActionConsistent(action)) {
+    return {
+      error: createSelectionToolbarPrecheckError("customAction", "actionInvalid"),
       executionContext: null,
     }
   }
@@ -266,6 +289,16 @@ function buildCustomActionExecutionRequest({
     modelFields,
   )
   const prompt = replaceSelectionToolbarCustomActionPromptTokens(action.prompt, promptTokens)
+  const builtInAiDiagnostics: BuiltInAiPromptDiagnostics | undefined =
+    provider.kind === "system"
+      ? {
+          ...countSelectionToolbarCustomActionPromptParts(
+            [action.systemPrompt, ...modelFields.map((field) => field.description), action.prompt],
+            promptTokens,
+          ),
+          meta: { v: 1, builtIn: isBuiltInActionId(action.id) },
+        }
+      : undefined
   const outputSchema = modelFields.map(({ name, type }) => ({ name, type }))
   const providerKey = provider.kind === "local" ? provider.config.provider : provider.id
   const model = provider.kind === "local" ? provider.config.model : undefined
@@ -319,6 +352,7 @@ function buildCustomActionExecutionRequest({
       providerOptions,
       reasoning,
       temperature,
+      builtInAiDiagnostics,
     },
   }
 }

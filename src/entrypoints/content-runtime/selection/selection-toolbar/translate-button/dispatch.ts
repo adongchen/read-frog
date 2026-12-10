@@ -18,6 +18,7 @@ import { trackGlossaryUsed } from "@/utils/glossary/analytics"
 import { translateTextCore } from "@/utils/host/translate/translate-text"
 import { getOrCreateWebPageContext } from "@/utils/host/translate/webpage-context"
 import { getOrGenerateWebPageSummary } from "@/utils/host/translate/webpage-summary"
+import { getTranslationDiagnostics } from "@/utils/hosted-ai/diagnostics"
 import { getTranslatePromptFromConfig } from "@/utils/prompts/translate"
 import { resolveModelId } from "@/utils/providers/model-id"
 import { getProviderOptionsWithOverride } from "@/utils/providers/options"
@@ -118,7 +119,7 @@ export async function translateWithTextStream({
     classifyProviderConfig(providerConfig),
   )
 
-  const { systemPrompt, prompt } = getTranslatePromptFromConfig(
+  const { systemPromptBlocks, prompt } = getTranslatePromptFromConfig(
     { customPromptsConfig: translateRequest.customPromptsConfig },
     targetLangName,
     preparedText,
@@ -142,7 +143,7 @@ export async function translateWithTextStream({
     {
       providerKind: "local",
       providerId,
-      instructions: systemPrompt,
+      instructions: systemPromptBlocks,
       prompt,
       providerOptions,
       reasoning,
@@ -206,7 +207,7 @@ export async function translateWithHostedTextStream({
     throw new DOMException("aborted", "AbortError")
   }
 
-  const { systemPrompt, prompt } = getTranslatePromptFromConfig(
+  const { systemPromptBlocks, prompt, diagnostics } = getTranslatePromptFromConfig(
     { customPromptsConfig: translateRequest.customPromptsConfig },
     targetLangName,
     preparedText,
@@ -232,8 +233,9 @@ export async function translateWithHostedTextStream({
       providerId: provider.id,
       requestId: getRandomUUID(),
       hostedFeature: "selectionTranslation",
-      instructions: systemPrompt,
+      instructions: systemPromptBlocks,
       prompt,
+      builtInAiDiagnostics: getTranslationDiagnostics("selectionTranslation", diagnostics, 1),
     },
     {
       signal: abortController.signal,
