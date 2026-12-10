@@ -6,6 +6,7 @@ import type {
 } from "@/types/config/selection-toolbar"
 import type { PageTranslateRange } from "@/types/config/translate"
 import { DEFAULT_LAYOUT } from "@read-frog/layout-engine/presets"
+import { FLOATING_BUTTON_TOOL_IDS } from "@/types/config/floating-button"
 import {
   buildDictionaryActionLayout,
   buildImproveWritingActionLayout,
@@ -78,9 +79,8 @@ export { CONFIG_STORAGE_KEY } from "./config-storage-key"
 export const LAST_SYNCED_CONFIG_STORAGE_KEY = "lastSyncedConfig"
 export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
-export const THEME_STORAGE_KEY = "theme"
 export const DEFAULT_DETECTED_CODE = "en" as const
-export const CONFIG_SCHEMA_VERSION = 140
+export const CONFIG_SCHEMA_VERSION = 145
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -231,7 +231,9 @@ export const DEFAULT_CONFIG: Config = {
     side: DEFAULT_FLOATING_BUTTON_SIDE,
     disabledFloatingButtonPatterns: [],
     clickAction: "translate",
-    locked: false,
+    locked: true,
+    order: [...FLOATING_BUTTON_TOOL_IDS],
+    unpinned: [],
   },
   selectionToolbar: {
     enabled: true,
@@ -288,7 +290,9 @@ export const DEFAULT_CONFIG: Config = {
     width: DEFAULT_SIDE_CONTENT_WIDTH,
   },
   betaExperience: {
-    enabled: false,
+    sidePanel: false,
+    cloudSync: false,
+    toolkit: false,
   },
   contextMenu: {
     enabled: true,
@@ -316,6 +320,7 @@ export const DEFAULT_CONFIG: Config = {
       udemy: "manual",
       edx: "manual",
       primevideo: "manual",
+      coursera: "manual",
     },
     toggleShortcut: DEFAULT_SUBTITLES_TOGGLE_SHORTCUT_KEY,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
@@ -364,6 +369,7 @@ export const DEFAULT_CONFIG: Config = {
     disabledBuiltInRules: [],
   },
   uiLanguage: "auto",
+  theme: "system",
   translationHub: {
     enabled: true,
     shortcut: DEFAULT_TRANSLATION_HUB_SHORTCUT_KEY,
@@ -381,6 +387,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   pdf: { viewerButton: true },
   siteIntros: { enabled: true },
+  sidePanel: { followSelection: false },
 }
 
 /**

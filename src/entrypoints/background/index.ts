@@ -12,6 +12,7 @@ import { setupBackgroundLogging } from "@/utils/logging/setup-background"
 import { onMessage } from "@/utils/message"
 import { openOptionsPage } from "@/utils/navigation"
 import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-group-registry"
+import { isSidePanelEnabled } from "@/utils/side-panel"
 import { ensureRemoteSiteRulesLoaded } from "@/utils/site-rules/active"
 import { runAiSegmentSubtitles } from "./ai-segmentation"
 import { dispatchBackgroundStreamPort } from "./background-stream"
@@ -19,6 +20,7 @@ import { initializeActionIcons, registerActionIconListeners } from "./browser-ac
 import { claimBuiltInAiAutoPrompt } from "./built-in-ai-auto-prompt"
 import { ensureInitializedConfig, isFreshInstalledConfig } from "./config"
 import { setUpConfigBackup } from "./config-backup"
+import { setupConfigSync, syncConfigAfterUpdate } from "./config-sync"
 import { initializeContextMenu, registerContextMenuListeners } from "./context-menu"
 import {
   cleanupAllAiSegmentationCache,
@@ -43,7 +45,7 @@ import { setupPdfReaderHandoff } from "./pdf-reader-handoff"
 import { setupProviderCycleShortcuts } from "./provider-cycle-shortcuts"
 import { proxyFetch } from "./proxy-fetch"
 import { setupSelectionToolbarHiddenUntilReload } from "./selection-toolbar-hidden"
-import { setupSidePanelMessageHandler } from "./side-panel"
+import { setupSidePanelMessageHandler, syncSidePanelEnabled } from "./side-panel"
 import { setupSiteIntroHandlers } from "./site-intro"
 import { setUpSiteRulesUpdate } from "./site-rules-update"
 import { setupSubtitlesTranslationHandlers } from "./subtitles-translation"
@@ -92,6 +94,8 @@ export default defineBackground({
       if (details.reason === "update") {
         log.info("Extension updated, clearing blog cache")
         await SessionCacheGroupRegistry.removeCacheGroup("blog-fetch")
+        // A new version may read what an older one could not: one cloud sync.
+        syncConfigAfterUpdate()
       }
     })
 
@@ -158,15 +162,24 @@ export default defineBackground({
     // registration. Consumers that materialize localized config-derived data await
     // this shared barrier before reading it.
     let currentUiLanguage: UiLanguage | undefined
+    let currentSidePanelEnabled: boolean | undefined
+    let sidePanelSync: Promise<void> = Promise.resolve()
     const backgroundReady = (async () => {
       const config = await ensureInitializedConfig()
       currentUiLanguage = config?.uiLanguage ?? "auto"
+      currentSidePanelEnabled = config ? isSidePanelEnabled(config) : false
+      await syncSidePanelEnabled({
+        extensionBrowser: browser,
+        enabled: currentSidePanelEnabled,
+      })
       await initI18n(currentUiLanguage)
     })()
 
     // Register context menu listeners synchronously
     // This ensures listeners are registered before Chrome completes initialization
     registerContextMenuListeners(() => backgroundReady)
+    // Synchronously too; it syncs nothing before the config is initialized.
+    setupConfigSync(() => backgroundReady)
 
     proxyFetch()
     setupHostedAiStatusHandler()
@@ -203,6 +216,18 @@ export default defineBackground({
     storageAdapter.watch<Config>(CONFIG_STORAGE_KEY, (newConfig) => {
       void (async () => {
         await backgroundReady
+        // The panel syncs on a chain of its own, never awaited here: a slow setOptions would
+        // let a newer config's language land first and this older one's undo it.
+        const nextSidePanelEnabled = isSidePanelEnabled(newConfig)
+        if (nextSidePanelEnabled !== currentSidePanelEnabled) {
+          currentSidePanelEnabled = nextSidePanelEnabled
+          sidePanelSync = sidePanelSync.then(() =>
+            syncSidePanelEnabled({
+              extensionBrowser: browser,
+              enabled: nextSidePanelEnabled,
+            }),
+          )
+        }
         if (newConfig.uiLanguage === currentUiLanguage) return
         currentUiLanguage = newConfig.uiLanguage
         await setUiLanguage(newConfig.uiLanguage)

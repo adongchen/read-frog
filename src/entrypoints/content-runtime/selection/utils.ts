@@ -32,6 +32,12 @@ export interface SelectionSnapshot {
    * has no ranges in this one: where it ended, in this frame's viewport.
    */
   anchor?: { x: number; y: number }
+  /**
+   * Set for text from another frame (the ebook reader's book), relayed or
+   * taken from a context menu opened there: this page's language says
+   * nothing about it.
+   */
+  fromOtherFrame?: boolean
 }
 
 export interface ContextSnapshot {
@@ -390,6 +396,25 @@ function needsOwnReading(range: SelectionRangeSnapshot, browserText: string) {
 
 export function readSelectionSnapshot(selection: Selection | null): SelectionSnapshot | null {
   return rememberingClosedShadowRoots(() => readSelection(selection))
+}
+
+/**
+ * Whether a node is part of Read Frog's own UI on the page, by the marks on its shadow hosts:
+ * text there, such as a translation in the selection popover, is no part of the page.
+ */
+export function isInReadFrogUi(node: Node | null): boolean {
+  let current = node
+  while (current) {
+    const element = current instanceof Element ? current : current.parentElement
+    if (element?.closest(READ_FROG_UI_HOST_SELECTOR)) {
+      return true
+    }
+
+    const root = current.getRootNode()
+    current = root instanceof ShadowRoot ? root.host : null
+  }
+
+  return false
 }
 
 function readSelection(selection: Selection | null): SelectionSnapshot | null {

@@ -1,9 +1,12 @@
-import type { LanguageTag } from "@read-frog/definitions"
 import type { ContentScriptContext } from "#imports"
 import type { Config } from "@/types/config/config"
 import { storage } from "#imports"
-import { configSchema } from "@/types/config/config"
+import { parseConfig } from "@/utils/config/repair"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "@/utils/constants/config"
+import {
+  getDetectedPageLanguage,
+  setDetectedPageLanguage,
+} from "@/utils/content/detected-page-language"
 import { detectPageLanguageLightweight } from "@/utils/content/page-language"
 import { isFeatureOn } from "@/utils/features"
 import { ensurePresetStyles } from "@/utils/host/translate/ui/style-injector"
@@ -11,6 +14,7 @@ import { createLogger } from "@/utils/logging/logger"
 import { onMessage, sendMessage } from "@/utils/message"
 import { clearEffectiveSiteControlUrl } from "@/utils/site-control"
 import { areSamePageTranslationOrigin } from "@/utils/url"
+import { bindSidePanelSelectionForwarding } from "./bind-side-panel-selection"
 import { bindTranslationHubShortcutKey } from "./bind-translation-hub-shortcut"
 import { setupUrlChangeListener } from "./listen"
 import { closePageDiagnosisPanel, togglePageDiagnosisPanel } from "./page-diagnosis"
@@ -37,7 +41,6 @@ export async function bootstrapHostContent(
 
   const preloadConfig =
     initialConfig?.pageTranslation.page.preload ?? DEFAULT_CONFIG.pageTranslation.page.preload
-  let detectedPageLanguage: { url: string; code: LanguageTag | "und" } | undefined
   let detectionGeneration = 0
   const manager = new PageTranslationManager(
     {
@@ -45,7 +48,7 @@ export async function bootstrapHostContent(
       rootMargin: `${preloadConfig.margin}px`,
       threshold: preloadConfig.threshold,
     },
-    (url) => (detectedPageLanguage?.url === url ? detectedPageLanguage.code : undefined),
+    getDetectedPageLanguage,
   )
 
   const cleanupPageTranslationTriggers = manager.registerPageTranslationTriggers()
@@ -57,17 +60,14 @@ export async function bootstrapHostContent(
   const cleanupConfigWatch =
     window === window.top
       ? storage.watch<Config>(`local:${CONFIG_STORAGE_KEY}`, (config) => {
-          const parsedConfig = configSchema.safeParse(config)
-          if (parsedConfig.success) {
-            manager.setTitleTranslationEnabled(
-              parsedConfig.data.pageTranslation.page.translateTitle,
-            )
-            // Not only while active: stop() also cancels a start still awaiting its
-            // checks, which would translate the page once they pass. On an idle page
-            // it does nothing.
-            if (!isFeatureOn(parsedConfig.data, "pageTranslation")) {
-              manager.stop()
-            }
+          if (config === null) return
+          const parsedConfig = parseConfig(config).config
+          manager.setTitleTranslationEnabled(parsedConfig.pageTranslation.page.translateTitle)
+          // Not only while active: stop() also cancels a start still awaiting its
+          // checks, which would translate the page once they pass. On an idle page
+          // it does nothing.
+          if (!isFeatureOn(parsedConfig, "pageTranslation")) {
+            manager.stop()
           }
         })
       : () => {}
@@ -78,12 +78,14 @@ export async function bootstrapHostContent(
 
   const cleanupTranslationHubShortcut = await bindTranslationHubShortcutKey()
 
+  const cleanupSidePanelSelection = await bindSidePanelSelectionForwarding()
+
   const detectAndReportPageLanguage = async (url: string) => {
     const generation = ++detectionGeneration
-    detectedPageLanguage = undefined
+    setDetectedPageLanguage(undefined)
     const { detectedCodeOrUnd } = await detectPageLanguageLightweight()
     if (generation === detectionGeneration && url === window.location.href) {
-      detectedPageLanguage = { url, code: detectedCodeOrUnd }
+      setDetectedPageLanguage({ url, code: detectedCodeOrUnd })
     }
     void sendMessage("reportDetectedPageLanguage", { url, detectedCodeOrUnd })
   }
@@ -103,7 +105,7 @@ export async function bootstrapHostContent(
   const handleUrlChange = async (from: string, to: string) => {
     if (from !== to) {
       detectionGeneration += 1
-      detectedPageLanguage = undefined
+      setDetectedPageLanguage(undefined)
       log.debug("URL changed", { from, to })
       if (manager.isActive) {
         if (areSamePageTranslationOrigin(from, to)) {
@@ -181,6 +183,7 @@ export async function bootstrapHostContent(
     cleanupTranslationShortcut()
     cleanupTranslationModeShortcut()
     cleanupTranslationHubShortcut()
+    cleanupSidePanelSelection()
     cleanupTranslationStateListener()
     cleanupFrameTranslationStateListener()
     cleanupDetectedLanguageRefreshListener()

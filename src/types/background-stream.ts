@@ -6,7 +6,9 @@ import type { AISDKReasoning, LLMProviderConfig } from "@/types/config/provider"
 import type { SelectionToolbarCustomActionOutputType } from "@/types/config/selection-toolbar"
 import type { BuiltInAiProviderId, HostedAiReasoning } from "@/utils/constants/provider-ids"
 import type { ErrorAction } from "@/utils/error-action"
+import type { BuiltInAiPromptDiagnostics } from "@/utils/hosted-ai/diagnostics"
 import type { NoteSuggestionEnvelope } from "@/utils/note-suggestion/types"
+import type { PromptInstructions } from "@/utils/prompts/instructions"
 
 interface BaseBackgroundStreamSerializablePayload {
   providerId: string
@@ -18,9 +20,12 @@ interface BaseBackgroundStreamSerializablePayload {
    * model.
    */
   builtInAiReasoning?: HostedAiReasoning | null
+  /** Built-in AI only: what the prompt was made of, for the request's ledger row. */
+  builtInAiDiagnostics?: BuiltInAiPromptDiagnostics
   /** Hosted billing idempotency key. Ignored by local/BYOK providers. */
   requestId?: string
-  instructions?: string
+  /** Blocks get Claude cache breakpoints on a BYOK request; see `InstructionBlocks`. */
+  instructions?: PromptInstructions
   prompt?: string
   messages?: JSONValue[]
   temperature?: number

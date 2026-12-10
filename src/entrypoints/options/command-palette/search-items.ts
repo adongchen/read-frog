@@ -1,5 +1,7 @@
 import type { GeneratedI18nStructure } from "#i18n"
+import type { BetaFeatureId } from "@/types/config/beta-experience"
 import type { FeatureTag } from "@/utils/features"
+import { BETA_FEATURES } from "@/utils/beta-features"
 import {
   CUSTOM_ACTION_LAYOUT_SECTION_ID,
   CUSTOM_ACTION_NOTEBASE_SECTION_ID,
@@ -22,10 +24,13 @@ export interface SearchItem {
   feature?: FeatureTag
   /**
    * Found only while its section is shown. difficultWords: while the feature is open to the
-   * account (in testing, its page is hidden too). sidePanel: in browsers with a side panel.
-   * pdfViewerButton: in browsers whose own PDF viewer can show the button.
+   * account (in testing, its page is hidden too). sidePanel: while the side panel beta feature
+   * is enabled in a browser with a side panel. betaFeatures: while at least one beta feature is
+   * available in this browser. pdfViewerButton: in browsers whose own PDF viewer can show the button.
    */
-  gate?: "difficultWords" | "sidePanel" | "pdfViewerButton"
+  gate?: "difficultWords" | "sidePanel" | "betaFeatures" | "pdfViewerButton"
+  /** Present on per-feature beta rows so availability follows the registry. */
+  betaFeatureId?: BetaFeatureId
 }
 
 type SearchItemDefinition = Omit<SearchItem, "titleKey" | "descriptionKey" | "pageKey"> & {
@@ -66,6 +71,13 @@ export const SEARCH_ITEMS: SearchItem[] = [
     titleKey: "options.advanced.glossary.library.title",
     descriptionKey: "options.advanced.glossary.library.description",
     pageKey: "options.advanced.glossary.title",
+  },
+  {
+    sectionId: "analytics",
+    route: "/advanced/other-settings",
+    titleKey: "options.advanced.otherSettings.userExperience.analytics.title",
+    descriptionKey: "options.advanced.otherSettings.userExperience.analytics.description",
+    pageKey: "options.advanced.otherSettings.title",
   },
   // Usage page
   {
@@ -152,36 +164,38 @@ export const SEARCH_ITEMS: SearchItem[] = [
   {
     sectionId: "beta-experience",
     route: "/preference",
-    titleKey: "options.preference.userExperience.beta.title",
-    descriptionKey: "options.preference.userExperience.beta.description",
+    gate: "betaFeatures",
+    titleKey: "options.preference.betaExperience.title",
+    descriptionKey: "options.preference.betaExperience.description",
     pageKey: "options.preference.title",
   },
-  {
-    sectionId: "analytics",
+  ...BETA_FEATURES.map((feature): SearchItemDefinition => ({
+    sectionId: feature.sectionId,
     route: "/preference",
-    titleKey: "options.preference.userExperience.analytics.title",
-    descriptionKey: "options.preference.userExperience.analytics.description",
+    betaFeatureId: feature.id,
+    titleKey: feature.titleKey,
+    descriptionKey: feature.descriptionKey,
     pageKey: "options.preference.title",
-  },
+  })),
 
-  // Shortcuts page
+  // Shortcuts page, inside Preference
   {
     sectionId: "page-translation-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.pageTranslation.title",
     descriptionKey: "options.shortcuts.pageTranslation.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "translation-mode-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.translationMode.title",
     descriptionKey: "options.shortcuts.translationMode.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "difficult-words-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.difficultWords.title",
     descriptionKey: "options.shortcuts.difficultWords.description",
     pageKey: "options.shortcuts.title",
@@ -189,56 +203,56 @@ export const SEARCH_ITEMS: SearchItem[] = [
   },
   {
     sectionId: "selection-translation-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.selectionTranslation.title",
     descriptionKey: "options.shortcuts.selectionTranslation.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "selection-speak-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.selectionSpeak.title",
     descriptionKey: "options.shortcuts.selectionSpeak.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "selection-annotation-mode-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.selectionAnnotationMode.title",
     descriptionKey: "options.shortcuts.selectionAnnotationMode.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "subtitles-toggle-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.subtitlesToggle.title",
     descriptionKey: "options.shortcuts.subtitlesToggle.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "node-translation-hotkey",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.nodeTranslation.title",
     descriptionKey: "options.shortcuts.nodeTranslation.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "input-translation-hotkey",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.inputTranslation.title",
     descriptionKey: "options.shortcuts.inputTranslation.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "translation-hub-shortcut",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.translationHub.title",
     descriptionKey: "options.shortcuts.translationHub.description",
     pageKey: "options.shortcuts.title",
   },
   {
     sectionId: "selection-action-shortcuts",
-    route: "/shortcuts",
+    route: "/preference/shortcuts",
     titleKey: "options.shortcuts.actions.title",
     descriptionKey: "options.shortcuts.actions.description",
     pageKey: "options.shortcuts.title",
@@ -463,6 +477,22 @@ export const SEARCH_ITEMS: SearchItem[] = [
     titleKey: "options.pdf.read.viewerButton.title",
     descriptionKey: "options.pdf.read.viewerButton.description",
     pageKey: "options.pdf.title",
+  },
+
+  // Ebooks page
+  {
+    sectionId: "ebook-library",
+    route: "/ebooks",
+    titleKey: "options.ebooks.library.title",
+    descriptionKey: "options.ebooks.pageDescription",
+    pageKey: "options.ebooks.title",
+  },
+  {
+    sectionId: "ebook-translation",
+    route: "/ebooks",
+    titleKey: "options.ebooks.translation.title",
+    descriptionKey: "options.ebooks.translation.description",
+    pageKey: "options.ebooks.title",
   },
 
   // Floating Button page
