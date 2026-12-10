@@ -103,9 +103,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
         run: |
-          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          ISSUE_NUM=$(gh issue list -R "${{ github.repository }}" --label upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "${ISSUE_NUM}" ]; then
-            gh issue close "${ISSUE_NUM}" \
+            gh issue close -R "${{ github.repository }}" "${ISSUE_NUM}" \
               --comment "\`custom\` is now up to date with \`${TARGET_TAG}\`. Closing automatically."
           fi
 
@@ -212,9 +212,9 @@ jobs:
           HUSKY=0 git push origin custom
           MERGED_SHA=$(git rev-parse --short HEAD)
 
-          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          ISSUE_NUM=$(gh issue list -R "${{ github.repository }}" --label upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "${ISSUE_NUM}" ]; then
-            gh issue close "${ISSUE_NUM}" \
+            gh issue close -R "${{ github.repository }}" "${ISSUE_NUM}" \
               --comment "Automatically synced \`${TARGET_TAG}\` cleanly into \`custom\` (\`${MERGED_SHA}\`). Build release workflow triggered."
           fi
 
@@ -238,6 +238,7 @@ jobs:
           FAILED_STAGE: ${{ steps.validate.outputs.failed_stage }}
         run: |
           gh label create upstream-sync \
+            -R "${{ github.repository }}" \
             --description "Upstream release sync requires conflict or test resolution" \
             --color "D93F0B" 2>/dev/null || true
 
@@ -272,13 +273,15 @@ jobs:
             echo "> 请在 \`/home/trae/repos/read-frog\` 严格按 \`.agents/skills/sync-upstream/SKILL.md\` 同步上游 \`${TARGET_TAG}\` 到 \`custom\`，先判断冲突分级再处理。"
           } > "${BODY_FILE}"
 
+          cat "${BODY_FILE}" >> "$GITHUB_STEP_SUMMARY"
+
           TITLE="Upstream sync ${TARGET_TAG} requires resolution"
-          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          ISSUE_NUM=$(gh issue list -R "${{ github.repository }}" --label upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "${ISSUE_NUM}" ]; then
-            gh issue edit "${ISSUE_NUM}" --title "${TITLE}" --body-file "${BODY_FILE}"
+            gh issue edit -R "${{ github.repository }}" "${ISSUE_NUM}" --title "${TITLE}" --body-file "${BODY_FILE}"
             echo "Updated existing upstream-sync issue #${ISSUE_NUM}."
           else
-            gh issue create --label upstream-sync --title "${TITLE}" --body-file "${BODY_FILE}"
+            gh issue create -R "${{ github.repository }}" --label upstream-sync --title "${TITLE}" --body-file "${BODY_FILE}"
           fi
 
           rm -f "${BODY_FILE}"
