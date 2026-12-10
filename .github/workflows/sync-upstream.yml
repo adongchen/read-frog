@@ -1,0 +1,284 @@
+name: Sync Upstream Release
+
+on:
+  schedule:
+    # Daily at 03:00 Asia/Shanghai (19:00 UTC)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional upstream release tag to sync (e.g. v1.67.0). Leave empty for latest stable tag."
+        required: false
+        type: string
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    name: Check & Sync Upstream Release Tag
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0
+      SKIP_ENV_VALIDATION: true
+      WXT_SKIP_ENV_VALIDATION: true
+      SKIP_FREE_API: true
+    steps:
+      - name: Verify SYNC_PAT secret is configured
+        run: |
+          if [ -z "${SYNC_PAT}" ]; then
+            echo "::error::Missing repository secret SYNC_PAT. Add a Fine-grained PAT (Contents: write, Workflows: write) at Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+        env:
+          SYNC_PAT: ${{ secrets.SYNC_PAT }}
+
+      - name: Checkout custom branch (full history)
+        uses: actions/checkout@v7
+        with:
+          ref: custom
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT }}
+
+      - name: Configure git identity and upstream remote
+        run: |
+          git config user.name "adongchen"
+          git config user.email "adongchen@users.noreply.github.com"
+          if git remote get-url upstream >/dev/null 2>&1; then
+            git remote set-url upstream https://github.com/mengxi-ream/read-frog.git
+          else
+            git remote add upstream https://github.com/mengxi-ream/read-frog.git
+          fi
+
+      - name: Discover target upstream release tag
+        id: discover
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          git fetch origin main custom --quiet
+
+          if [ -n "${INPUT_TAG}" ]; then
+            TARGET_TAG="${INPUT_TAG}"
+          else
+            TARGET_TAG=$(git ls-remote --tags --refs upstream 'v*' \
+              | awk '{print $2}' \
+              | sed 's#refs/tags/##' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+              | sort -V \
+              | tail -n 1)
+          fi
+
+          if [ -z "${TARGET_TAG}" ]; then
+            echo "::error::Failed to discover any stable upstream release tag."
+            exit 1
+          fi
+
+          git fetch upstream "refs/tags/${TARGET_TAG}:refs/tags/${TARGET_TAG}" --quiet
+
+          if git merge-base --is-ancestor "${TARGET_TAG}^{commit}" origin/custom; then
+            echo "Already synced with ${TARGET_TAG}."
+            echo "needs_sync=false" >> "$GITHUB_OUTPUT"
+            echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Upstream Sync"
+              echo "Already synced with \`${TARGET_TAG}\` — no action needed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          COMMIT_COUNT=$(git rev-list --count "origin/custom..${TARGET_TAG}^{commit}")
+          echo "Found new upstream tag ${TARGET_TAG} (${COMMIT_COUNT} new commits)."
+          echo "needs_sync=true" >> "$GITHUB_OUTPUT"
+          echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+          echo "commit_count=${COMMIT_COUNT}" >> "$GITHUB_OUTPUT"
+
+      - name: Close stale open upstream-sync issue when already synced
+        if: steps.discover.outputs.needs_sync == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
+        run: |
+          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "${ISSUE_NUM}" ]; then
+            gh issue close "${ISSUE_NUM}" \
+              --comment "\`custom\` is now up to date with \`${TARGET_TAG}\`. Closing automatically."
+          fi
+
+      - name: Fast-forward main mirror to target tag
+        if: steps.discover.outputs.needs_sync == 'true'
+        env:
+          TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
+        run: |
+          TARGET_COMMIT=$(git rev-parse "${TARGET_TAG}^{commit}")
+          MAIN_COMMIT=$(git rev-parse origin/main)
+          if [ "${MAIN_COMMIT}" != "${TARGET_COMMIT}" ] && git merge-base --is-ancestor origin/main "${TARGET_COMMIT}"; then
+            git checkout -B main origin/main
+            git merge --ff-only "${TARGET_COMMIT}"
+            HUSKY=0 git push origin main
+            echo "Fast-forwarded origin/main to ${TARGET_TAG} (${TARGET_COMMIT:0:8})."
+          else
+            echo "Skipping main fast-forward (origin/main is already at or ahead of ${TARGET_TAG})."
+          fi
+          git checkout -B custom origin/custom
+
+      - name: Trial merge target tag into custom
+        id: merge
+        if: steps.discover.outputs.needs_sync == 'true'
+        env:
+          TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
+        run: |
+          git log --oneline -n 30 "origin/custom..${TARGET_TAG}^{commit}" > /tmp/upstream-commits.txt
+
+          set +e
+          git merge --no-commit --no-ff "${TARGET_TAG}^{commit}"
+          MERGE_EXIT=$?
+          set -e
+
+          CONFLICTS=$(git diff --name-only --diff-filter=U)
+          if [ "${MERGE_EXIT}" -ne 0 ] || [ -n "${CONFLICTS}" ]; then
+            printf '%s\n' "${CONFLICTS}" > /tmp/conflict-files.txt
+            CONFLICT_COUNT=$(printf '%s\n' "${CONFLICTS}" | sed '/^$/d' | wc -l | tr -d ' ')
+            git merge --abort || git reset --hard origin/custom
+            echo "has_conflicts=true" >> "$GITHUB_OUTPUT"
+            echo "conflict_count=${CONFLICT_COUNT}" >> "$GITHUB_OUTPUT"
+            echo "Merge has ${CONFLICT_COUNT} conflicted file(s); aborted cleanly."
+          else
+            echo "has_conflicts=false" >> "$GITHUB_OUTPUT"
+            echo "conflict_count=0" >> "$GITHUB_OUTPUT"
+            echo "Clean git merge (0 conflicts)."
+          fi
+
+      - name: Setup pnpm and Node.js
+        if: steps.discover.outputs.needs_sync == 'true' && steps.merge.outputs.has_conflicts == 'false'
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies and validate clean merge
+        id: validate
+        if: steps.discover.outputs.needs_sync == 'true' && steps.merge.outputs.has_conflicts == 'false'
+        run: |
+          set +e
+          (pnpm install --frozen-lockfile || pnpm install) 2>&1 | tee /tmp/validation.log
+          INSTALL_EXIT=${PIPESTATUS[0]}
+          if [ "${INSTALL_EXIT}" -ne 0 ]; then
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "failed_stage=pnpm install" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          pnpm wxt prepare 2>&1 | tee -a /tmp/validation.log
+          PREPARE_EXIT=${PIPESTATUS[0]}
+          if [ "${PREPARE_EXIT}" -ne 0 ]; then
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "failed_stage=wxt prepare" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          pnpm type-check 2>&1 | tee /tmp/type-check.log
+          TC_EXIT=${PIPESTATUS[0]}
+          if [ "${TC_EXIT}" -ne 0 ]; then
+            cp /tmp/type-check.log /tmp/validation.log
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "failed_stage=pnpm type-check" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          pnpm test 2>&1 | tee /tmp/test.log
+          TEST_EXIT=${PIPESTATUS[0]}
+          if [ "${TEST_EXIT}" -ne 0 ]; then
+            cp /tmp/test.log /tmp/validation.log
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "failed_stage=pnpm test" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "passed=true" >> "$GITHUB_OUTPUT"
+          echo "failed_stage=" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push clean validated merge to custom
+        if: steps.discover.outputs.needs_sync == 'true' && steps.merge.outputs.has_conflicts == 'false' && steps.validate.outputs.passed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
+        run: |
+          git commit -m "chore(upstream): merge upstream ${TARGET_TAG}"
+          HUSKY=0 git push origin custom
+          MERGED_SHA=$(git rev-parse --short HEAD)
+
+          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "${ISSUE_NUM}" ]; then
+            gh issue close "${ISSUE_NUM}" \
+              --comment "Automatically synced \`${TARGET_TAG}\` cleanly into \`custom\` (\`${MERGED_SHA}\`). Build release workflow triggered."
+          fi
+
+          {
+            echo "### Upstream Sync Succeeded"
+            echo "- Merged \`${TARGET_TAG}\` cleanly into \`custom\` (\`${MERGED_SHA}\`)"
+            echo "- \`pnpm type-check\` and \`SKIP_FREE_API=true pnpm test\` passed."
+            echo "- Pushed with \`SYNC_PAT\`, triggering \`Build Custom Chrome Extension Release\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update upstream-sync issue on conflict or validation failure
+        if: |
+          steps.discover.outputs.needs_sync == 'true' &&
+          (steps.merge.outputs.has_conflicts == 'true' || steps.validate.outputs.passed == 'false')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ steps.discover.outputs.target_tag }}
+          COMMIT_COUNT: ${{ steps.discover.outputs.commit_count }}
+          HAS_CONFLICTS: ${{ steps.merge.outputs.has_conflicts }}
+          CONFLICT_COUNT: ${{ steps.merge.outputs.conflict_count }}
+          FAILED_STAGE: ${{ steps.validate.outputs.failed_stage }}
+        run: |
+          gh label create upstream-sync \
+            --description "Upstream release sync requires conflict or test resolution" \
+            --color "D93F0B" 2>/dev/null || true
+
+          BODY_FILE=$(mktemp)
+          {
+            echo "## Upstream Sync Needs Attention: \`${TARGET_TAG}\`"
+            echo ""
+            echo "- **Target release**: \`${TARGET_TAG}\` (${COMMIT_COUNT} commits ahead of \`custom\`)"
+            echo "- **Workflow run**: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "- **Status**: \`custom\` was NOT modified (aborted cleanly)."
+            echo ""
+            if [ "${HAS_CONFLICTS}" = "true" ]; then
+              echo "### Conflicted Files (${CONFLICT_COUNT})"
+              echo '```text'
+              cat /tmp/conflict-files.txt
+              echo '```'
+            else
+              echo "### Validation Failure (\`${FAILED_STAGE}\`)"
+              echo "Git merge had 0 conflicts, but \`${FAILED_STAGE}\` failed (tail of log):"
+              echo '```text'
+              tail -n 60 /tmp/validation.log
+              echo '```'
+            fi
+            echo ""
+            echo "### Upstream Commits (up to 30)"
+            echo '```text'
+            cat /tmp/upstream-commits.txt
+            echo '```'
+            echo ""
+            echo "### Next Step (TRAE 宝持久工作区)"
+            echo "在 TRAE 宝里发送："
+            echo "> 请在 \`/home/trae/repos/read-frog\` 严格按 \`.agents/skills/sync-upstream/SKILL.md\` 同步上游 \`${TARGET_TAG}\` 到 \`custom\`，先判断冲突分级再处理。"
+          } > "${BODY_FILE}"
+
+          TITLE="Upstream sync ${TARGET_TAG} requires resolution"
+          ISSUE_NUM=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "${ISSUE_NUM}" ]; then
+            gh issue edit "${ISSUE_NUM}" --title "${TITLE}" --body-file "${BODY_FILE}"
+            echo "Updated existing upstream-sync issue #${ISSUE_NUM}."
+          else
+            gh issue create --label upstream-sync --title "${TITLE}" --body-file "${BODY_FILE}"
+          fi
+
+          rm -f "${BODY_FILE}"

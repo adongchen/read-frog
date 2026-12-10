@@ -1,33 +1,42 @@
 ---
 name: sync-upstream
-description: Sync upstream release tags from mengxi-ream/read-frog into the personal fork (adongchen/read-frog) with tiered conflict handling, semantic seam checks, strict serial validation, and safe rollback. Use for scheduled cloud syncs (e.g., TRAE 宝) or manual upstream syncs.
+description: Sync upstream release tags from mengxi-ream/read-frog into the personal fork (adongchen/read-frog) with tiered conflict handling, semantic seam checks, strict serial validation, and safe rollback. Used by TRAE 宝 persistent cloud workspace when GitHub Actions sync-upstream opens an issue, or for manual upstream syncs.
 ---
 
 # Upstream Release Sync (`mengxi-ream/read-frog` -> `adongchen/read-frog`)
 
-This skill defines the exact unattended/assisted procedure for keeping `main` (pure upstream mirror) and `custom` (personal customization branch) synced with upstream **stable Release Tags**.
+This skill defines the exact procedure for syncing `main` (pure upstream mirror) and `custom` (personal customization branch) with upstream **stable Release Tags**.
 
-## Hard Constraints (Cloud & Local)
+## Division of Labor
+
+- **GitHub Actions (`.github/workflows/sync-upstream.yml`)**: Runs daily on schedule (and on demand). Checks for new stable upstream `v*` tags, fast-forwards `main`, runs a trial merge into `custom`, and automatically commits & pushes `custom` when there are **0 conflicts and all checks pass**. If conflicts or validation failures occur, it aborts cleanly and opens/updates an `upstream-sync` Issue.
+- **Persistent Cloud Agent (TRAE 宝 `/home/trae/repos/read-frog`) or Local Agent**: Invoked when an `upstream-sync` Issue is opened (or manually requested) to classify conflicts, resolve them cleanly, validate serially, and follow the Three-Tier approval policy below.
+- **GitHub Actions (`.github/workflows/build-custom-release.yml`)**: Automatically builds and publishes `custom-latest` Chrome extension zip on every push to `custom`.
+
+## Hard Constraints
 
 1. **Track stable Release Tags only (`v*`)** — never chase unreleased commits on `upstream/main`.
-2. **Never use unauthenticated `api.github.com`** — shared cloud egress IPs frequently hit the 60/hr anonymous 403 limit. Discover tags strictly via `git ls-remote --tags --refs upstream 'v*'`.
-3. **Never use shallow clones (`--depth=1`)** — `git merge` requires shared commit history. Maintain a persistent full clone (e.g., `~/repos/read-frog`) so subsequent runs only `git fetch` and reuse `node_modules`.
+2. **Never use unauthenticated `api.github.com`** — shared cloud egress IPs frequently hit the 60/hr anonymous 403 limit. Discover tags via `git ls-remote --tags --refs upstream 'v*'`.
+3. **Never use shallow clones (`--depth=1`)** — always work in a full clone (e.g., `/home/trae/repos/read-frog`) so `git merge` has complete history and `node_modules` stays warm.
 4. **Strict serial validation & explicit timeouts**:
-   - `pnpm type-check` (`oxlint --type-aware`) peaks around **4.2 GB RAM**; never run it concurrently with `pnpm test` or other heavy builds on 10 GB no-swap runners.
-   - `SKIP_FREE_API=true pnpm test` takes ~5 minutes (~300s) on 5-vCPU cloud runners — always pass an explicit command timeout of **>= 600 seconds (10 minutes)**.
+   - `pnpm type-check` (`oxlint --type-aware`) peaks around **4.2 GB RAM**; never run it concurrently with `pnpm test` or other heavy builds on 10 GB no-swap cloud VMs.
+   - `SKIP_FREE_API=true pnpm test` takes ~5 minutes (~300s) on 5-vCPU cloud VMs — always set command timeout to **>= 600 seconds (10 minutes)**.
+   - After `pnpm type-check` and `SKIP_FREE_API=true pnpm test` have **both explicitly passed**, use `HUSKY=0 git push ...` so Husky's pre-push hook does not redundantly re-run the 5-minute test suite.
    - Ignore pnpm 12's non-blocking `Packages awaiting approval (... skills)` notice; it does not affect build outputs.
-5. **Never pollute `custom` with broken or unapproved merges** — always perform merges on an isolated branch `sync/<tag>`.
+5. **Never pollute `custom` with broken or unapproved merges** — always work on an isolated branch `sync/<tag>`.
 6. **File cleanliness** — remove any temporary scratch files before committing or finishing.
 
 ---
 
-## Step 1: Pre-flight & New Release Tag Check
+## Step 1: Refresh Persistent Clone & Verify Target Tag
 
 1. Ensure working tree is clean (`git status --porcelain`). If dirty, **stop immediately** and report without switching branches.
-2. Ensure both remotes exist:
-   - `origin`: `https://github.com/adongchen/read-frog.git`
-   - `upstream`: `https://github.com/mengxi-ream/read-frog.git`
-3. Find the latest stable semver release tag from upstream (excluding prereleases containing `-`):
+2. Refresh both remotes and align local `custom` with `origin/custom` (do not rely on stale local refs):
+   ```bash
+   git fetch origin main custom --prune
+   git checkout -B custom origin/custom
+   ```
+3. Determine target tag (either specified by user / `upstream-sync` Issue, or latest stable semver tag):
    ```bash
    LATEST_TAG=$(git ls-remote --tags --refs upstream 'v*' \
      | awk '{print $2}' \
@@ -35,30 +44,26 @@ This skill defines the exact unattended/assisted procedure for keeping `main` (p
      | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
      | sort -V \
      | tail -n 1)
-   ```
-4. Fetch `origin` (`main`, `custom`) and the target tag from `upstream`:
-   ```bash
-   git fetch origin main custom
    git fetch upstream "refs/tags/${LATEST_TAG}:refs/tags/${LATEST_TAG}"
    ```
-5. Check whether `$LATEST_TAG` is already merged into `origin/custom`:
+4. Check whether `${LATEST_TAG}` is already an ancestor of `origin/custom`:
    ```bash
    git merge-base --is-ancestor "${LATEST_TAG}^{commit}" origin/custom
    ```
-   - **If exit code is 0 (already synced)**: exit immediately with a one-line status ("Already synced with `${LATEST_TAG}`, no action taken"). Do not touch any branch.
+   - If exit code is 0: report already synced and exit.
 
 ---
 
-## Step 2: Sync `main` Mirror (Pure Upstream Only)
+## Step 2: Ensure `main` Mirror Is Up to Date
 
-Only advance `main` when `origin/main` is a strict ancestor of `${LATEST_TAG}^{commit}` (if `main` already includes commits past the tag, leave `main` as-is):
+Only advance `main` when `origin/main` is a strict ancestor of `${LATEST_TAG}^{commit}`:
 
 ```bash
 if git merge-base --is-ancestor origin/main "${LATEST_TAG}^{commit}" \
   && [ "$(git rev-parse origin/main)" != "$(git rev-parse "${LATEST_TAG}^{commit}")" ]; then
   git checkout -B main origin/main
   git merge --ff-only "${LATEST_TAG}^{commit}"
-  git push origin main
+  HUSKY=0 git push origin main
 fi
 ```
 
@@ -71,7 +76,7 @@ git checkout -B "sync/${LATEST_TAG}" origin/custom
 git merge --no-commit --no-ff "${LATEST_TAG}^{commit}"
 ```
 
-Inspect `git status --short` and classify the run into one of **Three Tiers**:
+Inspect `git status --short` and conflicted hunks (`git diff --name-only --diff-filter=U`), then apply the **Three-Tier Policy**:
 
 ---
 
@@ -84,39 +89,40 @@ Inspect `git status --short` and classify the run into one of **Three Tiers**:
    pnpm install --frozen-lockfile || pnpm install
    WXT_SKIP_ENV_VALIDATION=true pnpm wxt prepare
    ```
-2. Audit the **Custom Seams Checklist** below against `git diff --name-only origin/custom..HEAD` for semantic breakage (e.g., Simple Mode gating, renamed helpers, spacing/language utilities).
+2. Audit the **Custom Seams Checklist** below against `git diff --name-only origin/custom..HEAD`.
 3. Run validation **strictly serially**:
    - `pnpm type-check`
    - `SKIP_FREE_API=true pnpm test` (timeout `>= 600s`)
 4. **If checks pass with 0 manual code fixes needed**:
-   - Commit the merge: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
-   - Fast-forward `custom` and push (pushing `custom` automatically triggers GitHub Actions `build-custom-release.yml` to build and publish `custom-latest`):
+   - Commit: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
+   - Fast-forward `custom` and push (triggers `build-custom-release.yml` automatically):
      ```bash
      git checkout -B custom origin/custom
      git merge --ff-only "sync/${LATEST_TAG}"
-     git push origin custom
+     HUSKY=0 git push origin custom
      git branch -D "sync/${LATEST_TAG}"
      ```
    - Report concise changelog highlights from `CHANGELOG.md`.
-5. **If `type-check`, `test`, or seam audit reveals breakage**: classify the required fix into Tier 2 (minor) or Tier 3 (severe) below.
+5. **If `type-check`, `test`, or seam audit reveals breakage**: classify into Tier 2 (minor) or Tier 3 (severe).
 
 ---
 
 ### Tier 2 — Minor / Mechanical Conflicts (Auto-Fix -> Open PR -> Wait for Approval)
 
-Qualifies as **minor** ONLY when conflicts are mechanical and preserve existing personal behavior without design trade-offs (e.g., import order, adjacent registrations in `background/index.ts` / `message.ts`, additive type fields, straightforward helper renames, lockfile/locale auto-merges).
+Qualifies as **minor** ONLY when conflicts are mechanical and preserve existing personal behavior without design trade-offs (e.g., import order, adjacent registrations in `background/index.ts` / `message.ts`, additive props/type fields, straightforward helper renames, lockfile/locale auto-merges).
 
-1. Resolve conflicts carefully, keeping **both** upstream improvements and all personal customizations (see Custom Seams Checklist).
-2. Run `pnpm install`, `WXT_SKIP_ENV_VALIDATION=true pnpm wxt prepare`, then serially:
+1. Resolve conflicts preserving **both** upstream improvements and all personal customizations (check the Custom Seams Checklist).
+2. Run `pnpm install`, `WXT_SKIP_ENV_VALIDATION=true pnpm wxt prepare`, then **serially**:
    - `pnpm type-check`
    - `SKIP_FREE_API=true pnpm test` (timeout `>= 600s`)
 3. **Stop-loss rule**: maximum **2 fix rounds**. If `type-check` or `test` still fails after 2 rounds, escalate immediately to **Tier 3**.
 4. **When all checks pass**:
    - Commit on `sync/${LATEST_TAG}`: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
-   - Push the sync branch ONLY (`git push -u origin "sync/${LATEST_TAG}"`) — **DO NOT push directly to `custom`**.
-   - Open (or update) a Pull Request from `sync/${LATEST_TAG}` into `custom` with:
+   - Push the sync branch ONLY (`HUSKY=0 git push -u origin "sync/${LATEST_TAG}"`) — **DO NOT push directly to `custom`**.
+   - Open (or update) a Pull Request targeting **`custom`** (`base: custom`, `head: sync/${LATEST_TAG}`). Note: if `gh` is not authenticated, read the PAT from `~/.git-credentials` for `GH_TOKEN` / REST API.
+   - Include in the PR body:
      - Upstream release highlights (`CHANGELOG.md` diff)
-     - Exact list of resolved conflict files and how each was resolved
+     - Resolved conflict files and brief explanation of each
      - Confirmation that `pnpm type-check` and `SKIP_FREE_API=true pnpm test` (including custom seam guard tests) passed
    - **Send a message to the user with the PR link and summary, and wait for user approval before merging.**
 
@@ -138,7 +144,7 @@ Trigger Tier 3 immediately if **any** of the following apply:
    git checkout custom
    git branch -D "sync/${LATEST_TAG}" || true
    ```
-3. **Message the user before making edits**, including:
+3. **Message the user before editing code**, including:
    - Target upstream tag (`${LATEST_TAG}`)
    - Conflicting files / failing checks and why it is severe
    - Your proposed fix plan (with trade-offs/options) asking for explicit approval to proceed.
