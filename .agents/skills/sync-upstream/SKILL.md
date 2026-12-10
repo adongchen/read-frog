@@ -9,8 +9,9 @@ This skill defines the exact procedure for syncing `main` (pure upstream mirror)
 
 ## Division of Labor
 
-- **GitHub Actions (`.github/workflows/sync-upstream.yml`)**: Runs daily on schedule (and on demand). Checks for new stable upstream `v*` tags, fast-forwards `main`, runs a trial merge into `custom`, and automatically commits & pushes `custom` when there are **0 conflicts and all checks pass**. If conflicts or validation failures occur, it aborts cleanly and opens/updates an `upstream-sync` Issue.
-- **Persistent Cloud Agent (TRAE 宝 `/home/trae/repos/read-frog`) or Local Agent**: Invoked when an `upstream-sync` Issue is opened (or manually requested) to classify conflicts, resolve them cleanly, validate serially, and follow the Three-Tier approval policy below.
+- **GitHub Actions (`.github/workflows/sync-upstream.yml`)**: Runs daily at 03:00 Asia/Shanghai (and on demand). Checks for new stable upstream `v*` tags, fast-forwards `main`, runs a trial merge into `custom`, and automatically commits & pushes `custom` when there are **0 conflicts and all checks pass**. If conflicts or validation failures occur, it aborts cleanly, opens/updates an `upstream-sync` Issue, and pushes an exactly-once signal branch `sync-conflict-<tag>`.
+- **TRAE 宝 Read-Only Cron Watcher (03:30 Asia/Shanghai)**: Runs `git ls-remote --heads https://github.com/adongchen/read-frog.git 'sync-conflict-*'` with zero credentials. Exits silently if empty; notifies the coordinator to launch a session in the persistent workspace when a `sync-conflict-<tag>` branch exists.
+- **Persistent Cloud Agent (TRAE 宝 `/home/trae/repos/read-frog`) or Local Agent**: Resolves the signaled tag following the Three-Tier policy below, and deletes `sync-conflict-<tag>` once handled (either PR opened or severe-conflict plan sent) so the watcher never loops.
 - **GitHub Actions (`.github/workflows/build-custom-release.yml`)**: Automatically builds and publishes `custom-latest` Chrome extension zip on every push to `custom`.
 
 ## Hard Constraints
@@ -101,6 +102,7 @@ Inspect `git status --short` and conflicted hunks (`git diff --name-only --diff-
      git merge --ff-only "sync/${LATEST_TAG}"
      HUSKY=0 git push origin custom
      git branch -D "sync/${LATEST_TAG}"
+     HUSKY=0 git push origin --delete "sync-conflict-${LATEST_TAG}" 2>/dev/null || true
      ```
    - Report concise changelog highlights from `CHANGELOG.md`.
 5. **If `type-check`, `test`, or seam audit reveals breakage**: classify into Tier 2 (minor) or Tier 3 (severe).
@@ -119,7 +121,11 @@ Qualifies as **minor** ONLY when conflicts are mechanical and preserve existing 
 4. **When all checks pass**:
    - Commit on `sync/${LATEST_TAG}`: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
    - Push the sync branch ONLY (`HUSKY=0 git push -u origin "sync/${LATEST_TAG}"`) — **DO NOT push directly to `custom`**.
-   - Open (or update) a Pull Request targeting **`custom`** (`base: custom`, `head: sync/${LATEST_TAG}`). Note: if `gh` is not authenticated, read the PAT from `~/.git-credentials` for `GH_TOKEN` / REST API.
+   - Open (or update) a Pull Request targeting **`custom`** (`base: custom`, `head: sync/${LATEST_TAG}`). Include `Closes #<issue>` in the PR body if an open `upstream-sync` Issue exists so merging auto-closes it. Note: if `gh` is not authenticated, read the PAT from `~/.git-credentials` for `GH_TOKEN` / REST API.
+   - Consume the signal branch so the cron watcher does not re-trigger while awaiting user review:
+     ```bash
+     HUSKY=0 git push origin --delete "sync-conflict-${LATEST_TAG}" 2>/dev/null || true
+     ```
    - Include in the PR body:
      - Upstream release highlights (`CHANGELOG.md` diff)
      - Resolved conflict files and brief explanation of each
@@ -143,6 +149,7 @@ Trigger Tier 3 immediately if **any** of the following apply:
    git merge --abort || true
    git checkout custom
    git branch -D "sync/${LATEST_TAG}" || true
+   HUSKY=0 git push origin --delete "sync-conflict-${LATEST_TAG}" 2>/dev/null || true
    ```
 3. **Message the user before editing code**, including:
    - Target upstream tag (`${LATEST_TAG}`)

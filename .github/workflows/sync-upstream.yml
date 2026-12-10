@@ -10,6 +10,11 @@ on:
         description: "Optional upstream release tag to sync (e.g. v1.67.0). Leave empty for latest stable tag."
         required: false
         type: string
+      force_signal:
+        description: "Force pushing sync-conflict-<tag> signal branch even if an issue for this tag is already open."
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: sync-upstream
@@ -97,7 +102,7 @@ jobs:
           echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
           echo "commit_count=${COMMIT_COUNT}" >> "$GITHUB_OUTPUT"
 
-      - name: Close stale open upstream-sync issue when already synced
+      - name: Close stale open upstream-sync issue and signal branches when already synced
         if: steps.discover.outputs.needs_sync == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -108,6 +113,10 @@ jobs:
             gh issue close -R "${{ github.repository }}" "${ISSUE_NUM}" \
               --comment "\`custom\` is now up to date with \`${TARGET_TAG}\`. Closing automatically."
           fi
+
+          for ref in $(git ls-remote --heads origin 'sync-conflict-*' | awk '{print $2}'); do
+            HUSKY=0 git push origin ":${ref}" || true
+          done
 
       - name: Fast-forward main mirror to target tag
         if: steps.discover.outputs.needs_sync == 'true'
@@ -218,6 +227,10 @@ jobs:
               --comment "Automatically synced \`${TARGET_TAG}\` cleanly into \`custom\` (\`${MERGED_SHA}\`). Build release workflow triggered."
           fi
 
+          for ref in $(git ls-remote --heads origin 'sync-conflict-*' | awk '{print $2}'); do
+            HUSKY=0 git push origin ":${ref}" || true
+          done
+
           {
             echo "### Upstream Sync Succeeded"
             echo "- Merged \`${TARGET_TAG}\` cleanly into \`custom\` (\`${MERGED_SHA}\`)"
@@ -225,7 +238,7 @@ jobs:
             echo "- Pushed with \`SYNC_PAT\`, triggering \`Build Custom Chrome Extension Release\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Open or update upstream-sync issue on conflict or validation failure
+      - name: Open or update upstream-sync issue and push signal branch on conflict or validation failure
         if: |
           steps.discover.outputs.needs_sync == 'true' &&
           (steps.merge.outputs.has_conflicts == 'true' || steps.validate.outputs.passed == 'false')
@@ -236,11 +249,37 @@ jobs:
           HAS_CONFLICTS: ${{ steps.merge.outputs.has_conflicts }}
           CONFLICT_COUNT: ${{ steps.merge.outputs.conflict_count }}
           FAILED_STAGE: ${{ steps.validate.outputs.failed_stage }}
+          FORCE_SIGNAL: ${{ github.event.inputs.force_signal }}
         run: |
           gh label create upstream-sync \
             -R "${{ github.repository }}" \
             --description "Upstream release sync requires conflict or test resolution" \
             --color "D93F0B" 2>/dev/null || true
+
+          TITLE="Upstream sync ${TARGET_TAG} requires resolution"
+          EXISTING_JSON=$(gh issue list -R "${{ github.repository }}" --label upstream-sync --state open --json number,title --jq '.[0] // empty')
+          ISSUE_NUM=""
+          EXISTING_TITLE=""
+          if [ -n "${EXISTING_JSON}" ]; then
+            ISSUE_NUM=$(printf '%s' "${EXISTING_JSON}" | jq -r '.number // empty')
+            EXISTING_TITLE=$(printf '%s' "${EXISTING_JSON}" | jq -r '.title // empty')
+          fi
+
+          # Push an exactly-once signal branch only when this tag has not already been signaled
+          # (or when force_signal=true) and no resolution PR branch sync/<tag> already exists.
+          SIGNAL_BRANCH="sync-conflict-${TARGET_TAG}"
+          SIGNAL_STATUS="skipped (already signaled for ${TARGET_TAG} or PR branch sync/${TARGET_TAG} exists)"
+          if [ "${EXISTING_TITLE}" != "${TITLE}" ] || [ "${FORCE_SIGNAL}" = "true" ]; then
+            if ! git ls-remote --exit-code --heads origin "sync/${TARGET_TAG}" >/dev/null 2>&1; then
+              for ref in $(git ls-remote --heads origin 'sync-conflict-*' | awk '{print $2}'); do
+                if [ "${ref}" != "refs/heads/${SIGNAL_BRANCH}" ]; then
+                  HUSKY=0 git push origin ":${ref}" || true
+                fi
+              done
+              HUSKY=0 git push -f origin "origin/custom:refs/heads/${SIGNAL_BRANCH}"
+              SIGNAL_STATUS="pushed \`${SIGNAL_BRANCH}\`"
+            fi
+          fi
 
           BODY_FILE=$(mktemp)
           {
@@ -249,6 +288,7 @@ jobs:
             echo "- **Target release**: \`${TARGET_TAG}\` (${COMMIT_COUNT} commits ahead of \`custom\`)"
             echo "- **Workflow run**: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo "- **Status**: \`custom\` was NOT modified (aborted cleanly)."
+            echo "- **Signal branch**: ${SIGNAL_STATUS}"
             echo ""
             if [ "${HAS_CONFLICTS}" = "true" ]; then
               echo "### Conflicted Files (${CONFLICT_COUNT})"
@@ -269,14 +309,12 @@ jobs:
             echo '```'
             echo ""
             echo "### Next Step (TRAE 宝持久工作区)"
-            echo "在 TRAE 宝里发送："
+            echo "自动唤醒（03:30 哨兵检测 \`${SIGNAL_BRANCH}\`）或手动发送："
             echo "> 请在 \`/home/trae/repos/read-frog\` 严格按 \`.agents/skills/sync-upstream/SKILL.md\` 同步上游 \`${TARGET_TAG}\` 到 \`custom\`，先判断冲突分级再处理。"
           } > "${BODY_FILE}"
 
           cat "${BODY_FILE}" >> "$GITHUB_STEP_SUMMARY"
 
-          TITLE="Upstream sync ${TARGET_TAG} requires resolution"
-          ISSUE_NUM=$(gh issue list -R "${{ github.repository }}" --label upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "${ISSUE_NUM}" ]; then
             gh issue edit -R "${{ github.repository }}" "${ISSUE_NUM}" --title "${TITLE}" --body-file "${BODY_FILE}"
             echo "Updated existing upstream-sync issue #${ISSUE_NUM}."
