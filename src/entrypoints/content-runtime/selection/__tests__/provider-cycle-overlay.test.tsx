@@ -9,10 +9,6 @@ vi.mock("@/utils/message", () => ({
   sendMessage: vi.fn<() => Promise<null>>(() => Promise.resolve(null)),
 }))
 
-vi.mock("@/components/providers/theme-provider", () => ({
-  useTheme: () => ({ theme: "light" as const }),
-}))
-
 const SAMPLE_PAYLOAD = {
   feature: "pageTranslation" as const,
   selectedProviderId: "google-translate-default",

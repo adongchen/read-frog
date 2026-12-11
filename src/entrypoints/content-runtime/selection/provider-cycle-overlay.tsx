@@ -4,11 +4,11 @@ import type {
   ProviderCycleOverlayOption,
 } from "@/utils/providers/provider-cycle"
 import { IconCheck } from "@tabler/icons-react"
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react"
+import { memo, use, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { ModelIcon } from "@/components/llm-providers/model-icon"
 import ProviderIcon from "@/components/provider-icon"
-import { useTheme } from "@/components/providers/theme-provider"
+import { ThemeContext } from "@/components/providers/theme-provider"
 import { PROVIDER_ITEMS } from "@/utils/constants/providers"
 import {
   SELECTION_CONTENT_OVERLAY_LAYERS,
@@ -88,7 +88,7 @@ export const ProviderCycleOverlay = memo(function ProviderCycleOverlay({
 }: {
   portalContainer: HTMLElement
 }) {
-  const { theme } = useTheme()
+  const theme = use(ThemeContext)?.theme ?? "light"
   const snapshot = useSyncExternalStore(
     subscribeProviderCycleOverlay,
     getProviderCycleOverlaySnapshot,
