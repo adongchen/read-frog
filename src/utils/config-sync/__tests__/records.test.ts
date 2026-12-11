@@ -218,14 +218,19 @@ describe("the sync format", () => {
 
   // The actions' synced fields are listed by hand: a field left out never
   // syncs, and a landing from the cloud drops it on this device.
+  // Fork-only `doubleClickTrigger` stays on the device and is preserved on landing.
   it("syncs every field of an action but its id and its preview's sample", () => {
     expect([...kindOf("ai_action").knownFields({})].sort()).toEqual(
       Object.keys(selectionToolbarCustomActionSchema.shape)
-        .filter((field) => field !== "id" && field !== "sampleData")
+        .filter(
+          (field) => field !== "id" && field !== "sampleData" && field !== "doubleClickTrigger",
+        )
         .sort(),
     )
     expect([...kindOf("builtin_action").knownFields({})].sort()).toEqual(
-      Object.keys(selectionToolbarBuiltInActionStateSchema.shape).sort(),
+      Object.keys(selectionToolbarBuiltInActionStateSchema.shape)
+        .filter((field) => field !== "doubleClickTrigger")
+        .sort(),
     )
   })
 

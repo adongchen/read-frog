@@ -305,6 +305,9 @@ const aiActionKind: RecordKind = {
             notebaseConnection: connection ?? undefined,
             // Stays on this device: the preview makes one when there is none.
             sampleData: existing?.sampleData,
+            ...(existing?.doubleClickTrigger !== undefined
+              ? { doubleClickTrigger: existing.doubleClickTrigger }
+              : {}),
           })
       if (connection === null || !parsed?.success) {
         rejected.push(id)
@@ -417,6 +420,9 @@ const builtInActionKind: RecordKind = {
       const parsed = selectionToolbarBuiltInActionStateSchema.safeParse({
         ...structuredClone(source),
         notebaseConnection: connection ?? undefined,
+        ...(existing.doubleClickTrigger !== undefined
+          ? { doubleClickTrigger: existing.doubleClickTrigger }
+          : {}),
       })
       if (connection === null || !parsed.success) {
         rejected.push(id)

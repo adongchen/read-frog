@@ -47,7 +47,9 @@ export function getBuiltInAction(
     enabled: state.enabled,
     providerId: state.providerId,
     shortcut: state.shortcut ?? BUILT_IN_ACTION_DEFAULT_SHORTCUTS[id],
-    doubleClickTrigger: state.doubleClickTrigger,
+    ...(state.doubleClickTrigger !== undefined
+      ? { doubleClickTrigger: state.doubleClickTrigger }
+      : {}),
     ...(state.notebaseConnection ? { notebaseConnection: state.notebaseConnection } : {}),
   }
 }

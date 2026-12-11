@@ -62,6 +62,7 @@ describe("CustomActionPanel custom Notion seam", () => {
       contextText: "hello world",
       surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
       noteOrigin: null,
+      readAloud: { key: "1", text: "hello", origin: {} },
       sessionKey: 1,
       rerunNonce: 0,
     })
