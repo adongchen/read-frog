@@ -19,7 +19,7 @@ The globally selected translation provider configuration for one translation fea
 _Avoid_: global provider, active vendor
 
 **ProviderCycle**:
-The ordered, wrapping traversal of the translation provider configurations shown in a feature's Popup selector. The current item keeps its position even when disabled, while traversal skips disabled items as destinations; cycling changes the feature's global provider selection even when the feature is not currently running and does not maintain a separate shortcut-only list.
+The ordered, wrapping traversal of the translation provider configurations shown in a feature's Popup selector, bound to configurable in-page shortcuts on Options → Shortcuts and surfaced via a transient bottom-right overlay of selectable options. The current item keeps its position even when disabled, while traversal skips disabled items as destinations; cycling changes the feature's global provider selection even when the feature is not currently running and does not maintain a separate shortcut-only list.
 _Avoid_: provider playlist, shortcut provider list
 
 ### Custom AI Action Notes

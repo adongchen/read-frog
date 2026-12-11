@@ -42,7 +42,11 @@ import type { LogRecord } from "@/utils/logging/logger"
 import type { ForwardingLogContext } from "@/utils/logging/stored-record"
 import type { NotionAction } from "@/utils/notion/connection"
 import type { PdfReadFailure } from "@/utils/pdf-reader-handoff/read-pdf"
-import type { ProviderCycleFeature } from "@/utils/providers/provider-cycle"
+import type {
+  ProviderCycleDirection,
+  ProviderCycleFeature,
+  ProviderCycleOverlayPayload,
+} from "@/utils/providers/provider-cycle"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
@@ -261,7 +265,14 @@ interface ProtocolMap {
   // because content scripts cannot read the session storage that cache lives in.
   // Null means "no verdict" (fetch failed); callers fail open on it.
   getHostedAiStatus: () => Promise<HostedAiStatus | null>
-  showProviderCycleToast: (data: { feature: ProviderCycleFeature; providerName: string }) => void
+  cycleFeatureProvider: (data: {
+    feature: ProviderCycleFeature
+    direction: ProviderCycleDirection
+  }) => ProviderCycleOverlayPayload | null
+  selectFeatureProvider: (data: {
+    feature: ProviderCycleFeature
+    providerId: string
+  }) => ProviderCycleOverlayPayload | null
   // difficult words. The background owns the server traffic: the access
   // verdict, cached for every tab, and the queue of what the reader did with
   // marked words, which must outlive the page it happened on.

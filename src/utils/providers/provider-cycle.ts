@@ -1,4 +1,5 @@
 import type { Config } from "@/types/config/config"
+import type { ProviderConfig } from "@/types/config/provider"
 import type { HostedAiStatus } from "@/utils/hosted-ai/types"
 import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import type { BuiltInAiModelList } from "@/utils/providers/provider-registry"
@@ -16,6 +17,29 @@ import { providerSupportsTranslationOnlyMode } from "@/utils/providers/translati
 
 export type ProviderCycleFeature = "pageTranslation" | "videoSubtitles"
 export type ProviderCycleDirection = "previous" | "next"
+export type ProviderCycleOverlayGroup = "builtIn" | "machine" | "llm"
+
+export type ProviderCycleOverlayOption =
+  | {
+      kind: "system"
+      id: string
+      name: string
+      group: "builtIn"
+      vendor?: string | null
+    }
+  | {
+      kind: "local"
+      id: string
+      name: string
+      group: "machine" | "llm"
+      provider: ProviderConfig["provider"]
+    }
+
+export interface ProviderCycleOverlayPayload {
+  feature: ProviderCycleFeature
+  selectedProviderId: string
+  options: ProviderCycleOverlayOption[]
+}
 
 function orderLikePopup(providers: ProviderSelectorOption[]): ProviderSelectorOption[] {
   const builtInProviders = providers.filter(isSystemProviderSelectorItem)
@@ -28,6 +52,13 @@ function orderLikePopup(providers: ProviderSelectorOption[]): ProviderSelectorOp
   )
 
   return [...builtInProviders, ...pureTranslateProviders, ...llmProviders]
+}
+
+export function isProviderCycleOptionSelectable(provider: ProviderSelectorOption): boolean {
+  if (!isSystemProviderSelectorItem(provider)) {
+    return true
+  }
+  return provider.disabled !== true && provider.available !== false
 }
 
 /** Mirrors the provider options and ordering rendered by the Popup selector. */
@@ -70,6 +101,38 @@ export function getPopupProviderCycleOptions(
   return orderLikePopup(withPopupAvailability)
 }
 
+/** Serializable, selectable-only provider list for the in-page switcher overlay. */
+export function toProviderCycleOverlayOptions(
+  providers: readonly ProviderSelectorOption[],
+): ProviderCycleOverlayOption[] {
+  const result: ProviderCycleOverlayOption[] = []
+
+  for (const provider of providers) {
+    if (!isProviderCycleOptionSelectable(provider)) continue
+
+    if (isSystemProviderSelectorItem(provider)) {
+      result.push({
+        kind: "system",
+        id: provider.id,
+        name: provider.name,
+        group: "builtIn",
+        vendor: provider.vendor,
+      })
+      continue
+    }
+
+    result.push({
+      kind: "local",
+      id: provider.id,
+      name: provider.name,
+      group: isPureTranslateProviderConfig(provider) ? "machine" : "llm",
+      provider: provider.provider,
+    })
+  }
+
+  return result
+}
+
 export function findProviderCycleDestination(
   providers: ProviderSelectorOption[],
   currentProviderId: string,
@@ -83,7 +146,7 @@ export function findProviderCycleDestination(
     const index = (currentIndex + offset * step + providers.length) % providers.length
     const provider = providers[index]!
     if (provider.id === currentProviderId) return null
-    if (!isSystemProviderSelectorItem(provider) || provider.disabled !== true) {
+    if (isProviderCycleOptionSelectable(provider)) {
       return provider
     }
   }

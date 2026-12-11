@@ -1,4 +1,10 @@
-import { browser } from "#imports"
+import type { HostedAiStatus } from "@/utils/hosted-ai/types"
+import type {
+  ProviderCycleDirection,
+  ProviderCycleFeature,
+  ProviderCycleOverlayPayload,
+} from "@/utils/providers/provider-cycle"
+import { storage } from "#imports"
 import { mergeWithArrayOverwrite } from "@/utils/atoms/config"
 import { getLocalConfig, setLocalConfig } from "@/utils/config/storage"
 import {
@@ -7,65 +13,119 @@ import {
 } from "@/utils/constants/feature-providers"
 import { readStoredHostedAiModels } from "@/utils/hosted-ai/models"
 import { createLogger } from "@/utils/logging/logger"
-import { sendMessage } from "@/utils/message"
+import { onMessage } from "@/utils/message"
 import {
   findProviderCycleDestination,
   getPopupProviderCycleOptions,
+  toProviderCycleOverlayOptions,
 } from "@/utils/providers/provider-cycle"
-import { getProviderCycleCommand } from "@/utils/providers/provider-cycle-commands"
 import { getHostedAiStatus } from "./hosted-ai-status"
 
 const log = createLogger("background/provider-cycle-shortcuts")
 
-async function getActiveTabId(): Promise<number | undefined> {
-  const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true })
-  return activeTab?.id
+// Mirrors hosted-ai-status.ts session cache so hotkeys stay local and never block on network I/O.
+const HOSTED_AI_STATUS_CACHE_KEY = "session:hostedAiStatus" as const
+const HOSTED_AI_STATUS_TTL_MS = 30_000
+
+interface CachedHostedAiStatus {
+  status: HostedAiStatus
+  cachedAt: number
 }
 
-async function cycleProvider(command: string, commandTabId: number | undefined): Promise<void> {
-  const definition = getProviderCycleCommand(command)
-  if (!definition) return
+async function readHostedAiStatusNonBlocking(): Promise<HostedAiStatus | undefined> {
+  try {
+    const cached = await storage.getItem<CachedHostedAiStatus>(HOSTED_AI_STATUS_CACHE_KEY)
+    if (!cached || Date.now() - cached.cachedAt > HOSTED_AI_STATUS_TTL_MS) {
+      void getHostedAiStatus()
+    }
+    return cached?.status
+  } catch (error) {
+    log.warn("Failed to read cached hosted AI status", { error })
+    void getHostedAiStatus()
+    return undefined
+  }
+}
 
+async function loadCycleContext(feature: ProviderCycleFeature) {
   const config = await getLocalConfig()
-  if (!config) return
+  if (!config) return null
 
-  const hostedAiStatus = (await getHostedAiStatus()) ?? undefined
+  const hostedAiStatus = await readHostedAiStatusNonBlocking()
   const storedModels = hostedAiStatus ? null : await readStoredHostedAiModels()
-  const providers = getPopupProviderCycleOptions(
-    config,
-    definition.feature,
-    hostedAiStatus,
-    storedModels,
-  )
-  const currentProviderId = FEATURE_PROVIDER_DEFS[definition.feature].getProviderId(config)
-  const destination = findProviderCycleDestination(
-    providers,
-    currentProviderId,
-    definition.direction,
-  )
-  if (!destination) return
+  const providers = getPopupProviderCycleOptions(config, feature, hostedAiStatus, storedModels)
+  const overlayOptions = toProviderCycleOverlayOptions(providers)
+  const currentProviderId = FEATURE_PROVIDER_DEFS[feature].getProviderId(config)
 
-  const patch = buildFeatureProviderPatch({ [definition.feature]: destination.id })
-  await setLocalConfig(mergeWithArrayOverwrite(config, patch))
+  return { config, providers, overlayOptions, currentProviderId }
+}
 
-  const tabId = commandTabId ?? (await getActiveTabId())
-  if (typeof tabId !== "number") return
+async function cycleProvider(
+  feature: ProviderCycleFeature,
+  direction: ProviderCycleDirection,
+): Promise<ProviderCycleOverlayPayload | null> {
+  const ctx = await loadCycleContext(feature)
+  if (!ctx || ctx.overlayOptions.length === 0) return null
 
-  await sendMessage(
-    "showProviderCycleToast",
-    { feature: definition.feature, providerName: destination.name },
-    tabId,
-  ).catch(() => {})
+  const destination = findProviderCycleDestination(ctx.providers, ctx.currentProviderId, direction)
+  let selectedProviderId = ctx.currentProviderId
+
+  if (destination) {
+    const patch = buildFeatureProviderPatch({ [feature]: destination.id })
+    await setLocalConfig(mergeWithArrayOverwrite(ctx.config, patch))
+    selectedProviderId = destination.id
+  }
+
+  return {
+    feature,
+    selectedProviderId,
+    options: ctx.overlayOptions,
+  }
+}
+
+async function selectProvider(
+  feature: ProviderCycleFeature,
+  providerId: string,
+): Promise<ProviderCycleOverlayPayload | null> {
+  const ctx = await loadCycleContext(feature)
+  if (!ctx || ctx.overlayOptions.length === 0) return null
+
+  const target = ctx.overlayOptions.find((option) => option.id === providerId)
+  if (!target) {
+    return {
+      feature,
+      selectedProviderId: ctx.currentProviderId,
+      options: ctx.overlayOptions,
+    }
+  }
+
+  if (target.id !== ctx.currentProviderId) {
+    const patch = buildFeatureProviderPatch({ [feature]: target.id })
+    await setLocalConfig(mergeWithArrayOverwrite(ctx.config, patch))
+  }
+
+  return {
+    feature,
+    selectedProviderId: target.id,
+    options: ctx.overlayOptions,
+  }
 }
 
 export function setupProviderCycleShortcuts(): void {
-  let queue: Promise<void> = Promise.resolve()
+  let queue: Promise<unknown> = Promise.resolve()
 
-  browser.commands.onCommand.addListener((command, tab) => {
-    if (!getProviderCycleCommand(command)) return
+  const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
+    const task = queue.then(work)
+    queue = task.catch((error) => {
+      log.error("Failed to switch provider", { error })
+    })
+    return task
+  }
 
-    queue = queue
-      .then(() => cycleProvider(command, tab?.id))
-      .catch((error) => log.error("Failed to switch provider", { error }))
-  })
+  onMessage("cycleFeatureProvider", ({ data }) =>
+    enqueue(() => cycleProvider(data.feature, data.direction)),
+  )
+
+  onMessage("selectFeatureProvider", ({ data }) =>
+    enqueue(() => selectProvider(data.feature, data.providerId)),
+  )
 }

@@ -690,6 +690,19 @@ options:
     translationHub:
       title: Translation Hub
       description: Open the Translation Hub in a new tab.
+    providerCycle:
+      pageTranslationPrevious:
+        title: Previous page translation provider
+        description: Switch page translation to the previous available provider.
+      pageTranslationNext:
+        title: Next page translation provider
+        description: Switch page translation to the next available provider.
+      videoSubtitlesPrevious:
+        title: Previous video subtitles provider
+        description: Switch video subtitles to the previous available provider.
+      videoSubtitlesNext:
+        title: Next video subtitles provider
+        description: Switch video subtitles to the next available provider.
     selectionSpeak:
       title: "Read aloud"
       description: "Read the text you selected aloud. Press again to stop."

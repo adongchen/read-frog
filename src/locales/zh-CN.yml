@@ -690,6 +690,19 @@ options:
     translationHub:
       title: 翻译中心
       description: 在新标签页中打开翻译中心。
+    providerCycle:
+      pageTranslationPrevious:
+        title: 上一个网页翻译模型
+        description: 将网页翻译切换为上一个可用模型，并在右下角显示列表。
+      pageTranslationNext:
+        title: 下一个网页翻译模型
+        description: 将网页翻译切换为下一个可用模型，并在右下角显示列表。
+      videoSubtitlesPrevious:
+        title: 上一个视频字幕模型
+        description: 将视频字幕切换为上一个可用模型，并在右下角显示列表。
+      videoSubtitlesNext:
+        title: 下一个视频字幕模型
+        description: 将视频字幕切换为下一个可用模型，并在右下角显示列表。
     selectionSpeak:
       title: "划词朗读"
       description: "朗读选中的文本，再按一次停止。"

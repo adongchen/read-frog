@@ -18,7 +18,7 @@ import { bindSidePanelSelectionForwarding } from "./bind-side-panel-selection"
 import { bindTranslationHubShortcutKey } from "./bind-translation-hub-shortcut"
 import { setupUrlChangeListener } from "./listen"
 import { closePageDiagnosisPanel, togglePageDiagnosisPanel } from "./page-diagnosis"
-import { registerProviderCycleToast } from "./provider-cycle-toast"
+import { bindProviderCycleShortcuts } from "./translation-control/bind-provider-cycle-shortcuts"
 import { bindTranslationModeShortcutKey } from "./translation-control/bind-translation-mode-shortcut"
 import { bindTranslationShortcutKey } from "./translation-control/bind-translation-shortcut"
 import { registerNodeTranslationTriggers } from "./translation-control/node-translation"
@@ -35,7 +35,6 @@ export async function bootstrapHostContent(
   // No toast surface of its own: the selection UI renders the content
   // runtime's toasts (see content-runtime/selection/app.tsx).
   const cleanupUrlListener = setupUrlChangeListener()
-  const cleanupProviderCycleToast = window === window.top ? registerProviderCycleToast() : () => {}
 
   const teardownNodeTranslation = registerNodeTranslationTriggers()
 
@@ -75,6 +74,8 @@ export async function bootstrapHostContent(
   const cleanupTranslationShortcut = await bindTranslationShortcutKey(manager)
 
   const cleanupTranslationModeShortcut = await bindTranslationModeShortcutKey()
+
+  const cleanupProviderCycleShortcuts = await bindProviderCycleShortcuts()
 
   const cleanupTranslationHubShortcut = await bindTranslationHubShortcutKey()
 
@@ -175,7 +176,7 @@ export async function bootstrapHostContent(
       : () => {}
 
   ctx.onInvalidated(() => {
-    cleanupProviderCycleToast()
+    cleanupProviderCycleShortcuts()
     cleanupUrlListener()
     teardownNodeTranslation()
     cleanupPageTranslationTriggers()

@@ -1,10 +1,19 @@
 import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import { describe, expect, it } from "vitest"
 import { getProviderSelectorGroups } from "@/components/llm-providers/provider-selector"
+import {
+  buildProviderCycleShortcutUpdate,
+  DEFAULT_PROVIDER_CYCLE_SHORTCUTS,
+  getProviderCycleShortcut,
+} from "@/types/config/provider-cycle-shortcuts"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { FEATURE_PROVIDER_DEFS } from "@/utils/constants/feature-providers"
 import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
-import { findProviderCycleDestination, getPopupProviderCycleOptions } from "../provider-cycle"
+import {
+  findProviderCycleDestination,
+  getPopupProviderCycleOptions,
+  toProviderCycleOverlayOptions,
+} from "../provider-cycle"
 
 function local(id: string): ProviderSelectorOption {
   return { id, name: id } as ProviderSelectorOption
@@ -77,4 +86,96 @@ describe("getPopupProviderCycleOptions", () => {
       ).toEqual(popupOrder)
     },
   )
+})
+
+describe("toProviderCycleOverlayOptions", () => {
+  it("filters disabled and unavailable built-in models while preserving selectable groups", () => {
+    const options = toProviderCycleOverlayOptions([
+      {
+        kind: "system",
+        id: "built-in-usable",
+        name: "Gemini Flash",
+        model: "gemini-flash",
+        vendor: "google",
+        logo: () => "",
+        available: true,
+        disabled: false,
+      },
+      {
+        kind: "system",
+        id: "built-in-locked",
+        name: "Locked Ultra",
+        model: "ultra",
+        vendor: "openai",
+        logo: () => "",
+        available: true,
+        disabled: true,
+      },
+      {
+        kind: "system",
+        id: "built-in-down",
+        name: "Unavailable Model",
+        model: "down",
+        vendor: "openai",
+        logo: () => "",
+        available: false,
+        disabled: false,
+      },
+      {
+        id: "google-translate-default",
+        name: "Google Translate",
+        provider: "google-translate",
+        enabled: true,
+      },
+      {
+        id: "openai-custom",
+        name: "My OpenAI",
+        provider: "openai",
+        enabled: true,
+      } as ProviderSelectorOption,
+    ])
+
+    expect(options).toEqual([
+      {
+        kind: "system",
+        id: "built-in-usable",
+        name: "Gemini Flash",
+        group: "builtIn",
+        vendor: "google",
+      },
+      {
+        kind: "local",
+        id: "google-translate-default",
+        name: "Google Translate",
+        group: "machine",
+        provider: "google-translate",
+      },
+      {
+        kind: "local",
+        id: "openai-custom",
+        name: "My OpenAI",
+        group: "llm",
+        provider: "openai",
+      },
+    ])
+  })
+})
+
+describe("providerCycleShortcuts helpers", () => {
+  it("falls back to defaults when missing and honors explicit empty string clears", () => {
+    expect(getProviderCycleShortcut(DEFAULT_CONFIG, "pageTranslation", "previous")).toBe(
+      DEFAULT_PROVIDER_CYCLE_SHORTCUTS.pageTranslation.previous,
+    )
+    expect(getProviderCycleShortcut(DEFAULT_CONFIG, "videoSubtitles", "next")).toBe(
+      DEFAULT_PROVIDER_CYCLE_SHORTCUTS.videoSubtitles.next,
+    )
+
+    const cleared = buildProviderCycleShortcutUpdate(undefined, "pageTranslation", "next", "")
+    expect(
+      getProviderCycleShortcut({ providerCycleShortcuts: cleared }, "pageTranslation", "next"),
+    ).toBe("")
+    expect(
+      getProviderCycleShortcut({ providerCycleShortcuts: cleared }, "pageTranslation", "previous"),
+    ).toBe(DEFAULT_PROVIDER_CYCLE_SHORTCUTS.pageTranslation.previous)
+  })
 })

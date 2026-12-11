@@ -65,6 +65,11 @@ vi.mock("../bind-side-panel-selection", () => ({
   bindSidePanelSelectionForwarding: async () => () => {},
 }))
 
+// Watches storage of its own; its tests are in bind-provider-cycle-shortcuts.test.ts.
+vi.mock("../translation-control/bind-provider-cycle-shortcuts", () => ({
+  bindProviderCycleShortcuts: async () => () => {},
+}))
+
 vi.mock("../translation-control/bind-translation-shortcut", () => ({
   bindTranslationShortcutKey: mockBindTranslationShortcutKey,
 }))

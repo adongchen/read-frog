@@ -325,6 +325,10 @@ const STAYS_ON_THE_DEVICE = [
   "betaExperience.sidePanel",
   "betaExperience.cloudSync",
   "betaExperience.toolkit",
+  "providerCycleShortcuts.pageTranslation.previous",
+  "providerCycleShortcuts.pageTranslation.next",
+  "providerCycleShortcuts.videoSubtitles.previous",
+  "providerCycleShortcuts.videoSubtitles.next",
 ]
 
 describe("every leaf of the config schema", () => {

@@ -81,6 +81,10 @@ describe("shortcut bindings", () => {
     expect(bindings.map((binding) => binding.id)).toEqual([
       "page-translation-shortcut",
       "translation-mode-shortcut",
+      "page-translation-previous-provider-shortcut",
+      "page-translation-next-provider-shortcut",
+      "video-subtitles-previous-provider-shortcut",
+      "video-subtitles-next-provider-shortcut",
       "difficult-words-shortcut",
       "selection-translation-shortcut",
       "selection-speak-shortcut",

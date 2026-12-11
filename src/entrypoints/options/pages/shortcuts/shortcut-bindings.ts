@@ -1,4 +1,5 @@
 import type { Config } from "@/types/config/config"
+import { getProviderCycleShortcut } from "@/types/config/provider-cycle-shortcuts"
 import { getDifficultWordsShortcut } from "@/utils/constants/difficult-words"
 import {
   getAnnotationModeShortcut,
@@ -44,6 +45,26 @@ export function getShortcutBindings(
       id: "translation-mode-shortcut",
       title: i18n.t("options.shortcuts.translationMode.title"),
       shortcut: config.pageTranslation.modeShortcut,
+    },
+    {
+      id: "page-translation-previous-provider-shortcut",
+      title: i18n.t("options.shortcuts.providerCycle.pageTranslationPrevious.title"),
+      shortcut: getProviderCycleShortcut(config, "pageTranslation", "previous"),
+    },
+    {
+      id: "page-translation-next-provider-shortcut",
+      title: i18n.t("options.shortcuts.providerCycle.pageTranslationNext.title"),
+      shortcut: getProviderCycleShortcut(config, "pageTranslation", "next"),
+    },
+    {
+      id: "video-subtitles-previous-provider-shortcut",
+      title: i18n.t("options.shortcuts.providerCycle.videoSubtitlesPrevious.title"),
+      shortcut: getProviderCycleShortcut(config, "videoSubtitles", "previous"),
+    },
+    {
+      id: "video-subtitles-next-provider-shortcut",
+      title: i18n.t("options.shortcuts.providerCycle.videoSubtitlesNext.title"),
+      shortcut: getProviderCycleShortcut(config, "videoSubtitles", "next"),
     },
     ...(difficultWords
       ? [

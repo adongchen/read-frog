@@ -6,6 +6,7 @@ import { DifficultWordsShortcut } from "./difficult-words-shortcut"
 import { InputTranslationHotkey } from "./input-translation-hotkey"
 import { NodeTranslationHotkey } from "./node-translation-hotkey"
 import { PageTranslationShortcut } from "./page-translation-shortcut"
+import { ProviderCycleShortcuts } from "./provider-cycle-shortcuts"
 import { SelectionAnnotationModeShortcut } from "./selection-annotation-mode-shortcut"
 import { SelectionAnnotationShortcut } from "./selection-annotation-shortcut"
 import { SelectionSpeakShortcut } from "./selection-speak-shortcut"
@@ -31,6 +32,7 @@ export function ShortcutsPage() {
       <ConfigDetailSection backTo="/preference" title={i18n.t("options.shortcuts.title")}>
         <PageTranslationShortcut />
         <TranslationModeShortcut />
+        <ProviderCycleShortcuts />
         <DifficultWordsShortcut />
         <SelectionTranslationShortcut />
         <SelectionSpeakShortcut />

@@ -19,6 +19,7 @@ import { glossaryConfigSchema } from "./glossary"
 import { languageDetectionConfigSchema } from "./language-detection"
 import { storedLanguageTagSchema } from "./language-tag"
 import { providersConfigSchema } from "./provider"
+import { providerCycleShortcutsSchema } from "./provider-cycle-shortcuts"
 import { storedProviderIdListSchema, storedProviderIdSchema } from "./provider-id"
 import {
   selectionToolbarBuiltInActionsSchema,
@@ -283,6 +284,7 @@ export const configSchema = z.object({
   pdf: pdfSchema,
   siteIntros: siteIntrosSchema,
   sidePanel: sidePanelSchema,
+  providerCycleShortcuts: providerCycleShortcutsSchema.optional(),
 })
 
 export type Config = z.infer<typeof configSchema>

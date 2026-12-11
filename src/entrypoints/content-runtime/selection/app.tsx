@@ -12,6 +12,7 @@ import { AnnotationProvider } from "./annotation/provider"
 import { BuiltInAiPromptDialog } from "./built-in-ai-prompt-dialog"
 import { DifficultWords } from "./difficult-words"
 import { useInputTranslation } from "./input-translation"
+import { ProviderCycleOverlay } from "./provider-cycle-overlay"
 import { SelectionToolbar } from "./selection-toolbar"
 import { SelectionCustomActionProvider } from "./selection-toolbar/custom-action-button/provider"
 import { SelectionSpeechProvider } from "./selection-toolbar/speak-button"
@@ -63,6 +64,7 @@ export default function App({
               <AnnotationModePill />
               <DifficultWords />
               <BuiltInAiPromptDialog />
+              <ProviderCycleOverlay portalContainer={portalContainer} />
             </AnnotationProvider>
           </SelectionSpeechProvider>
         </SelectionCustomActionProvider>
