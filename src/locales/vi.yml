@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: Hiển thị bản gốc
 sidePanel:
   firefoxUserActionHint: Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt.
+  firefoxUserActionShortcutHint: "Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt hoặc nhấn $1."
+  commands:
+    panel: "Mở hoặc đóng bảng bên"
+    translate: "Mở Dịch trong bảng bên"
   firefoxUserActionHelpText: Xem cách mở thanh bên Firefox
   firefoxUserActionHelpUrl: https://support.mozilla.org/vi/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "Dịch văn bản tôi chọn trên trang"
   comingSoon: "Sắp ra mắt"
   chatDescription: "Hỏi AI về trang bạn đang đọc và lưu từ vựng ngay khi đọc."
+  chat:
+    newChat: "Cuộc trò chuyện mới"
+    history: "Lịch sử"
+    historyEmpty: "Chưa có cuộc trò chuyện nào"
+    deleteConversation: "Xóa cuộc trò chuyện"
+    placeholder: "Hỏi về trang này"
+    placeholderNoPage: "Hỏi bất cứ điều gì"
+    send: "Gửi"
+    stop: "Dừng"
+    retry: "Thử lại"
+    model: "Mô hình"
+    scrollToEnd: "Cuộn đến tin nhắn mới nhất"
+    empty:
+      title: "Bạn đang đọc gì?"
+    suggestions:
+      summarize: "Tóm tắt trang này"
+      explainSelection: "Giải thích đoạn văn bản tôi đã chọn"
+      keyWords: "Chọn ra những từ đáng học trên trang này"
+      reviewNotes: "Kiểm tra tôi về những từ tôi mới lưu"
+    context:
+      attachPage: "Đính kèm trang này"
+      detachPage: "Không đính kèm trang này"
+      detachSelection: "Không đính kèm phần đã chọn"
+    tools:
+      readPage: "Đã đọc trang"
+      readPagePart: "Đã đọc phần $1 của trang"
+      readingPage: "Đang đọc trang"
+      searchedPage: "Đã tìm “$1” trên trang"
+      searchingPage: "Đang tìm “$1” trên trang"
+      notebook:
+        listNotebases: "Xem danh sách Notebase"
+        getNotebaseSchema: "Xem các trường của Notebase"
+        listNotes: "Tìm ghi chú"
+        getNote: "Xem ghi chú"
+        listCards: "Xem danh sách thẻ"
+        getCard: "Xem thẻ"
+        getStudyStats: "Xem thống kê học tập"
+        getReviewBacklog: "Xem các lượt ôn tập tồn đọng"
+        listReviewHistory: "Xem lịch sử ôn tập"
+        getStudySettings: "Xem cài đặt học tập"
+        createNotebase: "Tạo Notebase"
+        createNotes: "Lưu ghi chú"
+        updateNotes: "Sửa ghi chú"
+        deleteNotes: "Xóa ghi chú"
+        setCardSuspended: "Tạm dừng hoặc tiếp tục thẻ"
+        recordReview: "Ghi lại lượt ôn tập"
+        undoReview: "Hoàn tác lượt ôn tập"
+    compaction:
+      running: "Đang tóm tắt các tin nhắn trước"
+      summarized: "Các tin nhắn trước đã được tóm tắt"
+      trimmed: "Các tin nhắn trước đã được rút gọn cho vừa với mô hình"
+    errors:
+      noModel: "Hãy chọn một mô hình cho Trò chuyện trước."
+      tooLong: "Cuộc trò chuyện này quá dài đối với mô hình. Hãy bắt đầu cuộc trò chuyện mới."
+      cutOff: "Câu trả lời của mô hình bị cắt trước khi hoàn tất. Hãy thử lại hoặc yêu cầu ít hơn mỗi lần."
+      tooManySteps: "Câu trả lời cần quá nhiều bước nên đã dừng lại. Hãy thử lại để tiếp tục, hoặc hỏi ít hơn mỗi lần."
+      disconnected: "Mất kết nối với Read Frog. Hãy thử lại."
   reviewDescription: "Xem những từ cần ôn và số từ bạn đã thuộc."
   tooNarrow:
     title: "Bảng bên quá hẹp"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: Hiện tại chỉ bản dịch
         action: Nhấp để chuyển sang song ngữ
-  hub:
-    tooltip: Dịch văn bản với nhiều mô hình đồng thời
+  usage:
+    builtInAi: AI tích hợp
+    aiSubtitles: Phụ đề AI
+    needsPro: Cần gói Pro
+    unavailable: Không khả dụng
+    openUsagePage: Mở trang mức sử dụng
   blog:
     notification: Có gì mới trong Read Frog
   aiSmartContext: Ngữ cảnh thông minh AI
@@ -470,12 +535,14 @@ options:
         inputTranslation: Dịch đầu vào
         videoSubtitles: Phụ đề video
         noteSuggestion: Gợi ý ghi chú
+        chat: Trò chuyện
       descriptions:
         pageTranslation: Dịch toàn bộ trang ở chế độ song ngữ hoặc thay thế bản gốc.
         selectionTranslation: "Dịch văn bản bạn chọn; nghĩa của chú thích từ cũng lấy từ đây."
         inputTranslation: Dịch nội dung bạn gõ trong ô nhập trước khi gửi.
         videoSubtitles: Dịch phụ đề hiện ra trong trình phát video.
         noteSuggestion: Gợi ý các từ đáng lưu vào Notebase sau khi dịch vùng chọn.
+        chat: "Trả lời những gì bạn hỏi về trang trong mục Trò chuyện của bảng điều khiển bên."
     languageDetection:
       title: Phát hiện ngôn ngữ
       description: Ảnh hưởng đến phát hiện ngôn ngữ tự động dịch và độ chính xác chọn giọng nói.
@@ -761,6 +828,17 @@ options:
       doubleClickTrigger: "Chạy khi nhấp đúp để chọn"
       title: "Hành động AI"
       description: "Chạy một hành động AI trên văn bản đã chọn. Hành động tùy chỉnh chưa có phím tắt cho đến khi bạn đặt ở đây."
+    sidePanel:
+      title: "Bảng bên"
+      description: "Đây là phím tắt của trình duyệt, nên bạn đổi chúng trong phần cài đặt phím tắt của trình duyệt."
+      panel:
+        title: "Mở bảng bên"
+        description: "Mở bảng bên ở mục Trò chuyện. Nhấn lần nữa để đóng."
+      translate:
+        title: "Dịch trong bảng bên"
+        description: "Mở bảng bên ở mục Dịch."
+      change: "Đổi"
+      notSet: "Chưa đặt"
     turnedOff: "Tính năng đang tắt nên phím tắt này không có tác dụng cho đến khi bạn bật lại."
     turnOn: "Bật"
     clash: "Trùng phím tắt với “$1”. Hãy đổi một trong hai."
@@ -1009,7 +1087,7 @@ options:
             loop: Lặp lại cho từng trường theo thứ tự. Có thể dùng f.name, f.value và f.type.
             speak: Mọi phần tử có data-speak sẽ đọc to giá trị (hoặc văn bản của chính nó nếu giá trị trống) khi câu trả lời hoàn tất.
             speakLang: data-speak-lang chỉ định ngôn ngữ đọc (mã như es hoặc en-US) để dùng giọng của ngôn ngữ đó. Nếu không có, văn bản được đọc bằng ngôn ngữ của đoạn đã chọn. Văn bản chỉ viết được bằng chữ viết của ngôn ngữ đích, hoặc dài từ 30 ký tự (từ 200 nếu chưa biết ngôn ngữ của đoạn đã chọn) và được nhận diện là ngôn ngữ đích, sẽ được đọc bằng ngôn ngữ đích.
-            speakAutoplay: Phần tử có data-speak-autoplay sẽ tự đọc to khi câu trả lời hoàn tất. Chỉ phần tử đầu tiên như vậy được phát.
+            speakAutoplay: Phần tử có data-speak-autoplay sẽ tự đọc to khi câu trả lời hoàn tất. Nếu có nhiều phần tử như vậy, chúng được phát lần lượt theo thứ tự.
             status: Tạo kiểu theo trạng thái. data-status của phần tử chứa là streaming, done hoặc error.
             filters: newline_to_br giữ ngắt dòng (đặt ở cuối); lines tách văn bản thành danh sách dòng.
             styles: CSS trong khối <style> chỉ áp dụng bên trong kết quả này. Các màu --rf-* theo giao diện sáng và tối.
@@ -1029,9 +1107,25 @@ options:
             mathFilterInAttribute: Đừng dùng $1 trong giá trị thuộc tính. Công thức nó vẽ có dấu ngoặc kép, sẽ kết thúc thuộc tính.
             mediaFilterNotLast: media chỉ hoạt động khi là bộ lọc cuối cùng của một đầu ra.
             mediaFilterInAttribute: Đừng dùng media trong giá trị thuộc tính. Hình ảnh hoặc âm thanh nó vẽ có dấu ngoặc kép, sẽ kết thúc thuộc tính.
+            cssTooComplex: "CSS này quá phức tạp nên không áp dụng được: $1. Toàn bộ CSS trong <style> của bố cục sẽ không có hiệu lực."
+            typeAnswerFilterNotLast: type_answer chỉ hoạt động khi là bộ lọc cuối cùng của một đầu ra.
+            typeAnswerFilterInAttribute: Đừng dùng type_answer trong giá trị thuộc tính. Ô nhập đáp án nó vẽ có dấu ngoặc kép, sẽ kết thúc thuộc tính.
+            typeAnswerUnsupported: Ở đây type_answer không hiển thị gì. Bố cục này không nhận câu trả lời gõ vào.
             tooLong: Bố cục này dài hơn $1 ký tự và không thể lưu.
             fieldNotShown: '"$1" không được hiển thị trong bố cục này.'
             reservedFieldName: Tên trường "$1" là tên dành riêng trong bố cục. Hãy đổi tên trường.
+          cssLimit:
+            blockDepth: các khối lồng nhau sâu hơn $1 cấp
+            parenDepth: các dấu ngoặc lồng nhau sâu hơn $1 cấp
+            selectorProduct: một quy tắc lồng nhau nhân lên thành hơn $1 bộ chọn
+            nestedSelectors: các quy tắc lồng nhau nhân lên thành tổng cộng hơn $1 bộ chọn
+            stringLength: một khai báo có hơn $1 ký tự trong dấu ngoặc kép
+            counters: counters() được dùng hơn $1 lần
+            has: ":has() được dùng hơn $1 lần"
+            nthOf: ":nth-child(… of …) được dùng hơn $1 lần"
+            shadowLayers: một bóng đổ có hơn $1 lớp
+            filterFunctions: một bộ lọc có hơn $1 hàm
+            keyframeSelectors: các keyframe có tổng cộng hơn $1 bước
         notebase:
           title: Kết nối Notebase
           description: Lưu kết quả có cấu trúc của hành động này vào Notebase từ xa.
@@ -1900,6 +1994,7 @@ options:
   whatsNew:
     title: Có gì mới
     postType:
+      guide: Hướng dẫn
       promotion: Khuyến mãi
       update: Cập nhật
   rateUs:
@@ -1956,6 +2051,8 @@ pageDiagnosis:
   hint: "Nhấp vào một lý do để khoanh các đoạn tương ứng trên trang."
   close: "Đóng"
   unavailable: "Read Frog không thể chạy trên trang này"
+  refreshNeeded: "Tải lại trang này để Read Frog chạy trên đó"
+  refresh: "Tải lại"
   reasons:
     noProse: "Không có chữ để dịch"
     tooShort: "Quá ngắn để dịch"
@@ -2085,6 +2182,15 @@ action:
   unpinFromToolbar: Bỏ ghim khỏi thanh công cụ
   dragToReorder: Kéo để sắp xếp lại
   addCustomAction: Thêm hành động AI tùy chỉnh
+noteEdit:
+  edit: Chỉnh sửa trước khi lưu
+  hintDone: Xong
+  hintNewLine: Xuống dòng
+  cancel: Hủy
+sourceEdit:
+  edit: Sửa văn bản
+  done: Xong
+  cancel: Hủy
 noteSuggestion:
   title: Có thể bạn muốn lưu
   description: Chọn những từ bạn muốn lưu vào Notebase để ôn tập bất cứ lúc nào.

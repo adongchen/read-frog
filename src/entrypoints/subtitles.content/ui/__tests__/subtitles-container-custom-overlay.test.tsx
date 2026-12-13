@@ -16,6 +16,11 @@ vi.mock("../../atoms", async () => {
   }
 })
 vi.mock("../../learning/word-lookup-card", () => ({ WordLookupCard: () => null }))
+// Upstream runs its position experiment in the container; it reads atoms this
+// file's mock does not carry, and it is not what this seam guards.
+vi.mock("../../position-experiment/use-subtitle-position-experiment", () => ({
+  useSubtitlePositionExperiment: () => {},
+}))
 vi.mock("../custom-subtitles-provider", () => ({
   StaticSubtitleOverlayProvider: ({ children }: { children?: ReactNode }) => (
     <div data-testid="static-subtitle-overlay-provider">{children}</div>

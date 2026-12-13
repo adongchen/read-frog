@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: 顯示原文
 sidePanel:
   firefoxUserActionHint: 在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙。
+  firefoxUserActionShortcutHint: "在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙，或按 $1。"
+  commands:
+    panel: "開啟或關閉側邊欄"
+    translate: "在側邊欄中開啟翻譯"
   firefoxUserActionHelpText: 檢視 Firefox 側邊欄說明
   firefoxUserActionHelpUrl: https://support.mozilla.org/zh-TW/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "翻譯我在網頁上選取的文字"
   comingSoon: "即將推出"
   chatDescription: "針對正在閱讀的網頁向 AI 提問，邊讀邊儲存生字。"
+  chat:
+    newChat: "新對話"
+    history: "歷史紀錄"
+    historyEmpty: "還沒有對話"
+    deleteConversation: "刪除對話"
+    placeholder: "針對這個網頁提問"
+    placeholderNoPage: "問點什麼"
+    send: "傳送"
+    stop: "停止"
+    retry: "重試"
+    model: "模型"
+    scrollToEnd: "捲動到最新訊息"
+    empty:
+      title: "你在讀什麼？"
+    suggestions:
+      summarize: "總結這個網頁"
+      explainSelection: "解釋我選取的文字"
+      keyWords: "挑出這個網頁上值得學的單字"
+      reviewNotes: "考考我最近儲存的單字"
+    context:
+      attachPage: "附上這個網頁"
+      detachPage: "不附上這個網頁"
+      detachSelection: "不附上選取的文字"
+    tools:
+      readPage: "讀了網頁"
+      readPagePart: "讀了網頁的第 $1 部分"
+      readingPage: "正在讀網頁"
+      searchedPage: "在網頁中搜尋了「$1」"
+      searchingPage: "正在網頁中搜尋「$1」"
+      notebook:
+        listNotebases: "列出筆記庫"
+        getNotebaseSchema: "查看筆記庫欄位"
+        listNotes: "搜尋筆記"
+        getNote: "查看筆記"
+        listCards: "列出卡片"
+        getCard: "查看卡片"
+        getStudyStats: "查看學習統計"
+        getReviewBacklog: "查看積壓的複習"
+        listReviewHistory: "查看複習紀錄"
+        getStudySettings: "查看學習設定"
+        createNotebase: "建立筆記庫"
+        createNotes: "儲存筆記"
+        updateNotes: "修改筆記"
+        deleteNotes: "刪除筆記"
+        setCardSuspended: "暫停或恢復卡片"
+        recordReview: "記錄複習"
+        undoReview: "復原複習"
+    compaction:
+      running: "正在總結先前的訊息"
+      summarized: "先前的訊息已總結"
+      trimmed: "先前的訊息已縮短，以符合模型的限制"
+    errors:
+      noModel: "請先為對話選擇一個模型。"
+      tooLong: "這段對話對模型來說太長了，請開始新對話。"
+      cutOff: "模型的回答還沒寫完就被截斷了。請重試，或者一次少要求一些。"
+      tooManySteps: "這次回答用的步驟太多，已停下。請重試讓它接著做，或者一次少要求一些。"
+      disconnected: "與陪讀蛙的連線中斷了，請重試。"
   reviewDescription: "查看哪些單字該複習了，以及已經掌握了多少。"
   tooNarrow:
     title: "側邊欄太窄了"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: 目前為僅譯文
         action: 點選切換為雙語對照
-  hub:
-    tooltip: 一次使用多個翻譯模型翻譯文字
+  usage:
+    builtInAi: 內建 AI
+    aiSubtitles: AI 字幕
+    needsPro: 需要 Pro
+    unavailable: 暫不可用
+    openUsagePage: 開啟用量頁
   blog:
     notification: 陪讀蛙更新動態
   aiSmartContext: AI 智慧上下文
@@ -471,12 +536,14 @@ options:
         inputTranslation: 輸入翻譯
         videoSubtitles: 影片字幕
         noteSuggestion: 猜你想存
+        chat: 對話
       descriptions:
         pageTranslation: 翻譯整個網頁，雙語對照或直接取代原文。
         selectionTranslation: "翻譯你選取的文字；單字標註的釋義也由它產生。"
         inputTranslation: 在送出前翻譯你寫在輸入框裡的內容。
         videoSubtitles: 翻譯影片播放器中隨播放出現的字幕。
         noteSuggestion: 選取文字翻譯後，推薦值得存入筆記庫的詞條。
+        chat: "在側邊欄的對話裡回答你關於網頁的提問。"
     languageDetection:
       title: 語言偵測
       description: 影響自動翻譯語言偵測和朗讀語音選擇的準確性。
@@ -762,6 +829,17 @@ options:
       doubleClickTrigger: "雙擊選取時執行"
       title: "AI 指令"
       description: "對選取的文字執行 AI 指令。自訂指令預設沒有快速鍵，在這裡設定即可。"
+    sidePanel:
+      title: "側邊欄"
+      description: "這些是瀏覽器的快速鍵，要到瀏覽器的快速鍵設定裡修改。"
+      panel:
+        title: "開啟側邊欄"
+        description: "開啟側邊欄並顯示對話，再按一次關閉。"
+      translate:
+        title: "側邊欄翻譯"
+        description: "開啟側邊欄並顯示翻譯。"
+      change: "修改"
+      notSet: "未設定"
     turnedOff: "此功能已關閉，重新開啟前快速鍵不會生效。"
     turnOn: "去開啟"
     clash: "與「$1」的快速鍵相同，請修改其中一個。"
@@ -1015,7 +1093,7 @@ options:
             loop: 依序對每個欄位重複一次，可使用 f.name、f.value 和 f.type。
             speak: 帶有 data-speak 的任何元素會在回答完成後朗讀該值（值為空時朗讀元素本身的文字）。
             speakLang: data-speak-lang 指定朗讀語言（如 es、en-US），會用該語言的聲音朗讀；未指定時，依所選文字的語言朗讀。只有目標語言的文字系統能寫出的文字，或 30 個字元以上（所選文字的語言未知時為 200 個）且偵測為目標語言的文字，依目標語言朗讀。
-            speakAutoplay: 帶有 data-speak-autoplay 的元素會在回答完成後自動朗讀，只有第一個這樣的元素會播放。
+            speakAutoplay: 帶有 data-speak-autoplay 的元素會在回答完成後自動朗讀，有多個這樣的元素時按順序依次播放。
             status: 依狀態設定樣式，宿主的 data-status 為 streaming、done 或 error。
             filters: newline_to_br 保留換行（需放在最後）；lines 將文字拆成逐行的清單。
             styles: <style> 中的 CSS 只作用於此結果。--rf-* 色彩會跟隨淺色和深色主題。
@@ -1035,9 +1113,25 @@ options:
             mathFilterInAttribute: 不要在屬性值裡使用 $1，它畫出的公式含有引號，會提前結束屬性。
             mediaFilterNotLast: media 只有作為輸出的最後一個篩選器才有效。
             mediaFilterInAttribute: 不要在屬性值裡使用 media，它畫出的圖片或音訊含有引號，會提前結束屬性。
+            cssTooComplex: 這段 CSS 太複雜，無法套用（$1），版面 <style> 裡的 CSS 都不會生效。
+            typeAnswerFilterNotLast: type_answer 只有作為輸出的最後一個篩選器才有效。
+            typeAnswerFilterInAttribute: 不要在屬性值裡使用 type_answer，它畫出的答題框含有引號，會提前結束屬性。
+            typeAnswerUnsupported: type_answer 在這裡不會顯示任何內容，這個版面不支援輸入答案。
             tooLong: 版面超過 $1 個字元，無法儲存。
             fieldNotShown: 「$1」未在此版面中顯示。
             reservedFieldName: 欄位名稱「$1」是版面保留名稱，請重新命名該欄位。
+          cssLimit:
+            blockDepth: 區塊巢狀超過 $1 層
+            parenDepth: 括號巢狀超過 $1 層
+            selectorProduct: 一條巢狀規則會展開成超過 $1 個選擇器
+            nestedSelectors: 巢狀規則總共會展開成超過 $1 個選擇器
+            stringLength: 一條宣告裡引號內的字元超過 $1 個
+            counters: counters() 用了超過 $1 次
+            has: ":has() 用了超過 $1 次"
+            nthOf: ":nth-child(… of …) 用了超過 $1 次"
+            shadowLayers: 一個陰影超過 $1 層
+            filterFunctions: 一個濾鏡超過 $1 個函式
+            keyframeSelectors: 關鍵影格總共超過 $1 個步驟
         notebase:
           title: 筆記庫連線
           description: 將這個指令的結構化結果儲存到遠端筆記庫。
@@ -1910,6 +2004,7 @@ options:
   whatsNew:
     title: 最近更新
     postType:
+      guide: 指南
       promotion: 優惠
       update: 更新
   rateUs:
@@ -1966,6 +2061,8 @@ pageDiagnosis:
   hint: "點選原因，在頁面上框出對應段落。"
   close: "關閉"
   unavailable: "陪讀蛙無法在此頁面執行"
+  refreshNeeded: "重新整理此頁面後，陪讀蛙就能在這裡執行"
+  refresh: "重新整理"
   reasons:
     noProse: "沒有可翻譯的文字"
     tooShort: "太短，不翻譯"
@@ -2095,6 +2192,15 @@ action:
   unpinFromToolbar: 從工具列取消釘選
   dragToReorder: 拖曳以排序
   addCustomAction: 新增自訂 AI 指令
+noteEdit:
+  edit: 儲存前編輯
+  hintDone: 完成
+  hintNewLine: 換行
+  cancel: 取消
+sourceEdit:
+  edit: 編輯原文
+  done: 完成
+  cancel: 取消
 noteSuggestion:
   title: 猜你想存
   description: 選擇要存入筆記庫的詞，將來隨時複習

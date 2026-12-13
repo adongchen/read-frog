@@ -21,13 +21,22 @@ export interface NoteSaveCompletion extends NoteSaveDetails {
 }
 
 /** The user asked to save; whether the notes reached the server is reported separately. */
-export function trackNoteSaveRequested({ surface, saveSource, noteCount }: NoteSaveDetails): void {
+export function trackNoteSaveRequested({
+  surface,
+  saveSource,
+  noteCount,
+  editedNoteCount,
+}: NoteSaveDetails & {
+  /** How many of the notes the user edited before saving. */
+  editedNoteCount: number
+}): void {
   void trackFeatureUsed({
     ...createFeatureUsageContext(ANALYTICS_FEATURE.NOTE_SAVE, surface),
     ...UNKNOWN_FEATURE_PROVIDER,
     action_id: "save_requested",
     save_source: saveSource,
     note_count: noteCount,
+    edited_note_count: editedNoteCount,
     outcome: "success",
   })
 }
@@ -54,7 +63,23 @@ export function createNoteSaveCompletedEvent(
     : { ...event, outcome: "success" }
 }
 
+const completionListeners = new Set<(completion: NoteSaveCompletion) => void>()
+
+/**
+ * Hears every save that finishes in this content script, as the subtitles' daily counts do
+ * for notes saved from a subtitle lookup. Returns the unsubscribe.
+ */
+export function onNoteSaveCompleted(listener: (completion: NoteSaveCompletion) => void) {
+  completionListeners.add(listener)
+  return () => {
+    completionListeners.delete(listener)
+  }
+}
+
 /** For saves that finish in a content script; the background reports its own. */
 export function trackNoteSaveCompleted(completion: NoteSaveCompletion): void {
   void trackFeatureUsed(createNoteSaveCompletedEvent(completion))
+  for (const listener of completionListeners) {
+    listener(completion)
+  }
 }

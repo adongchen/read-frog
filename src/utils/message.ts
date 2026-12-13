@@ -10,11 +10,14 @@ import type {
   DifficultWordsThresholdChange,
 } from "./difficult-words/types"
 import type { GuideDictionaryNotebaseCompletionInput } from "./guide/dictionary-notebase"
+import type { SidePanelToolId } from "@/entrypoints/sidepanel/tools"
 import type {
   BuiltInAiPromptEvent,
+  ExperimentVariant,
   FeatureUsageContext,
   FeatureUsedEventProperties,
   SiteIntroAction,
+  SubtitleDailyStatsCounts,
 } from "@/types/analytics"
 import type {
   BackgroundGenerateTextPayload,
@@ -32,6 +35,7 @@ import type {
   TTSPlaybackStopRequest,
 } from "@/types/tts-playback"
 import type { TTSSynthesizeRequest, TTSSynthesizeWireResponse } from "@/types/tts-synthesize"
+import type { ChatConversationSnapshot, ChatConversationSummary } from "@/utils/chat/types"
 import type { ConfigSyncPlan } from "@/utils/config-sync/scheduler"
 import type { ConfigSyncRequestOutcome } from "@/utils/config-sync/service"
 import type { FreeTranslateProviderId } from "@/utils/config/free-translate-provider"
@@ -50,6 +54,7 @@ import type {
 } from "@/utils/providers/provider-cycle"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
+import type { BrowserCommand } from "@/utils/side-panel-shortcuts"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
@@ -85,6 +90,12 @@ interface ProtocolMap {
           | "requires-extension-user-action"
       }
   >
+  /** The browser's keyboard shortcuts, for pages that can't read them: a content script can't. */
+  getSidePanelCommands: () => BrowserCommand[]
+  /** The tool a shortcut asked this window's panel to show, if it still waits; it is then gone. */
+  takeSidePanelTool: (data: { windowId: number }) => SidePanelToolId | null
+  /** To an open panel: a shortcut asked for a tool, to take with `takeSidePanelTool`. */
+  sidePanelToolRequested: () => void
   // config
   getInitialConfig: () => Config | null
   // The machine translator a guest can use instead of Built-in AI: Google where this
@@ -165,6 +176,11 @@ interface ProtocolMap {
   // analytics
   trackFeatureUsedEvent: (data: FeatureUsedEventProperties) => void
   trackBuiltInAiPromptEvent: (data: BuiltInAiPromptEvent) => void
+  // The subtitle-position experiment (background/subtitle-position-experiment.ts). Asked
+  // only for subtitles it covers: on a YouTube watch page, in the lower half.
+  getSubtitlePositionVariant: () => ExperimentVariant | null
+  reportSubtitlePositionExposure: () => void
+  recordSubtitleDailyStats: (data: Partial<SubtitleDailyStatsCounts>) => void
   // user guide
   pinStateChanged: (data: { isPinned: boolean }) => void
   getPinState: () => boolean
@@ -379,6 +395,13 @@ interface ProtocolMap {
   // offscreen internal
   ttsOffscreenPlay: (data: TTSPlaybackStartRequest) => Promise<TTSPlaybackStartResponse>
   ttsOffscreenStop: (data: TTSPlaybackStopRequest) => Promise<{ ok: true }>
+  // The side panel's Chat conversations, which the background keeps
+  // (background/chat). A turn itself streams over a port (utils/chat/types.ts).
+  chatLoad: (data: { chatId: string }) => ChatConversationSnapshot | null
+  chatList: () => ChatConversationSummary[]
+  chatDelete: (data: { chatId: string }) => void
+  /** The stop button. Answers once the turn has saved what it had written. */
+  chatStop: (data: { chatId: string }) => void
 }
 
 export const { sendMessage, onMessage } = defineExtensionMessaging<ProtocolMap>()

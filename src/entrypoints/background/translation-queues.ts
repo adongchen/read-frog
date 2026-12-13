@@ -1,6 +1,6 @@
+import type { ProviderConfig } from "@read-frog/providers"
 import type { HostedAiTextStreamRoute } from "@/types/background-stream"
 import type { Config } from "@/types/config/config"
-import type { ProviderConfig } from "@/types/config/provider"
 import type { BatchQueueConfig, RequestQueueConfig } from "@/types/config/translate"
 import type { WebPagePromptContext } from "@/types/content"
 import type { ProviderRequestRouting } from "@/types/hosted-request"
@@ -9,8 +9,8 @@ import type { PromptResolver } from "@/utils/host/translate/api/ai"
 import type { BatchFormat } from "@/utils/prompts/batch-format"
 import type { SerializableProviderRef } from "@/utils/providers/provider-ref"
 import { LANGUAGE_ENGLISH_NAMES } from "@read-frog/definitions"
+import { isLLMProviderConfig } from "@read-frog/providers"
 import { storage } from "#imports"
-import { isLLMProviderConfig } from "@/types/config/provider"
 import { putBatchRequestRecord } from "@/utils/batch-request-record"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "@/utils/constants/config"
 import { BATCH_TIMEOUT_PER_CHAR_MS, MAX_BATCH_EXTRA_TIMEOUT_MS } from "@/utils/constants/translate"
@@ -19,6 +19,7 @@ import { Sha256Hex } from "@/utils/hash"
 import { executeTranslate } from "@/utils/host/translate/execute-translate"
 import { getTranslationDiagnostics } from "@/utils/hosted-ai/diagnostics"
 import { withBuiltInAiRequestId } from "@/utils/hosted-ai/request-id"
+import { logFirstBuiltInAiRetry } from "@/utils/hosted-ai/retry-log"
 import { requireHostedFeature } from "@/utils/hosted-ai/routing"
 import { createLogger } from "@/utils/logging/logger"
 import { getSubtitlesTranslatePrompt, SUBTITLE_BATCH_FORMAT } from "@/utils/prompts/subtitles"
@@ -406,6 +407,7 @@ async function createTranslationQueues<TContext>(config: TranslationQueueSetupCo
       return requestQueue
         .enqueue(batchThunk, earliestScheduleAt, hash, meta.scopes, {
           extraTimeoutMs: getBatchExtraTimeoutMs(totalCharacters),
+          onRetry: logFirstBuiltInAiRetry(queueLog, hostedRequestId),
         })
         .catch(rethrowWithHostedRequestId(hostedRequestId))
     },
@@ -432,7 +434,9 @@ async function createTranslationQueues<TContext>(config: TranslationQueueSetupCo
         })
       }
       return requestQueue
-        .enqueue(thunk, scheduleAt, hash, scope ? [scope] : undefined)
+        .enqueue(thunk, scheduleAt, hash, scope ? [scope] : undefined, {
+          onRetry: logFirstBuiltInAiRetry(queueLog, hostedRequestId),
+        })
         .catch(rethrowWithHostedRequestId(hostedRequestId))
     },
     onError: (error, context) => {

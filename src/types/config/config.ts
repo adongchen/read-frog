@@ -1,4 +1,10 @@
 import { langLevel } from "@read-frog/definitions"
+import {
+  DEFAULT_CHAT_PROVIDER_ID,
+  providersConfigSchema,
+  storedProviderIdListSchema,
+  storedProviderIdSchema,
+} from "@read-frog/providers"
 import { z } from "zod"
 import { BUILT_IN_DICTIONARY_ACTION_ID } from "@/utils/constants/custom-action"
 import {
@@ -18,9 +24,7 @@ import { floatingButtonSchema } from "./floating-button"
 import { glossaryConfigSchema } from "./glossary"
 import { languageDetectionConfigSchema } from "./language-detection"
 import { storedLanguageTagSchema } from "./language-tag"
-import { providersConfigSchema } from "./provider"
 import { providerCycleShortcutsSchema } from "./provider-cycle-shortcuts"
-import { storedProviderIdListSchema, storedProviderIdSchema } from "./provider-id"
 import {
   selectionToolbarBuiltInActionsSchema,
   selectionToolbarCustomActionsSchema,
@@ -249,6 +253,15 @@ const sidePanelSchema = z
   })
   .default({ followSelection: false })
 
+// The AI Chat in the side panel. `.default()` lets a config stored before v147
+// parse in UI contexts that load ahead of the background migration.
+const chatSchema = z
+  .object({
+    // The model Chat runs on: a Built-in AI model or one of the user's own LLM providers.
+    providerId: storedProviderIdSchema,
+  })
+  .default({ providerId: DEFAULT_CHAT_PROVIDER_ID })
+
 // Complete config schema. Each part is checked on its own: a reference from
 // one part to another (a feature's provider, an action's provider, the action
 // the save suggestion runs) is checked where it is used, not here, so a
@@ -285,6 +298,7 @@ export const configSchema = z.object({
   siteIntros: siteIntrosSchema,
   sidePanel: sidePanelSchema,
   providerCycleShortcuts: providerCycleShortcutsSchema.optional(),
+  chat: chatSchema,
 })
 
 export type Config = z.infer<typeof configSchema>

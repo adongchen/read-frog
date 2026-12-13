@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: 显示原文
 sidePanel:
   firefoxUserActionHint: 在 Firefox 中，请从浏览器侧边栏打开陪读蛙。
+  firefoxUserActionShortcutHint: "在 Firefox 中，请从浏览器侧边栏打开陪读蛙，或按 $1。"
+  commands:
+    panel: "打开或关闭侧边栏"
+    translate: "在侧边栏中打开翻译"
   firefoxUserActionHelpText: 查看 Firefox 侧边栏说明
   firefoxUserActionHelpUrl: https://support.mozilla.org/zh-CN/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "翻译我在网页上选中的文字"
   comingSoon: "即将推出"
   chatDescription: "就正在读的网页向 AI 提问，边读边保存生词。"
+  chat:
+    newChat: "新对话"
+    history: "历史记录"
+    historyEmpty: "还没有对话"
+    deleteConversation: "删除对话"
+    placeholder: "就这个网页提问"
+    placeholderNoPage: "问点什么"
+    send: "发送"
+    stop: "停止"
+    retry: "重试"
+    model: "模型"
+    scrollToEnd: "滚动到最新消息"
+    empty:
+      title: "你在读什么？"
+    suggestions:
+      summarize: "总结这个网页"
+      explainSelection: "解释我选中的文字"
+      keyWords: "挑出这个网页上值得学的词"
+      reviewNotes: "考考我最近保存的词"
+    context:
+      attachPage: "附上这个网页"
+      detachPage: "不附上这个网页"
+      detachSelection: "不附上选中的文字"
+    tools:
+      readPage: "读了网页"
+      readPagePart: "读了网页的第 $1 部分"
+      readingPage: "正在读网页"
+      searchedPage: "在网页里搜索了“$1”"
+      searchingPage: "正在网页里搜索“$1”"
+      notebook:
+        listNotebases: "列出笔记库"
+        getNotebaseSchema: "查看笔记库字段"
+        listNotes: "查找笔记"
+        getNote: "查看笔记"
+        listCards: "列出卡片"
+        getCard: "查看卡片"
+        getStudyStats: "查看学习统计"
+        getReviewBacklog: "查看积压的复习"
+        listReviewHistory: "查看复习记录"
+        getStudySettings: "查看学习设置"
+        createNotebase: "新建笔记库"
+        createNotes: "保存笔记"
+        updateNotes: "修改笔记"
+        deleteNotes: "删除笔记"
+        setCardSuspended: "暂停或恢复卡片"
+        recordReview: "记录复习"
+        undoReview: "撤销复习"
+    compaction:
+      running: "正在总结之前的消息"
+      summarized: "之前的消息已总结"
+      trimmed: "之前的消息已缩短，以适应模型"
+    errors:
+      noModel: "请先为对话选择一个模型。"
+      tooLong: "这段对话对模型来说太长了，请开始新对话。"
+      cutOff: "模型的回答还没写完就被截断了。请重试，或者一次少要求一些。"
+      tooManySteps: "这次回答用的步骤太多，已停下。请重试让它接着做，或者一次少要求一些。"
+      disconnected: "与陪读蛙的连接断开了，请重试。"
   reviewDescription: "查看哪些单词该复习了，以及已经掌握了多少。"
   tooNarrow:
     title: "侧边栏太窄了"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: 当前为仅译文
         action: 点击切换为双语对照
-  hub:
-    tooltip: 一次性调用多个翻译模型翻译文本
+  usage:
+    builtInAi: 内置 AI
+    aiSubtitles: AI 字幕
+    needsPro: 需要 Pro
+    unavailable: 暂不可用
+    openUsagePage: 打开用量页
   blog:
     notification: 陪读蛙更新动态
   aiSmartContext: AI 智能上下文
@@ -471,12 +536,14 @@ options:
         inputTranslation: 输入翻译
         videoSubtitles: 视频字幕
         noteSuggestion: 猜你想存
+        chat: 对话
       descriptions:
         pageTranslation: 翻译整个网页，双语对照或直接替换原文。
         selectionTranslation: "翻译你选中的文本；划词标注的释义也由它生成。"
         inputTranslation: 在发送前翻译你写在输入框里的内容。
         videoSubtitles: 翻译视频播放器中随播放出现的字幕。
         noteSuggestion: 划词翻译后，推荐值得存入笔记库的词条。
+        chat: "在侧边栏的对话里回答你关于网页的提问。"
     languageDetection:
       title: 语言检测
       description: 影响自动翻译语言检测和朗读语音选择的准确性。
@@ -775,6 +842,17 @@ options:
       title: "AI 指令"
       description: "对选中的文本运行 AI 指令。自定义指令默认没有快捷键，在这里设置即可。"
       doubleClickTrigger: "双击选中时运行"
+    sidePanel:
+      title: "侧边栏"
+      description: "这些是浏览器的快捷键，要到浏览器的快捷键设置里修改。"
+      panel:
+        title: "打开侧边栏"
+        description: "打开侧边栏并显示对话，再按一次关闭。"
+      translate:
+        title: "侧边栏翻译"
+        description: "打开侧边栏并显示翻译。"
+      change: "修改"
+      notSet: "未设置"
     turnedOff: "该功能已关闭，重新开启前快捷键不会生效。"
     turnOn: "去开启"
     clash: "与「$1」的快捷键相同，请修改其中一个。"
@@ -1028,7 +1106,7 @@ options:
             loop: 按顺序对每个字段重复一次，可使用 f.name、f.value 和 f.type。
             speak: 带 data-speak 的任意元素会在回答完成后朗读该值（值为空时朗读元素自身的文字）。
             speakLang: data-speak-lang 指定朗读语言（如 es、en-US），会用该语言的声音朗读；不写时，按所选文字的语言朗读。只有目标语言的文字系统能写出的文字，或 30 个字符以上（所选文字的语言未知时为 200 个）且检测为目标语言的文字，按目标语言朗读。
-            speakAutoplay: 带 data-speak-autoplay 的元素会在回答完成后自动朗读，只有第一个这样的元素会播放。
+            speakAutoplay: 带 data-speak-autoplay 的元素会在回答完成后自动朗读，有多个这样的元素时按顺序依次播放。
             status: 按状态设置样式，宿主的 data-status 为 streaming、done 或 error。
             filters: newline_to_br 保留换行（需放在最后）；lines 把文本拆成按行的列表。
             styles: <style> 中的 CSS 只作用于此结果。--rf-* 颜色会跟随浅色和深色主题。
@@ -1048,9 +1126,25 @@ options:
             mathFilterInAttribute: 不要在属性值里使用 $1，它画出的公式含有引号，会提前结束属性。
             mediaFilterNotLast: media 只有作为输出的最后一个过滤器才有效。
             mediaFilterInAttribute: 不要在属性值里使用 media，它画出的图片或音频含有引号，会提前结束属性。
+            cssTooComplex: 这段 CSS 太复杂，无法应用（$1），版式 <style> 里的 CSS 都不会生效。
+            typeAnswerFilterNotLast: type_answer 只有作为输出的最后一个过滤器才有效。
+            typeAnswerFilterInAttribute: 不要在属性值里使用 type_answer，它画出的答题框含有引号，会提前结束属性。
+            typeAnswerUnsupported: type_answer 在这里不会显示任何内容，这个版式不支持输入答案。
             tooLong: 版式超过 $1 个字符，无法保存。
             fieldNotShown: 「$1」未在此版式中显示。
             reservedFieldName: 字段名「$1」是版式保留名，请重命名该字段。
+          cssLimit:
+            blockDepth: 块嵌套超过 $1 层
+            parenDepth: 括号嵌套超过 $1 层
+            selectorProduct: 一条嵌套规则会展开成超过 $1 个选择器
+            nestedSelectors: 嵌套规则总共会展开成超过 $1 个选择器
+            stringLength: 一条声明里引号内的字符超过 $1 个
+            counters: counters() 用了超过 $1 次
+            has: ":has() 用了超过 $1 次"
+            nthOf: ":nth-child(… of …) 用了超过 $1 次"
+            shadowLayers: 一个阴影超过 $1 层
+            filterFunctions: 一个滤镜超过 $1 个函数
+            keyframeSelectors: 关键帧总共超过 $1 个步骤
         notebase:
           title: 笔记库连接
           description: 将这个指令的结构化结果保存到远程笔记库。
@@ -1923,6 +2017,7 @@ options:
   whatsNew:
     title: 最近更新
     postType:
+      guide: 指南
       promotion: 优惠
       update: 更新
   rateUs:
@@ -1979,6 +2074,8 @@ pageDiagnosis:
   hint: "点击原因，在页面上框出对应段落。"
   close: "关闭"
   unavailable: "陪读蛙无法在此页面运行"
+  refreshNeeded: "刷新此页面后，陪读蛙就能在这里运行"
+  refresh: "刷新"
   reasons:
     noProse: "没有可翻译的文字"
     tooShort: "太短，不翻译"
@@ -2108,6 +2205,15 @@ action:
   unpinFromToolbar: 从工具栏取消固定
   dragToReorder: 拖动以排序
   addCustomAction: 添加自定义 AI 指令
+noteEdit:
+  edit: 保存前编辑
+  hintDone: 完成
+  hintNewLine: 换行
+  cancel: 取消
+sourceEdit:
+  edit: 编辑原文
+  done: 完成
+  cancel: 取消
 noteSuggestion:
   title: 猜你想存
   description: 选择要存入笔记库的词，将来随时复习

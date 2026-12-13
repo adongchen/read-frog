@@ -2,12 +2,15 @@ import type {
   BackgroundStructuredObjectStreamSnapshot,
   BackgroundTextStreamSnapshot,
 } from "@/types/background-stream"
+import {
+  DEFAULT_PROVIDER_CONFIG,
+  ProviderSetupError,
+  sanitizeHostedAiModels,
+} from "@read-frog/providers"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeBrowser } from "wxt/testing/fake-browser"
 import { env } from "@/env"
-import { DEFAULT_PROVIDER_CONFIG } from "@/utils/constants/providers"
 import { testHostedAiModels } from "@/utils/hosted-ai/__tests__/test-models"
-import { ProviderSetupError } from "@/utils/providers/provider-setup-error"
 import { defaultRequestRetryPolicy, isOutputLengthLimitError } from "@/utils/request/retry-policy"
 
 const streamTextMock = vi.fn<(...args: any[]) => any>()
@@ -51,6 +54,9 @@ vi.mock("ai", () => ({
 
 vi.mock("@/utils/providers/model", () => ({
   getModelById: getModelByIdMock,
+}))
+
+vi.mock("@read-frog/providers/ai-sdk", () => ({
   getLanguageModelForConfig: getLanguageModelForConfigMock,
 }))
 
@@ -128,7 +134,7 @@ function createMockPort(name: string) {
 
 /** The model list as the background keeps it after a status fetch. */
 async function storeTestModels() {
-  const { sanitizeHostedAiModels, storeHostedAiModels } = await import("@/utils/hosted-ai/models")
+  const { storeHostedAiModels } = await import("@/utils/hosted-ai/models")
   await storeHostedAiModels(sanitizeHostedAiModels(testHostedAiModels())!)
 }
 
@@ -690,6 +696,88 @@ describe("background-stream", () => {
     },
   )
 
+  // REA-99: the server refuses a request id it has seen before with a 409
+  // CONFLICT. Each send of a queued Built-in AI request carries the same id,
+  // so a retry gets the same 409 and the queue would just spend its retries,
+  // unless the server says it is still answering the earlier send.
+  describe("a Built-in AI request id the server has seen before", () => {
+    const REQUEST_ID = "123e4567-e89b-42d3-a456-426614174004"
+    const retryContext = {
+      retryCount: 0,
+      maxRetries: 2,
+      baseRetryDelayMs: 1_000,
+      now: 0,
+      rateLimitRetryCount: 0,
+      consecutiveRateLimits: 0,
+    }
+    const conflict = (data: unknown) =>
+      Object.assign(new Error("Hosted AI request ID has already been used."), {
+        code: "CONFLICT",
+        status: 409,
+        data,
+      })
+
+    // Refused before the stream opens (the text path's own catch), then after
+    // the first part (the shared mid-stream normalizer).
+    async function sendBothWays(error: () => Error): Promise<unknown[]> {
+      const { runStreamTextInBackground } = await import("../background-stream")
+      const send = () =>
+        runStreamTextInBackground({
+          providerKind: "system",
+          hostedFeature: "pageTranslation",
+          providerId: "read-frog-ai:gpt-6-luna",
+          requestId: REQUEST_ID,
+          instructions: "Translate text",
+          prompt: "Hello world",
+        }).catch((caught: unknown) => caught)
+
+      hostedStreamTextMock.mockRejectedValueOnce(error())
+      const beforeOpen = await send()
+      hostedStreamTextMock.mockResolvedValueOnce(
+        (async function* () {
+          yield { type: "start" }
+          throw error()
+        })(),
+      )
+      const midStream = await send()
+      return [beforeOpen, midStream]
+    }
+
+    it.each([
+      { name: "with no data (an older server)", data: undefined },
+      { name: "naming only the request id", data: { requestId: REQUEST_ID } },
+      { name: "in flight with no wait", data: { reason: "in_flight" } },
+      { name: "in flight, wait not a number", data: { reason: "in_flight", retryAfterMs: "3000" } },
+      { name: "for another reason", data: { reason: "answered", retryAfterMs: 3_000 } },
+    ])("fails the request at once on a 409 $name", async ({ data }) => {
+      for (const caught of await sendBothWays(() => conflict(data))) {
+        expect(defaultRequestRetryPolicy.decide(caught, retryContext)).toEqual({ action: "fail" })
+        // Still the server's own error, so the request id it names shows as before.
+        expect(caught).toMatchObject({
+          code: "CONFLICT",
+          message: "Hosted AI request ID has already been used.",
+          builtInAiRequestId: REQUEST_ID,
+        })
+      }
+    })
+
+    it("retries under the same id after the server's wait while it is still answering", async () => {
+      const data = { requestId: REQUEST_ID, reason: "in_flight", retryAfterMs: 3_000 }
+
+      for (const caught of await sendBothWays(() => conflict(data))) {
+        const decision = defaultRequestRetryPolicy.decide(caught, retryContext)
+        expect(decision.action).toBe("retry")
+        if (decision.action !== "retry") continue
+        expect(decision.delayMs).toBeGreaterThanOrEqual(3_000)
+        expect(decision.delayMs).toBeLessThanOrEqual(3_300)
+        // Within the queue's retry budget, like any retry.
+        expect(
+          defaultRequestRetryPolicy.decide(caught, { ...retryContext, retryCount: 2 }),
+        ).toEqual({ action: "fail" })
+      }
+    })
+  })
+
   it("treats structured object streams without finish as protocol errors", async () => {
     getModelByIdMock.mockResolvedValue("mock-model")
     streamTextMock.mockReturnValue({
@@ -906,7 +994,9 @@ describe("background-stream", () => {
     })
 
     expect(getModelByIdMock).not.toHaveBeenCalled()
-    expect(getLanguageModelForConfigMock).toHaveBeenCalledWith(providerConfig)
+    expect(getLanguageModelForConfigMock).toHaveBeenCalledWith(providerConfig, {
+      websiteUrl: env.WXT_WEBSITE_URL,
+    })
     expect(streamTextMock).toHaveBeenCalledWith(
       expect.objectContaining({
         model: "snapshot-model",

@@ -1,15 +1,19 @@
-import type { ProviderConfig } from "@/types/config/provider"
+import type { ProviderConfig } from "@read-frog/providers"
 import type { HostedAiStatus, HostedAiTierStatus } from "@/utils/hosted-ai/types"
-import { describe, expect, it } from "vitest"
+import { DEFAULT_BUILT_IN_AI_PROVIDER_ID, sanitizeHostedAiModels } from "@read-frog/providers"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
-import { buildFeatureProviderPatch } from "@/utils/constants/feature-providers"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
 import {
+  buildFeatureProviderPatch,
+  getAvailableFeatureKeys,
+  getShownFeatureKeys,
+} from "@/utils/constants/feature-providers"
+import {
+  DEPRECATED_STATUS_FIELDS,
   LUNA_PROVIDER_ID,
   SOL_PROVIDER_ID,
   testHostedAiModels,
 } from "@/utils/hosted-ai/__tests__/test-models"
-import { sanitizeHostedAiModels } from "@/utils/hosted-ai/models"
 import { isSystemProviderSelectorItem } from "@/utils/providers/provider-display"
 import {
   BUILT_IN_AI_PROVIDER_LOGO,
@@ -34,9 +38,10 @@ function getProviderById(id: string): ProviderConfig {
 function statusWithAllTiers(tier: HostedAiTierStatus): HostedAiStatus {
   const entry = { normal: tier, advance: tier }
   return {
-    pools: [],
+    ...DEPRECATED_STATUS_FIELDS,
+    creditPools: [],
     models: testHostedAiModels(),
-    features: {
+    featureStatus: {
       pageTranslation: entry,
       customAction: entry,
       noteSuggestion: entry,
@@ -93,6 +98,45 @@ describe("feature providers", () => {
             },
           },
         },
+      })
+    })
+  })
+
+  describe("the features a provider can be assigned to", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    const sidePanelOn = {
+      ...DEFAULT_CONFIG,
+      betaExperience: { ...DEFAULT_CONFIG.betaExperience, sidePanel: true },
+    }
+
+    it("has Chat only while the side panel is switched on", () => {
+      expect(getAvailableFeatureKeys(DEFAULT_CONFIG)).not.toContain("chat")
+      expect(getShownFeatureKeys(DEFAULT_CONFIG)).not.toContain("chat")
+      expect(getAvailableFeatureKeys(sidePanelOn)).toContain("chat")
+      expect(getShownFeatureKeys(sidePanelOn)).toContain("chat")
+    })
+
+    it("has no Chat in a browser without a side panel, whatever the switch says", () => {
+      vi.stubEnv("BROWSER", "safari")
+      expect(getAvailableFeatureKeys(sidePanelOn)).not.toContain("chat")
+    })
+
+    it("keeps a feature that is switched off, which only the shown list drops", () => {
+      const subtitlesOff = {
+        ...sidePanelOn,
+        videoSubtitles: { ...sidePanelOn.videoSubtitles, enabled: false },
+      }
+      expect(getAvailableFeatureKeys(subtitlesOff)).toContain("videoSubtitles")
+      expect(getShownFeatureKeys(subtitlesOff)).not.toContain("videoSubtitles")
+      expect(getShownFeatureKeys(subtitlesOff)).toContain("chat")
+    })
+
+    it("writes Chat's provider where the message box's model menu reads it", () => {
+      expect(buildFeatureProviderPatch({ chat: LUNA_PROVIDER_ID })).toEqual({
+        chat: { providerId: LUNA_PROVIDER_ID },
       })
     })
   })
@@ -272,6 +316,25 @@ describe("feature providers", () => {
 
       expect(fallbacks).toEqual({ noteSuggestion: DEFAULT_BUILT_IN_AI_PROVIDER_ID })
     })
+
+    it("moves Chat off a deleted provider, to another of the user's LLM providers first", () => {
+      const config = { ...DEFAULT_CONFIG, chat: { providerId: "deleted-provider" } }
+
+      expect(
+        computeProviderFallbacksAfterDeletion("deleted-provider", config, [
+          getProviderById("google-translate-default"),
+          getProviderById("openai-default"),
+        ]),
+      ).toEqual({ chat: "openai-default" })
+      // A translator cannot chat: with no LLM provider left, Chat goes back to
+      // Built-in AI, on the model Chat starts with, which is not the other features'.
+      expect(
+        computeProviderFallbacksAfterDeletion("deleted-provider", config, [
+          getProviderById("google-translate-default"),
+        ]),
+      ).toEqual({ chat: LUNA_PROVIDER_ID })
+      expect(DEFAULT_CONFIG.chat.providerId).toBe(LUNA_PROVIDER_ID)
+    })
   })
 
   describe("findFeatureMissingProvider", () => {
@@ -394,7 +457,7 @@ describe("feature providers", () => {
           upgradeTo: null,
           modelRevision: "r1",
         })
-        languageDetectionWalledOff.features.languageDetection = {
+        languageDetectionWalledOff.featureStatus.languageDetection = {
           normal: walledOffTier,
           advance: walledOffTier,
         }
@@ -714,7 +777,7 @@ describe("feature providers", () => {
 
       it("replaces a model whose tier the account cannot run", () => {
         const status = statusWithAllTiers(allowedTier)
-        status.features.languageDetection = { normal: allowedTier, advance: walledOffTier }
+        status.featureStatus.languageDetection = { normal: allowedTier, advance: walledOffTier }
 
         const result = resolveLanguageDetectionConfigForModeChange(
           { mode: "basic", providerId: SOL_PROVIDER_ID },

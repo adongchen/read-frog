@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: Mostrar original
 sidePanel:
   firefoxUserActionHint: En Firefox, abre Read Frog desde la barra lateral del navegador.
+  firefoxUserActionShortcutHint: "En Firefox, abre Read Frog desde la barra lateral del navegador o pulsa $1."
+  commands:
+    panel: "Abrir o cerrar el panel lateral"
+    translate: "Abrir Traducir en el panel lateral"
   firefoxUserActionHelpText: Aprende a abrir la barra lateral de Firefox
   firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "Traducir lo que selecciono en la página"
   comingSoon: "Próximamente"
   chatDescription: "Pregunta a la IA sobre la página que lees y guarda palabras sobre la marcha."
+  chat:
+    newChat: "Nuevo chat"
+    history: "Historial"
+    historyEmpty: "Aún no hay conversaciones"
+    deleteConversation: "Eliminar conversación"
+    placeholder: "Pregunta sobre esta página"
+    placeholderNoPage: "Pregunta lo que quieras"
+    send: "Enviar"
+    stop: "Detener"
+    retry: "Reintentar"
+    model: "Modelo"
+    scrollToEnd: "Ir al último mensaje"
+    empty:
+      title: "¿Qué estás leyendo?"
+    suggestions:
+      summarize: "Resume esta página"
+      explainSelection: "Explica el texto que he seleccionado"
+      keyWords: "Elige las palabras de esta página que vale la pena aprender"
+      reviewNotes: "Hazme un test con las palabras que guardé hace poco"
+    context:
+      attachPage: "Adjuntar esta página"
+      detachPage: "No adjuntar esta página"
+      detachSelection: "No adjuntar la selección"
+    tools:
+      readPage: "Leyó la página"
+      readPagePart: "Leyó la parte $1 de la página"
+      readingPage: "Leyendo la página"
+      searchedPage: "Buscó «$1» en la página"
+      searchingPage: "Buscando «$1» en la página"
+      notebook:
+        listNotebases: "Ver las Notebases"
+        getNotebaseSchema: "Ver los campos de la Notebase"
+        listNotes: "Buscar notas"
+        getNote: "Ver una nota"
+        listCards: "Ver las tarjetas"
+        getCard: "Ver una tarjeta"
+        getStudyStats: "Ver las estadísticas de estudio"
+        getReviewBacklog: "Ver los repasos atrasados"
+        listReviewHistory: "Ver el historial de repasos"
+        getStudySettings: "Ver la configuración de estudio"
+        createNotebase: "Crear una Notebase"
+        createNotes: "Guardar notas"
+        updateNotes: "Modificar notas"
+        deleteNotes: "Eliminar notas"
+        setCardSuspended: "Suspender o reanudar una tarjeta"
+        recordReview: "Registrar un repaso"
+        undoReview: "Deshacer un repaso"
+    compaction:
+      running: "Resumiendo los mensajes anteriores"
+      summarized: "Se resumieron los mensajes anteriores"
+      trimmed: "Se acortaron los mensajes anteriores para que quepan en el modelo"
+    errors:
+      noModel: "Elige primero un modelo para el chat."
+      tooLong: "Esta conversación es demasiado larga para el modelo. Inicia un chat nuevo."
+      cutOff: "La respuesta del modelo se cortó antes de terminar. Inténtalo de nuevo o pide menos cada vez."
+      tooManySteps: "La respuesta necesitó demasiados pasos y se detuvo. Inténtalo de nuevo para que continúe, o pide menos cada vez."
+      disconnected: "Se perdió la conexión con Read Frog. Inténtalo de nuevo."
   reviewDescription: "Mira qué palabras toca repasar y cuántas ya dominas."
   tooNarrow:
     title: "El panel es demasiado estrecho"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: Modo solo traducción actual
         action: Haz clic para cambiar a bilingüe
-  hub:
-    tooltip: Traduce texto con varios modelos al mismo tiempo
+  usage:
+    builtInAi: IA integrada
+    aiSubtitles: Subtítulos con IA
+    needsPro: Requiere Pro
+    unavailable: No disponible
+    openUsagePage: Abrir la página de uso
   blog:
     notification: Novedades de Read Frog
   aiSmartContext: Contexto inteligente de IA
@@ -471,12 +536,14 @@ options:
         inputTranslation: Traducción de entrada
         videoSubtitles: Subtítulos de video
         noteSuggestion: Sugerencias de notas
+        chat: Chat
       descriptions:
         pageTranslation: Traduce la página completa en modo bilingüe o de reemplazo.
         selectionTranslation: "Traduce el texto que seleccionas; también da el significado de las anotaciones."
         inputTranslation: Traduce lo que escribes en un campo de texto antes de enviarlo.
         videoSubtitles: Traduce los subtítulos que aparecen en el reproductor de video.
         noteSuggestion: Sugiere palabras que vale la pena guardar en tu Notebase después de traducir una selección.
+        chat: "Responde a lo que preguntas sobre la página en el Chat del panel lateral."
     languageDetection:
       title: Detección de idioma
       description: Afecta la detección de idioma para traducción automática y la precisión de selección de voz.
@@ -762,6 +829,17 @@ options:
       doubleClickTrigger: "Ejecutar al seleccionar con doble clic"
       title: "Acciones AI"
       description: "Ejecuta una acción AI sobre el texto seleccionado. Las acciones personalizadas no tienen atajo hasta que les asignes uno aquí."
+    sidePanel:
+      title: "Panel lateral"
+      description: "Son atajos de tu navegador, así que se cambian en su configuración de atajos."
+      panel:
+        title: "Abrir panel lateral"
+        description: "Abre el panel lateral en Chat. Vuelve a pulsarlo para cerrarlo."
+      translate:
+        title: "Traducir en el panel lateral"
+        description: "Abre el panel lateral en Traducir."
+      change: "Cambiar"
+      notSet: "Sin asignar"
     turnedOff: "Está desactivado, así que este atajo no hace nada hasta que lo vuelvas a activar."
     turnOn: "Activar"
     clash: "Mismo atajo que «$1». Cambia uno de ellos."
@@ -1010,7 +1088,7 @@ options:
             loop: Se repite para cada campo, en orden. Puedes usar f.name, f.value y f.type.
             speak: Cualquier elemento con data-speak lee en voz alta el valor (o su propio texto si el valor está vacío) cuando la respuesta termina.
             speakLang: data-speak-lang indica el idioma de lectura (un código como es o en-US) para usar la voz de ese idioma. Sin él, el texto se lee en el idioma del texto seleccionado. Se lee en tu idioma de destino el texto que solo puede escribirse con la escritura de ese idioma, o el que tiene 30 caracteres o más (200 si no se conoce el idioma del texto seleccionado) y se detecta en ese idioma.
-            speakAutoplay: Un elemento con data-speak-autoplay se lee en voz alta por sí solo cuando la respuesta termina. Solo suena el primero.
+            speakAutoplay: Un elemento con data-speak-autoplay se lee en voz alta por sí solo cuando la respuesta termina. Si hay varios, suenan uno tras otro, en orden.
             status: Aplica estilos según el estado. El data-status del contenedor es streaming, done o error.
             filters: newline_to_br conserva los saltos de línea (úsalo al final); lines divide el texto en una lista de líneas.
             styles: El CSS de un bloque <style> solo se aplica dentro de este resultado. Los colores --rf-* siguen los temas claro y oscuro.
@@ -1030,9 +1108,25 @@ options:
             mathFilterInAttribute: No uses $1 dentro de un valor de atributo. Las fórmulas que dibuja llevan comillas, que cierran el atributo.
             mediaFilterNotLast: media solo funciona como último filtro de una salida.
             mediaFilterInAttribute: No uses media dentro de un valor de atributo. La imagen o el audio que dibuja llevan comillas, que cierran el atributo.
+            cssTooComplex: "Este CSS es demasiado complejo para aplicarlo: $1. No se aplica nada del CSS de los <style> del diseño."
+            typeAnswerFilterNotLast: type_answer solo funciona como último filtro de una salida.
+            typeAnswerFilterInAttribute: No uses type_answer dentro de un valor de atributo. El campo de respuesta que dibuja lleva comillas, que cierran el atributo.
+            typeAnswerUnsupported: type_answer no muestra nada aquí. Este diseño no admite respuestas escritas.
             tooLong: Este diseño supera los $1 caracteres y no se puede guardar.
             fieldNotShown: «$1» no aparece en este diseño.
             reservedFieldName: El nombre de campo «$1» está reservado en los diseños. Cambia el nombre del campo.
+          cssLimit:
+            blockDepth: hay bloques anidados a más de $1 niveles
+            parenDepth: hay paréntesis anidados a más de $1 niveles
+            selectorProduct: una regla anidada se multiplica en más de $1 selectores
+            nestedSelectors: las reglas anidadas se multiplican en más de $1 selectores en total
+            stringLength: una declaración tiene más de $1 caracteres entre comillas
+            counters: counters() se usa más de $1 veces
+            has: ":has() se usa más de $1 veces"
+            nthOf: ":nth-child(… of …) se usa más de $1 veces"
+            shadowLayers: una sombra tiene más de $1 capas
+            filterFunctions: un filtro tiene más de $1 funciones
+            keyframeSelectors: los keyframes tienen más de $1 pasos en total
         notebase:
           title: Conexión de Notebase
           description: Guarda los resultados estructurados de esta acción en una Notebase remota.
@@ -1905,6 +1999,7 @@ options:
   whatsNew:
     title: Novedades
     postType:
+      guide: Guía
       promotion: Promoción
       update: Actualización
   rateUs:
@@ -1961,6 +2056,8 @@ pageDiagnosis:
   hint: "Haz clic en un motivo para resaltar sus párrafos en la página."
   close: "Cerrar"
   unavailable: "Read Frog no puede ejecutarse en esta página"
+  refreshNeeded: "Actualiza esta página para que Read Frog funcione en ella"
+  refresh: "Actualizar"
   reasons:
     noProse: "No hay palabras que traducir"
     tooShort: "Demasiado corto para traducir"
@@ -2090,6 +2187,15 @@ action:
   unpinFromToolbar: Quitar de la barra
   dragToReorder: Arrastra para reordenar
   addCustomAction: Añadir acción AI personalizada
+noteEdit:
+  edit: Editar antes de guardar
+  hintDone: Listo
+  hintNewLine: Nueva línea
+  cancel: Cancelar
+sourceEdit:
+  edit: Editar texto
+  done: Listo
+  cancel: Cancelar
 noteSuggestion:
   title: Quizás quieras guardar
   description: Elige qué palabras guardar en tu Notebase y repásalas cuando quieras.

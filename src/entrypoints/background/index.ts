@@ -9,7 +9,7 @@ import { initI18n, setUiLanguage } from "@/utils/i18n"
 import { ensureInstalledAtRecorded } from "@/utils/install-time"
 import { createLogger } from "@/utils/logging/logger"
 import { setupBackgroundLogging } from "@/utils/logging/setup-background"
-import { onMessage } from "@/utils/message"
+import { onMessage, sendMessage } from "@/utils/message"
 import { openOptionsPage } from "@/utils/navigation"
 import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-group-registry"
 import { isSidePanelEnabled } from "@/utils/side-panel"
@@ -18,6 +18,7 @@ import { runAiSegmentSubtitles } from "./ai-segmentation"
 import { dispatchBackgroundStreamPort } from "./background-stream"
 import { initializeActionIcons, registerActionIconListeners } from "./browser-action-icon"
 import { claimBuiltInAiAutoPrompt } from "./built-in-ai-auto-prompt"
+import { dispatchChatPort, setupChatMessageHandlers } from "./chat"
 import { ensureInitializedConfig, isFreshInstalledConfig } from "./config"
 import { setUpConfigBackup } from "./config-backup"
 import { setupConfigSync, syncConfigAfterUpdate } from "./config-sync"
@@ -48,6 +49,7 @@ import { setupSelectionToolbarHiddenUntilReload } from "./selection-toolbar-hidd
 import { setupSidePanelMessageHandler, syncSidePanelEnabled } from "./side-panel"
 import { setupSiteIntroHandlers } from "./site-intro"
 import { setUpSiteRulesUpdate } from "./site-rules-update"
+import { setupSubtitlePositionExperimentHandlers } from "./subtitle-position-experiment"
 import { setupSubtitlesTranslationHandlers } from "./subtitles-translation"
 import { translationMessage } from "./translation-signal"
 import { setupTTSPlaybackMessageHandlers } from "./tts-playback"
@@ -116,6 +118,10 @@ export default defineBackground({
     setupSidePanelMessageHandler({
       extensionBrowser: browser,
       registerMessageHandler: onMessage,
+      // Only an open panel answers; with none open the send fails and is dropped.
+      notifyToolRequested: () => {
+        void sendMessage("sidePanelToolRequested", undefined).catch(() => {})
+      },
     })
 
     onMessage("aiSegmentSubtitles", async (message) => {
@@ -128,8 +134,9 @@ export default defineBackground({
     })
 
     browser.runtime.onConnect.addListener((port) => {
-      dispatchBackgroundStreamPort(port)
+      if (!dispatchBackgroundStreamPort(port)) dispatchChatPort(port)
     })
+    setupChatMessageHandlers(() => backgroundReady)
 
     onMessage("clearAllTranslationRelatedCache", async () => {
       await cleanupAllTranslationCache()
@@ -198,6 +205,8 @@ export default defineBackground({
     setupSelectionToolbarHiddenUntilReload()
     setupPdfReaderHandoff()
     setupSiteIntroHandlers()
+    // Also sends yesterday's subtitle counts, if any; it never asks our API at startup.
+    setupSubtitlePositionExperimentHandlers()
 
     // i18n bootstrap for the non-React background context. Runs after the synchronous
     // listener registration above (MV3 requires listeners before the first await). The

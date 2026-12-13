@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { ProviderConfig } from "@/types/config/provider"
+import type { ProviderConfig } from "@read-frog/providers"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@/components/ui/base-ui/tooltip"
@@ -105,6 +105,23 @@ describe("selectionToolbarFooterContent", () => {
     })
 
     expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
+  it("styles Regenerate from the host's class", () => {
+    render(
+      <TooltipProvider>
+        <SelectionToolbarFooterContent
+          paragraphsText={null}
+          titleText=""
+          onRegenerate={vi.fn<(...args: any[]) => any>()}
+          regenerateClassName="border-accent/50"
+        />
+      </TooltipProvider>,
+    )
+
+    expect(screen.getByRole("button", { name: "action.regenerate" })).toHaveClass(
+      "border-accent/50",
+    )
   })
 
   it("shows placeholders when title and context are empty", async () => {

@@ -1,12 +1,12 @@
 import type { SyncJson } from "./format"
-import { dequal } from "dequal"
-import { createDefaultTTSLanguageVoices } from "@/types/config/tts"
-import { getBuiltInAiModelId } from "@/utils/constants/provider-ids"
 import {
   DEFAULT_PROVIDER_CONFIG_LIST,
+  getBuiltInAiModelId,
   GOOGLE_TRANSLATE_PROVIDER_ID,
   MICROSOFT_TRANSLATE_PROVIDER_ID,
-} from "@/utils/constants/providers"
+} from "@read-frog/providers"
+import { dequal } from "dequal"
+import { createDefaultTTSLanguageVoices } from "@/types/config/tts"
 
 // What a device may hold of a setting though no user chose it. Sync does not
 // take such a value for the user's choice, so a device nobody set up does not
@@ -172,6 +172,7 @@ export const SETTING_DEFAULTS: Readonly<Record<string, readonly SyncJson[]>> = {
   "pdf.viewerButton": [true],
   "siteIntros.enabled": [true],
   "sidePanel.followSelection": [false],
+  "chat.providerId": ["read-frog-ai:gpt-6-luna"],
 }
 
 /** One mode per platform: "off" where subtitles were off before v126, as they started. */
@@ -212,6 +213,7 @@ const PROVIDER_SETTINGS: ReadonlySet<string> = new Set([
   "selectionToolbar.features.translate.providerId",
   "selectionToolbar.noteSuggestion.providerId",
   "languageDetection.providerId",
+  "chat.providerId",
 ])
 
 const STARTING_PROVIDER_IDS: ReadonlySet<string> = new Set(
