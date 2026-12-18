@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: 原文を表示
 sidePanel:
   firefoxUserActionHint: Firefox では、ブラウザーのサイドバーから Read Frog を開いてください。
+  firefoxUserActionShortcutHint: "Firefox では、ブラウザーのサイドバーから Read Frog を開くか、$1 を押してください。"
+  commands:
+    panel: "サイドパネルを開く・閉じる"
+    translate: "サイドパネルで翻訳を開く"
   firefoxUserActionHelpText: Firefox サイドバーの開き方を見る
   firefoxUserActionHelpUrl: https://support.mozilla.org/ja/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "ページで選択したテキストを翻訳"
   comingSoon: "近日公開"
   chatDescription: "読んでいるページについて AI に質問し、単語をその場で保存できます。"
+  chat:
+    newChat: "新しいチャット"
+    history: "履歴"
+    historyEmpty: "まだ会話はありません"
+    deleteConversation: "会話を削除"
+    placeholder: "このページについて質問"
+    placeholderNoPage: "なんでも質問"
+    send: "送信"
+    stop: "停止"
+    retry: "再試行"
+    model: "モデル"
+    scrollToEnd: "最新のメッセージへスクロール"
+    empty:
+      title: "何を読んでいますか？"
+    suggestions:
+      summarize: "このページを要約して"
+      explainSelection: "選択したテキストを説明して"
+      keyWords: "このページから覚える価値のある単語を選んで"
+      reviewNotes: "最近保存した単語をクイズにして"
+    context:
+      attachPage: "このページを添付"
+      detachPage: "このページを添付しない"
+      detachSelection: "選択したテキストを添付しない"
+    tools:
+      readPage: "ページを読みました"
+      readPagePart: "ページのパート $1 を読みました"
+      readingPage: "ページを読んでいます"
+      searchedPage: "ページ内で「$1」を検索しました"
+      searchingPage: "ページ内で「$1」を検索しています"
+      notebook:
+        listNotebases: "Notebase の一覧を確認"
+        getNotebaseSchema: "Notebase のフィールドを確認"
+        listNotes: "ノートを検索"
+        getNote: "ノートを確認"
+        listCards: "カードの一覧を確認"
+        getCard: "カードを確認"
+        getStudyStats: "学習の統計を確認"
+        getReviewBacklog: "たまっている復習を確認"
+        listReviewHistory: "復習履歴を確認"
+        getStudySettings: "学習設定を確認"
+        createNotebase: "Notebase を作成"
+        createNotes: "ノートを保存"
+        updateNotes: "ノートを変更"
+        deleteNotes: "ノートを削除"
+        setCardSuspended: "カードを一時停止または再開"
+        recordReview: "復習を記録"
+        undoReview: "復習を取り消す"
+    compaction:
+      running: "これまでのメッセージを要約しています"
+      summarized: "これまでのメッセージを要約しました"
+      trimmed: "モデルに収まるよう、これまでのメッセージを短くしました"
+    errors:
+      noModel: "先にチャットのモデルを選択してください。"
+      tooLong: "この会話はモデルには長すぎます。新しいチャットを始めてください。"
+      cutOff: "モデルの回答が途中で打ち切られました。もう一度試すか、一度に頼む量を減らしてください。"
+      tooManySteps: "この回答は手順が多すぎたため停止しました。もう一度試すと続きから進みます。一度に頼む量を減らすこともできます。"
+      disconnected: "Read Frog との接続が切れました。もう一度お試しください。"
   reviewDescription: "復習が必要な単語と、覚えた単語の数を確認できます。"
   tooNarrow:
     title: "パネルの幅が狭すぎます"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: 現在は翻訳のみ
         action: クリックしてバイリンガルへ切り替え
-  hub:
-    tooltip: 複数の翻訳モデルで同時にテキストを翻訳
+  usage:
+    builtInAi: 組み込み AI
+    aiSubtitles: AI字幕
+    needsPro: Pro が必要
+    unavailable: 取得できません
+    openUsagePage: 使用量ページを開く
   blog:
     notification: Read Frog の最新情報
   aiSmartContext: AI スマートコンテキスト
@@ -470,12 +535,14 @@ options:
         inputTranslation: 入力翻訳
         videoSubtitles: 動画字幕
         noteSuggestion: ノートの提案
+        chat: チャット
       descriptions:
         pageTranslation: ページ全体を対訳または置き換えで翻訳します。
         selectionTranslation: "選択したテキストを翻訳します。単語注釈の意味にも使われます。"
         inputTranslation: 入力欄に書いた文章を、送信する前に翻訳します。
         videoSubtitles: 動画プレーヤーに表示される字幕を翻訳します。
         noteSuggestion: 選択テキストを翻訳した後、Notebase に保存する価値のある単語を提案します。
+        chat: "サイドパネルのチャットで、ページについての質問に答えます。"
     languageDetection:
       title: 言語検出
       description: 自動翻訳の言語検出と読み上げの音声選択精度に影響します。
@@ -761,6 +828,17 @@ options:
       doubleClickTrigger: "ダブルクリックで選択時に実行"
       title: "AI アクション"
       description: "選択したテキストに AI アクションを実行します。カスタムアクションには最初はショートカットがないので、ここで設定してください。"
+    sidePanel:
+      title: "サイドパネル"
+      description: "これらはブラウザーのショートカットなので、変更はブラウザーのショートカット設定で行います。"
+      panel:
+        title: "サイドパネルを開く"
+        description: "サイドパネルをチャットで開きます。もう一度押すと閉じます。"
+      translate:
+        title: "サイドパネルで翻訳"
+        description: "サイドパネルを翻訳で開きます。"
+      change: "変更"
+      notSet: "未設定"
     turnedOff: "この機能はオフのため、オンに戻すまでこのキーは何もしません。"
     turnOn: "オンにする"
     clash: "「$1」と同じキーです。どちらかを変更してください。"
@@ -1009,7 +1087,7 @@ options:
             loop: すべてのフィールドについて順に繰り返します。f.name、f.value、f.type が使えます。
             speak: data-speak を付けた要素は、回答の完了後にその値（空なら要素自身のテキスト）を読み上げます。
             speakLang: data-speak-lang で読み上げる言語（es、en-US など）を指定すると、その言語の音声で読み上げます。指定しない場合は選択したテキストの言語で読み上げます。翻訳先の言語の文字でしか書けないテキストと、30 文字以上（選択したテキストの言語が不明な場合は 200 文字以上）で翻訳先の言語と判定されたテキストは、翻訳先の言語で読み上げます。
-            speakAutoplay: data-speak-autoplay を付けた要素は、回答の完了後に自動で読み上げます。再生されるのは最初の 1 つだけです。
+            speakAutoplay: data-speak-autoplay を付けた要素は、回答の完了後に自動で読み上げます。複数ある場合は並んでいる順に 1 つずつ再生されます。
             status: 状態ごとにスタイルを設定します。ホストの data-status は streaming、done、error のいずれかです。
             filters: newline_to_br は改行を保持します（最後に置いてください）。lines はテキストを行のリストに分けます。
             styles: <style> ブロックの CSS はこの結果の中だけに適用されます。--rf-* の色はライト／ダークテーマに追従します。
@@ -1029,9 +1107,25 @@ options:
             mathFilterInAttribute: 属性値の中では $1 を使わないでください。描画した数式に含まれる引用符で属性が終わってしまいます。
             mediaFilterNotLast: media は出力の最後のフィルターとしてのみ機能します。
             mediaFilterInAttribute: 属性値の中では media を使わないでください。描画した画像や音声に含まれる引用符で属性が終わってしまいます。
+            cssTooComplex: この CSS は複雑すぎて適用できません（$1）。レイアウトの <style> の CSS はすべて無効になります。
+            typeAnswerFilterNotLast: type_answer は出力の最後のフィルターとしてのみ機能します。
+            typeAnswerFilterInAttribute: 属性値の中では type_answer を使わないでください。描画する解答欄に含まれる引用符で属性が終わってしまいます。
+            typeAnswerUnsupported: ここでは type_answer は何も表示しません。このレイアウトでは解答を入力できません。
             tooLong: このレイアウトは $1 文字を超えているため保存できません。
             fieldNotShown: 「$1」はこのレイアウトに表示されません。
             reservedFieldName: フィールド名「$1」はレイアウトの予約名です。フィールドの名前を変更してください。
+          cssLimit:
+            blockDepth: ブロックの入れ子が $1 段を超えています
+            parenDepth: 括弧の入れ子が $1 段を超えています
+            selectorProduct: 入れ子のルールが $1 個を超えるセレクターに展開されます
+            nestedSelectors: 入れ子のルールが合計 $1 個を超えるセレクターに展開されます
+            stringLength: 1 つの宣言で引用符内の文字が $1 文字を超えています
+            counters: counters() が $1 回を超えて使われています
+            has: ":has() が $1 回を超えて使われています"
+            nthOf: ":nth-child(… of …) が $1 回を超えて使われています"
+            shadowLayers: 1 つの影のレイヤーが $1 個を超えています
+            filterFunctions: 1 つのフィルターの関数が $1 個を超えています
+            keyframeSelectors: キーフレームのステップが合計 $1 個を超えています
         notebase:
           title: Notebase 接続
           description: このアクションの構造化された結果をリモート Notebase に保存します。
@@ -1900,6 +1994,7 @@ options:
   whatsNew:
     title: 新機能
     postType:
+      guide: ガイド
       promotion: キャンペーン
       update: アップデート
   rateUs:
@@ -1956,6 +2051,8 @@ pageDiagnosis:
   hint: "理由をクリックすると、該当する段落をページ上で囲んで表示します。"
   close: "閉じる"
   unavailable: "このページでは Read Frog を実行できません"
+  refreshNeeded: "このページを再読み込みすると Read Frog が動作します"
+  refresh: "再読み込み"
   reasons:
     noProse: "翻訳する文字がありません"
     tooShort: "短すぎるため翻訳しません"
@@ -2085,6 +2182,15 @@ action:
   unpinFromToolbar: ツールバーから固定解除
   dragToReorder: ドラッグして並べ替え
   addCustomAction: カスタム AI アクションを追加
+noteEdit:
+  edit: 保存前に編集
+  hintDone: 完了
+  hintNewLine: 改行
+  cancel: キャンセル
+sourceEdit:
+  edit: 原文を編集
+  done: 完了
+  cancel: キャンセル
 noteSuggestion:
   title: 保存におすすめ
   description: Notebase に保存したい単語を選んで、いつでも復習できます。

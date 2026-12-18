@@ -1,11 +1,14 @@
+import type { ProviderConfig } from "@read-frog/providers"
 import type { Config } from "@/types/config/config"
-import type { ProviderConfig } from "@/types/config/provider"
 import type { HostedAiStatus } from "@/utils/hosted-ai/types"
 import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import type { BuiltInAiModelList } from "@/utils/providers/provider-registry"
-import { isLLMProviderConfig, isPureTranslateProviderConfig } from "@/types/config/provider"
+import {
+  getHostedAiModelsFromStatus,
+  isLLMProviderConfig,
+  isPureTranslateProviderConfig,
+} from "@read-frog/providers"
 import { FEATURE_PROVIDER_DEFS } from "@/utils/constants/feature-providers"
-import { getHostedAiModelsFromStatus } from "@/utils/hosted-ai/models"
 import { getHostedAiTierStatus } from "@/utils/hosted-ai/status"
 import {
   getHostedFeatureForCapability,

@@ -20,6 +20,10 @@ contextMenu:
   showOriginal: Show Original
 sidePanel:
   firefoxUserActionHint: In Firefox, open Read Frog from the browser sidebar.
+  firefoxUserActionShortcutHint: "In Firefox, open Read Frog from the browser sidebar, or press $1."
+  commands:
+    panel: "Open or close the side panel"
+    translate: "Open Translate in the side panel"
   firefoxUserActionHelpText: Learn how to open the Firefox sidebar
   firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
@@ -33,6 +37,63 @@ sidePanel:
   followSelection: "Translate what I select on the page"
   comingSoon: "Coming soon"
   chatDescription: "Ask AI about the page you're reading, and save words as you go."
+  chat:
+    newChat: "New chat"
+    history: "History"
+    historyEmpty: "No conversations yet"
+    deleteConversation: "Delete conversation"
+    placeholder: "Ask about this page"
+    placeholderNoPage: "Ask anything"
+    send: "Send"
+    stop: "Stop"
+    retry: "Try again"
+    model: "Model"
+    scrollToEnd: "Scroll to the latest message"
+    empty:
+      title: "What are you reading?"
+    suggestions:
+      summarize: "Summarize this page"
+      explainSelection: "Explain the text I selected"
+      keyWords: "Pick out the words worth learning on this page"
+      reviewNotes: "Quiz me on words I saved recently"
+    context:
+      attachPage: "Attach this page"
+      detachPage: "Don't attach this page"
+      detachSelection: "Don't attach the selection"
+    tools:
+      readPage: "Read the page"
+      readPagePart: "Read part $1 of the page"
+      readingPage: "Reading the page"
+      searchedPage: "Searched the page for “$1”"
+      searchingPage: "Searching the page for “$1”"
+      notebook:
+        listNotebases: "List Notebases"
+        getNotebaseSchema: "Look up a Notebase's fields"
+        listNotes: "List or search notes"
+        getNote: "Look up a note"
+        listCards: "List cards"
+        getCard: "Look up a card"
+        getStudyStats: "Check study statistics"
+        getReviewBacklog: "Check overdue reviews"
+        listReviewHistory: "List review history"
+        getStudySettings: "Check study settings"
+        createNotebase: "Create a Notebase"
+        createNotes: "Save notes"
+        updateNotes: "Edit notes"
+        deleteNotes: "Delete notes"
+        setCardSuspended: "Suspend or resume a card"
+        recordReview: "Record a review"
+        undoReview: "Undo a review"
+    compaction:
+      running: "Summarizing earlier messages"
+      summarized: "Earlier messages were summarized"
+      trimmed: "Earlier messages were shortened to fit the model"
+    errors:
+      noModel: "Choose a model for Chat first."
+      tooLong: "This conversation is too long for the model. Start a new chat."
+      cutOff: "The model's answer was cut off before it finished. Try again, or ask for less at a time."
+      tooManySteps: "The answer took too many steps and was stopped. Try again to let it go on, or ask for less at a time."
+      disconnected: "The connection to Read Frog was lost. Try again."
   reviewDescription: "See which words are due and how many you've mastered."
   tooNarrow:
     title: "The panel is too narrow"
@@ -64,8 +125,12 @@ popup:
       translationOnly:
         current: Currently translation only
         action: Click to switch to bilingual
-  hub:
-    tooltip: Translate text with multiple models simultaneously
+  usage:
+    builtInAi: Built-in AI
+    aiSubtitles: AI subtitles
+    needsPro: Needs Pro
+    unavailable: Unavailable
+    openUsagePage: Open usage page
   blog:
     notification: What's new in Read Frog
   aiSmartContext: AI Smart Context
@@ -471,12 +536,14 @@ options:
         inputTranslation: Input translation
         videoSubtitles: Video subtitles
         noteSuggestion: Note suggestions
+        chat: Chat
       descriptions:
         pageTranslation: Translates the whole page in bilingual or replace mode.
         selectionTranslation: "Translates the text you select; word annotations use it too."
         inputTranslation: Translates what you type into an input box before you send it.
         videoSubtitles: Translates subtitles as they appear in a video player.
         noteSuggestion: Suggests words worth saving to your Notebase after a selection translation.
+        chat: "Answers what you ask about the page in the side panel's Chat."
     languageDetection:
       title: Language detection
       description: Affects auto-translate language detection and Speaking voice selection accuracy.
@@ -775,6 +842,17 @@ options:
       title: "AI actions"
       description: "Run an AI action on the text you selected. Custom actions have no key until you set one here."
       doubleClickTrigger: "Run on double-click selection"
+    sidePanel:
+      title: "Side panel"
+      description: "These are your browser's shortcuts, so you change them in its shortcut settings."
+      panel:
+        title: "Open side panel"
+        description: "Opens the side panel on Chat. Press again to close it."
+      translate:
+        title: "Translate in side panel"
+        description: "Opens the side panel on Translate."
+      change: "Change"
+      notSet: "Not set"
     turnedOff: "Turned off, so this key does nothing until you turn it back on."
     turnOn: "Turn on"
     clash: "Same key as “$1”. Change one of them."
@@ -1028,7 +1106,7 @@ options:
             loop: Repeats for every field, in order. f.name, f.value and f.type are available.
             speak: Any element with data-speak reads the value aloud (or its own text if the value is empty) once the answer is done.
             speakLang: data-speak-lang names the language to read in (a code such as es or en-US), so it gets that language's voice. Without it, text is read in the selected text's language. Text is read in your target language instead when only that language's script can write it, or when it has 30 or more characters (200 if the selected text's language isn't known) and is detected as that language.
-            speakAutoplay: An element with data-speak-autoplay is read aloud on its own once the answer is done. Only the first such element plays.
+            speakAutoplay: An element with data-speak-autoplay is read aloud on its own once the answer is done. Several such elements play one after another, in order.
             status: Styles by state. The host's data-status is streaming, done or error.
             filters: newline_to_br keeps line breaks (use it last); lines splits text into a list of lines.
             styles: CSS in a <style> block only applies inside this result. The --rf-* colors follow the light and dark themes.
@@ -1048,9 +1126,25 @@ options:
             mathFilterInAttribute: Leave $1 out of an attribute value. The formulas it draws contain quotes, which end the attribute.
             mediaFilterNotLast: media only works as the last filter of an output.
             mediaFilterInAttribute: Leave media out of an attribute value. The image or audio it draws contains quotes, which end the attribute.
+            cssTooComplex: "This CSS is too complex to apply: $1. None of the layout's <style> CSS applies."
+            typeAnswerFilterNotLast: type_answer only works as the last filter of an output.
+            typeAnswerFilterInAttribute: Leave type_answer out of an attribute value. The answer field it draws contains quotes, which end the attribute.
+            typeAnswerUnsupported: type_answer shows nothing here. This layout can't take typed answers.
             tooLong: This layout is longer than $1 characters and can't be saved.
             fieldNotShown: “$1” isn't shown in this layout.
             reservedFieldName: The field name “$1” is reserved in layouts. Rename the field.
+          cssLimit:
+            blockDepth: blocks are nested more than $1 levels deep
+            parenDepth: brackets are nested more than $1 levels deep
+            selectorProduct: a nested rule multiplies into more than $1 selectors
+            nestedSelectors: nested rules multiply into more than $1 selectors in all
+            stringLength: one declaration has more than $1 characters in quotes
+            counters: counters() is used more than $1 times
+            has: ":has() is used more than $1 times"
+            nthOf: ":nth-child(… of …) is used more than $1 times"
+            shadowLayers: a shadow has more than $1 layers
+            filterFunctions: a filter has more than $1 functions
+            keyframeSelectors: keyframes have more than $1 steps in all
         notebase:
           title: Notebase connection
           description: Save this action's structured results to a remote notebase.
@@ -2060,6 +2154,7 @@ options:
   whatsNew:
     title: What's New
     postType:
+      guide: Guide
       promotion: Promotion
       update: Update
   rateUs:
@@ -2116,6 +2211,8 @@ pageDiagnosis:
   hint: "Click a reason to outline its paragraphs on the page."
   close: "Close"
   unavailable: "Read Frog isn't running on this page"
+  refreshNeeded: "Refresh this page to start Read Frog on it"
+  refresh: "Refresh"
   reasons:
     noProse: "No words to translate"
     tooShort: "Too short to translate"
@@ -2245,6 +2342,15 @@ action:
   unpinFromToolbar: Unpin from toolbar
   dragToReorder: Drag to reorder
   addCustomAction: Add custom AI action
+noteEdit:
+  edit: Edit before saving
+  hintDone: Done
+  hintNewLine: New line
+  cancel: Cancel
+sourceEdit:
+  edit: Edit text
+  done: Done
+  cancel: Cancel
 noteSuggestion:
   title: You might want to save
   description: Choose which words to save to your Notebase and review anytime.

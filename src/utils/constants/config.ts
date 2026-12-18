@@ -6,6 +6,12 @@ import type {
 } from "@/types/config/selection-toolbar"
 import type { PageTranslateRange } from "@/types/config/translate"
 import { DEFAULT_LAYOUT } from "@read-frog/layout-engine/presets"
+import {
+  DEFAULT_CHAT_PROVIDER_ID,
+  DEFAULT_PROVIDER_CONFIG,
+  DEFAULT_PROVIDER_CONFIG_LIST,
+  MICROSOFT_TRANSLATE_PROVIDER_ID,
+} from "@read-frog/providers"
 import { FLOATING_BUTTON_TOOL_IDS } from "@/types/config/floating-button"
 import {
   buildDictionaryActionLayout,
@@ -33,12 +39,7 @@ import {
   DEFAULT_SUBTITLE_TRANSLATE_PROMPTS_CONFIG,
   DEFAULT_TRANSLATE_PROMPTS_CONFIG,
 } from "./prompt"
-import {
-  buildDefaultProviderConfigList,
-  DEFAULT_PROVIDER_CONFIG,
-  DEFAULT_PROVIDER_CONFIG_LIST,
-  MICROSOFT_TRANSLATE_PROVIDER_ID,
-} from "./providers"
+import { buildDefaultProviderConfigList } from "./providers"
 import {
   DEFAULT_ANNOTATION_MODE_SHORTCUT_KEY,
   DEFAULT_SELECTION_ANNOTATION_SHORTCUT_KEY,
@@ -80,7 +81,7 @@ export const LAST_SYNCED_CONFIG_STORAGE_KEY = "lastSyncedConfig"
 export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
 export const DEFAULT_DETECTED_CODE = "en" as const
-export const CONFIG_SCHEMA_VERSION = 146
+export const CONFIG_SCHEMA_VERSION = 149
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -389,6 +390,7 @@ export const DEFAULT_CONFIG: Config = {
   pdf: { viewerButton: true },
   siteIntros: { enabled: true },
   sidePanel: { followSelection: false },
+  chat: { providerId: DEFAULT_CHAT_PROVIDER_ID },
 }
 
 /**

@@ -25,6 +25,8 @@ interface SubtitlesUIContextValue {
   downloadTranslatedSubtitles: () => Promise<void>
   resegmentCurrentSubtitles: () => Promise<void>
   controlsConfig?: ControlsConfig
+  /** Whether the subtitle-position experiment covers these subtitles. */
+  subtitlePositionExperiment?: boolean
   embedded?: boolean
   openBelow?: boolean
   containerShrinkRatio?: (container: HTMLElement) => number | null
@@ -66,6 +68,7 @@ export function SubtitlesProviders({
       downloadTranslatedSubtitles: adapter.downloadTranslatedSubtitles,
       resegmentCurrentSubtitles: adapter.resegmentCurrentSubtitles,
       controlsConfig: adapter.getControlsConfig(),
+      subtitlePositionExperiment: adapter.subtitlePositionExperiment,
       embedded: adapter.embedded,
       openBelow,
       containerShrinkRatio: adapter.containerShrinkRatio,

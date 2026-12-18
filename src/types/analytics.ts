@@ -1,5 +1,5 @@
 import type { LanguageTag, NoteSaveSurface } from "@read-frog/definitions"
-import type { AllProviderTypes } from "@/types/config/provider"
+import type { AllProviderTypes } from "@read-frog/providers"
 import type { TranslationMode } from "@/types/config/translate"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
 
@@ -16,6 +16,11 @@ export const ANALYTICS_FEATURE = {
   GLOSSARY: "glossary",
   WORD_ANNOTATION: "word_annotation",
   DIFFICULT_WORDS: "difficult_words",
+  /**
+   * The side panel's Chat. A turn sends one event; under the daily throttle a
+   * day's first success and its first failure of each kind are recorded.
+   */
+  CHAT: "chat",
 } as const
 
 export type AnalyticsFeature = (typeof ANALYTICS_FEATURE)[keyof typeof ANALYTICS_FEATURE]
@@ -32,7 +37,7 @@ export const ANALYTICS_SURFACE = {
   SELECTION_TOOLBAR: "selection_toolbar",
   INPUT_TRANSLATION: "input_translation",
   TRANSLATION_HUB: "translation_hub",
-  /** The Translate tool in the browser's side panel (Chrome, Edge) or sidebar (Firefox). */
+  /** The tools in the browser's side panel (Chrome, Edge) or sidebar (Firefox): Translate and Chat. */
   SIDE_PANEL: "side_panel",
   VIDEO_SUBTITLES: "video_subtitles",
   VIDEO_SUBTITLES_AUTO: "video_subtitles_auto",
@@ -130,6 +135,7 @@ export interface SurfaceByFeature {
   glossary: "page_translation" | "video_subtitles" | "selection_toolbar" | "input_translation"
   word_annotation: "selection_toolbar" | "shortcut" | "annotation_mode"
   difficult_words: "popup" | "floating_button" | "shortcut"
+  chat: "side_panel"
 }
 
 export type FeatureUsageContext<F extends AnalyticsFeature = AnalyticsFeature> = {
@@ -159,7 +165,13 @@ export interface ObservedByFeature {
     | { action_id: "suggestion_shown" }
     | { action_id: "suggestion_accepted"; action_name: string }
   note_save:
-    | { action_id: "save_requested"; save_source: NoteSaveSurface; note_count: number }
+    | {
+        action_id: "save_requested"
+        save_source: NoteSaveSurface
+        note_count: number
+        /** How many of the notes were edited before saving. */
+        edited_note_count: number
+      }
     | {
         action_id: "save_completed"
         save_source: NoteSaveSurface
@@ -170,6 +182,11 @@ export interface ObservedByFeature {
   glossary: { target_language: LanguageTag }
   word_annotation: { char_count: number; target_language: LanguageTag }
   difficult_words: { target_language: LanguageTag }
+  /**
+   * A turn: the steps that finished in it, and the tool calls in them. A stopped
+   * or cut-off step is not counted, nor the call that writes a summary.
+   */
+  chat: { step_count: number; tool_call_count: number }
 }
 
 export interface FeatureUsedEventBase extends FeatureProviderAnalytics {
@@ -267,3 +284,57 @@ export type SiteIntroEvent =
       event: "site_intro_dismissed"
       properties: SiteIntroEventProperties & { method: Exclude<SiteIntroAction, "open"> }
     }
+
+/**
+ * An extension experiment's two arms: `control` keeps things as they were, `test` is the
+ * change. The extension assigns the arm itself, from the install ID; PostHog only reads it
+ * from the events' `$feature/<experiment>`.
+ */
+export const EXPERIMENT_VARIANTS = ["control", "test"] as const
+
+export type ExperimentVariant = (typeof EXPERIMENT_VARIANTS)[number]
+
+/** Sent once per install and experiment, the first time the install sees its arm. */
+export interface ExperimentExposedEventProperties {
+  experiment: "subtitle-position"
+  variant: ExperimentVariant
+  /** Where PostHog's experiment reads the arm from; the same value as `variant`. */
+  "$feature/subtitle-position": ExperimentVariant
+}
+
+/**
+ * A day's use of YouTube subtitles in the subtitle-position experiment, counted on the
+ * device and sent the day after (background/subtitle-position-experiment.ts).
+ */
+export const SUBTITLE_DAILY_STATS_COUNTS = [
+  /** Seconds the video played with our subtitles on. */
+  "watch_seconds",
+  /** Words looked up from the subtitles. */
+  "word_lookups",
+  /** Notes saved from a subtitle lookup. */
+  "notes_saved",
+  /** Times the player's controls appeared, in either arm. */
+  "control_shows",
+  /** Times our subtitles moved because the controls appeared or went away. */
+  "moves",
+  /** Times someone dragged the subtitles somewhere else. */
+  "drags",
+  /** Times someone turned the subtitles off. */
+  "turned_off",
+  /** Times the video was paused and played again within 2 seconds: a missed click on a word. */
+  "quick_pause_resume",
+] as const
+
+export type SubtitleDailyStatsCount = (typeof SUBTITLE_DAILY_STATS_COUNTS)[number]
+
+export type SubtitleDailyStatsCounts = Record<SubtitleDailyStatsCount, number>
+
+export interface SubtitleDailyStatsEventProperties extends SubtitleDailyStatsCounts {
+  variant: ExperimentVariant
+  "$feature/subtitle-position": ExperimentVariant
+  /**
+   * The day counted, `YYYY-MM-DD` in Asia/Shanghai like the daily `feature_used` throttle:
+   * the event is sent a day or more later.
+   */
+  day: string
+}
