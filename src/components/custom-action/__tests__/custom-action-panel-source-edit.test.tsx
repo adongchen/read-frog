@@ -10,6 +10,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser"
 import { ANALYTICS_SURFACE } from "@/types/analytics"
 import { configAtom } from "@/utils/atoms/config"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "@/utils/constants/config"
+import { DOCUMENT_PAGE_SOURCE } from "@/utils/page-source"
 import { customActionRequestAtom } from "../atoms"
 import { CustomActionPanel } from "../custom-action-panel"
 
@@ -131,6 +132,7 @@ const request: CustomActionRequest = {
   selectionText: "桜",
   cleanSelection: "桜",
   contextText: "",
+  page: DOCUMENT_PAGE_SOURCE,
   surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
   noteOrigin: null,
   readAloud: { key: "selection:1", text: "桜", origin: {} },

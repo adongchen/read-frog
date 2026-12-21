@@ -15,18 +15,16 @@ import type {
   HostedAiStatus,
   HostedAiUnavailableReason,
 } from "@/utils/hosted-ai/types"
-import {
-  findHostedAiModel,
-  getRequestedHostedAiReasoning,
-  isLLMProviderConfig,
-} from "@read-frog/providers"
-import { logInAction, upgradeAction } from "@/utils/error-action"
+import { findHostedAiModel, isLLMProviderConfig } from "@read-frog/providers"
+import { canBuyCreditPack } from "@/utils/credit-packs"
+import { creditPackAction, logInAction, upgradeAction } from "@/utils/error-action"
 import { getAnalyticsFeatureForHostedFeature } from "@/utils/hosted-ai/analytics-feature"
 import {
   chooseHostedAiModelAction,
   getHostedAiModelUnavailableMessage,
 } from "@/utils/hosted-ai/model-errors"
 import { readHostedAiReasoningChoice, readStoredHostedAiModels } from "@/utils/hosted-ai/models"
+import { getRequestedHostedAiReasoningForUse } from "@/utils/hosted-ai/reasoning"
 import {
   getHostedAiCreditForFeature,
   getHostedAiModelVerdict,
@@ -57,9 +55,10 @@ export interface SystemSerializableProviderRef {
   /** Changes when the model's output would. */
   modelRevision: string
   /**
-   * The reasoning level the request asks for (see
-   * `getRequestedHostedAiReasoning`). Null asks for none: language detection,
-   * or a model this client knows nothing about with no level picked.
+   * The reasoning level the request asks for: the one picked for this feature
+   * on the model, or the feature's default (`getRequestedHostedAiReasoningForUse`).
+   * Null asks for none: language detection, or a model this client knows
+   * nothing about with no level picked.
    */
   reasoning: HostedAiReasoning | null
 }
@@ -264,8 +263,8 @@ function createModelUnavailableError(
 
 /**
  * What someone refused by the server's status can do about it: a guest can log in, and an
- * account whose pool is spent can upgrade, unless it is on Ultra, which has nothing above
- * it. The upgrade link names the feature that ran dry.
+ * account whose pool is spent can upgrade. Ultra, which has nothing above it, can buy an
+ * AI credit pack instead, if it may now. The link names the feature that ran dry.
  */
 async function getHostedAiRefusalAction(
   reason: HostedAiUnavailableReason | undefined,
@@ -274,10 +273,15 @@ async function getHostedAiRefusalAction(
   switch (reason) {
     case "authentication_required":
       return logInAction()
-    case "quota_exhausted":
-      return (await getBuiltInAiUpgradePlan()) === null
-        ? undefined
-        : upgradeAction("extension_quota_exhausted", getAnalyticsFeatureForHostedFeature(feature))
+    case "quota_exhausted": {
+      const analyticsFeature = getAnalyticsFeatureForHostedFeature(feature)
+      if ((await getBuiltInAiUpgradePlan()) !== null) {
+        return upgradeAction("extension_quota_exhausted", analyticsFeature)
+      }
+      return (await canBuyCreditPack("aiCredit"))
+        ? creditPackAction("aiCredit", "extension_quota_exhausted", analyticsFeature)
+        : undefined
+    }
     default:
       return undefined
   }
@@ -341,10 +345,11 @@ export async function serializeProviderRef(
     throw createModelUnavailableError(provider, verdict)
   }
 
-  const languageDetection = feature === "languageDetection"
   const [model, choice] = await Promise.all([
     findKnownHostedAiModel(verdict, provider.model),
-    languageDetection ? undefined : readHostedAiReasoningChoice(provider.model),
+    feature === "languageDetection"
+      ? undefined
+      : readHostedAiReasoningChoice(provider.model, feature),
   ])
 
   return {
@@ -353,7 +358,7 @@ export async function serializeProviderRef(
     model: provider.model,
     modelTier: model?.tier ?? "normal",
     modelRevision: model?.modelRevision ?? UNKNOWN_MODEL_REVISION,
-    reasoning: getRequestedHostedAiReasoning(model, choice, { languageDetection }) ?? null,
+    reasoning: getRequestedHostedAiReasoningForUse(model, feature, choice) ?? null,
   }
 }
 

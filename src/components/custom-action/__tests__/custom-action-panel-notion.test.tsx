@@ -8,6 +8,7 @@ import { ANALYTICS_SURFACE } from "@/types/analytics"
 import { configAtom } from "@/utils/atoms/config"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { BUILT_IN_DICTIONARY_ACTION_ID } from "@/utils/constants/custom-action"
+import { DOCUMENT_PAGE_SOURCE } from "@/utils/page-source"
 import { CustomActionPanel } from "../custom-action-panel"
 
 vi.mock("@/components/llm-providers/use-built-in-ai-models", () => ({
@@ -60,6 +61,7 @@ describe("CustomActionPanel custom Notion seam", () => {
       selectionText: "hello",
       cleanSelection: "hello",
       contextText: "hello world",
+      page: DOCUMENT_PAGE_SOURCE,
       surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
       noteOrigin: null,
       readAloud: { key: "1", text: "hello", origin: {} },

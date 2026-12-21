@@ -5,13 +5,12 @@ import { ShadowWrapperContext } from "@/utils/react-shadow-host/create-shadow-ho
 import { subtitlesAnchoredToastManager } from "@/utils/subtitles/toast"
 import { subtitlesDisplayAtom, subtitlesShowContentAtom, subtitlesShowStateAtom } from "../atoms"
 import { WordLookupCard } from "../learning/word-lookup-card"
-import { useSubtitlePositionExperiment } from "../position-experiment/use-subtitle-position-experiment"
-import { StaticSubtitleOverlayProvider } from "./custom-subtitles-provider"
 import { StateMessage } from "./state-message"
 import { SubtitlesSettingsPanel } from "./subtitles-settings-panel"
 import { isMenuInControls } from "./subtitles-settings-panel/menu-placement"
 import { useSubtitlesUI } from "./subtitles-ui-context"
 import { SubtitlesView } from "./subtitles-view"
+import { useAiSubtitlesWaitMessage } from "./use-ai-subtitles-wait-message"
 import { useSubtitlesCustomCSS } from "./use-subtitles-custom-css"
 
 export function SubtitlesContainer() {
@@ -19,25 +18,23 @@ export function SubtitlesContainer() {
   const showState = useAtomValue(subtitlesShowStateAtom)
   const showContent = useAtomValue(subtitlesShowContentAtom)
   const { embedded } = useSubtitlesUI()
+  const aiWaitMessage = useAiSubtitlesWaitMessage(showState === "loading")
   // Portals into this host rather than the docked toast host, which hangs off
   // document.body: this one lives inside the player, so an anchored toast can
   // reach its trigger and survives the player going fullscreen.
   const shadowWrapper = use(ShadowWrapperContext)
 
   useSubtitlesCustomCSS()
-  useSubtitlePositionExperiment()
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-visible">
       <div className="absolute inset-0 z-10 overflow-visible">
         {isVisible && (
           <>
-            <StaticSubtitleOverlayProvider>
-              <SubtitlesView showContent={showContent} />
-            </StaticSubtitleOverlayProvider>
+            <SubtitlesView showContent={showContent} />
             <StateMessage
               state={showState}
-              message={stateData?.message}
+              message={aiWaitMessage ?? stateData?.message}
               requestId={stateData?.requestId}
             />
           </>

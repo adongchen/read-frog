@@ -79,5 +79,5 @@ The mechanism where subtitle overlays and control shells dynamically calculate v
 _Avoid_: dynamicShift, controlsFloat
 
 **StaticPositioning**:
-The decoupled positioning policy where subtitle coordinates ignore host player controls visibility entirely, fixing subtitle coordinates strictly to user-configured percentage offsets.
+The positioning policy where a bottom-anchored subtitle window ignores host player controls visibility and stays at the user-configured percentage offset, driven by upstream's `videoSubtitles.style.keepStillWhenControlsAppear` switch (keeping upstream's default and schema version untouched). The settings panel keeps **ControlsAvoidance**.
 _Avoid_: fixedSubtitles, nonMoving

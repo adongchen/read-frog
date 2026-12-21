@@ -74,6 +74,8 @@ export const WAIT_TIMEDTEXT_RESPONSE_TYPE = "READ_FROG_TIMEDTEXT_READY"
 export const TIMEDTEXT_WAIT_TIMEOUT_MS = 5000
 export const ENSURE_SUBTITLES_REQUEST_TYPE = "READ_FROG_ENSURE_SUBTITLES"
 export const ENSURE_SUBTITLES_RESPONSE_TYPE = "READ_FROG_ENSURE_SUBTITLES_DONE"
+export const TURN_OFF_SUBTITLES_REQUEST_TYPE = "READ_FROG_TURN_OFF_SUBTITLES"
+export const TURN_OFF_SUBTITLES_RESPONSE_TYPE = "READ_FROG_TURN_OFF_SUBTITLES_DONE"
 export const POST_MESSAGE_TIMEOUT_MS = 6000
 
 // TextTrack mechanism
@@ -164,6 +166,12 @@ export const EDX_LAST_LINE_DURATION_MS = 3000
 
 // Coursera specific
 export const COURSERA_PLAYER_SELECTOR = "[data-testid='playerContainer']"
+export const COURSERA_ACTIVE_PLAYER_ATTRIBUTE = "data-read-frog-coursera-player"
+export const COURSERA_ACTIVE_PLAYER_SELECTOR = `[${COURSERA_ACTIVE_PLAYER_ATTRIBUTE}]`
+export const COURSERA_ACTIVE_VIDEO_SELECTOR = `${COURSERA_ACTIVE_PLAYER_SELECTOR} video`
+// How long subtitles stay with a player that has lost its <video>: Coursera takes one out only to
+// put in the next, so one gone for longer than two polls is gone for good.
+export const COURSERA_VIDEO_SWAP_GRACE_MS = 2 * PLAYER_WATCH_POLL_INTERVAL_MS
 // The player holds this attribute while its controls show; the bar itself only fades out.
 export const COURSERA_CONTROLS_VISIBLE_ATTRIBUTE = "data-controls-visible"
 export const COURSERA_CONTROL_BAR_SELECTOR = "[data-testid='video-control-bar']"

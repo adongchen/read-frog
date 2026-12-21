@@ -20,14 +20,11 @@ vi.mock("../floating-button-preview", () => ({ FloatingButtonPreview: () => null
 vi.mock("../display", () => ({ DisplaySection: () => <section>display</section> }))
 vi.mock("../click-action", () => ({ ClickActionSection: () => <section>click action</section> }))
 
-function renderFloatingButtonPage(sidePanelBetaEnabled: boolean) {
+function renderFloatingButtonPage(sidePanelOn: boolean) {
   const store = createStore()
   store.set(configAtom, {
     ...DEFAULT_CONFIG,
-    betaExperience: {
-      ...DEFAULT_CONFIG.betaExperience,
-      sidePanel: sidePanelBetaEnabled,
-    },
+    sidePanel: { ...DEFAULT_CONFIG.sidePanel, enabled: sidePanelOn },
   })
 
   return render(
@@ -40,10 +37,11 @@ function renderFloatingButtonPage(sidePanelBetaEnabled: boolean) {
 describe("floating button page", () => {
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 
   it.each(["chrome", "edge", "firefox"])(
-    "hides click action in %s while the side panel beta feature is off",
+    "hides click action in %s while simple mode turned the side panel off",
     (target) => {
       vi.stubEnv("BROWSER", target)
       renderFloatingButtonPage(false)
@@ -56,8 +54,8 @@ describe("floating button page", () => {
     },
   )
 
-  it.each(["chrome", "edge", "firefox"])(
-    "lets a click open the side panel in %s when the side panel beta feature is on",
+  it.each(["chrome", "edge"])(
+    "lets a click open the side panel in %s while the side panel is on",
     (target) => {
       vi.stubEnv("BROWSER", target)
       renderFloatingButtonPage(true)
@@ -67,8 +65,10 @@ describe("floating button page", () => {
     },
   )
 
-  it("has no click action to set in Safari, even when the side panel beta flag is on", () => {
-    vi.stubEnv("BROWSER", "safari")
+  it("has no click action to set on a phone, which has no side panel, even with the switch on", () => {
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0",
+    })
     renderFloatingButtonPage(true)
 
     expect(screen.queryByText("click action")).toBeNull()

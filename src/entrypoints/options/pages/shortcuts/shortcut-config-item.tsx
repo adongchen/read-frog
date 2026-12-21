@@ -13,7 +13,6 @@ import { buildTurnOnLink } from "../advanced/simple-mode/links"
 import { useIsDifficultWordsOpen } from "../difficult-words/access"
 import { findShortcutOwner, getShortcutBindings } from "./shortcut-bindings"
 import { ShortcutTitle } from "./shortcut-title"
-import { useSidePanelShortcutsContext } from "./side-panel-shortcuts"
 
 /**
  * One recorded key combination, framed as a config item. The recorder is an `Input`, which
@@ -50,10 +49,7 @@ export function ShortcutConfigItem({
   onDoubleClickTriggerChange?: (enabled: boolean) => void
 }) {
   const config = useAtomValue(configAtom)
-  const bindings = getShortcutBindings(config, {
-    difficultWords: useIsDifficultWordsOpen(),
-    sidePanel: useSidePanelShortcutsContext(),
-  })
+  const bindings = getShortcutBindings(config, { difficultWords: useIsDifficultWordsOpen() })
   const clash = findShortcutOwner(bindings, id, shortcut)
 
   return (

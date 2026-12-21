@@ -4,11 +4,10 @@ import type {
   AnalyticsFailureReason,
   AnalyticsFeature,
   BuiltInAiPromptEvent,
-  ExperimentExposedEventProperties,
   FeatureProviderAnalytics,
   FeatureUsedEventProperties,
+  SidePanelAnalyticsEvent,
   SiteIntroEvent,
-  SubtitleDailyStatsEventProperties,
   SurfaceByFeature,
 } from "@/types/analytics"
 import { languageTagSchema, NOTE_SAVE_SURFACES } from "@read-frog/definitions"
@@ -25,17 +24,20 @@ import {
   BUILT_IN_AI_PROMPT_PRESENTATIONS,
   BUILT_IN_AI_PROMPT_TRIGGERS,
   BUILT_IN_AI_PROMPT_VARIANTS,
+  CHAT_FOLLOW_UP_CARDS,
   NOTE_SAVE_PATHS,
   READ_ALOUD_LANGUAGE_SOURCES,
+  REVIEW_START_SURFACES,
+  SIDE_PANEL_ANALYTICS_TOOLS,
+  SIDE_PANEL_TOOL_OPEN_VIA,
 } from "@/types/analytics"
 import { translationModeSchema } from "@/types/config/translate"
 import { normalizeFeatureProviderAnalytics } from "@/utils/analytics-provider"
 import {
+  ANALYTICS_CHAT_REVIEW_SUMMARY_SHOWN_EVENT,
   ANALYTICS_ENABLED_STORAGE_KEY,
-  ANALYTICS_EXPERIMENT_EXPOSED_EVENT,
   ANALYTICS_FEATURE_USED_EVENT,
   ANALYTICS_INSTALL_ID_STORAGE_KEY,
-  ANALYTICS_SUBTITLE_DAILY_STATS_EVENT,
   DEFAULT_ANALYTICS_ENABLED,
 } from "@/utils/constants/analytics"
 import { EXTENSION_VERSION } from "@/utils/constants/app"
@@ -93,6 +95,8 @@ const FEATURE_SURFACES = listEveryFeatureSurface({
     "shortcut",
     "video_subtitles",
     "difficult_words",
+    "translation_hub",
+    "side_panel",
   ],
   input_translation: ["input_translation"],
   translation_hub: ["translation_hub", "side_panel"],
@@ -106,8 +110,8 @@ const FEATURE_SURFACES = listEveryFeatureSurface({
     "side_panel",
     "video_subtitles",
   ],
-  note_suggestion: ["selection_toolbar"],
-  note_save: ["selection_toolbar", "video_subtitles"],
+  note_suggestion: ["selection_toolbar", "translation_hub", "side_panel"],
+  note_save: ["selection_toolbar", "video_subtitles", "translation_hub", "side_panel"],
   glossary: ["page_translation", "video_subtitles", "selection_toolbar", "input_translation"],
   word_annotation: ["selection_toolbar", "shortcut", "annotation_mode"],
   difficult_words: ["popup", "floating_button", "shortcut"],
@@ -654,12 +658,13 @@ function isOneOf<const T extends string>(values: readonly T[], value: unknown): 
 /**
  * Picks only the documented fields of a Built-in AI prompt event, and drops one with a
  * value this version doesn't know, such as from a newer content script. `variant` is
- * optional: only an account in the quota-wall experiment sends one.
+ * optional: only an account in the quota-wall experiment sends one. `credit_pack` is kept
+ * only when true: a prompt that offered no credit pack leaves it off.
  */
 export function normalizeBuiltInAiPromptEvent(
   input: BuiltInAiPromptEvent,
 ): BuiltInAiPromptEvent | null {
-  const { feature, kind, presentation, trigger, variant } = input.properties
+  const { feature, kind, presentation, trigger, variant, credit_pack } = input.properties
   if (
     !isOneOf(ANALYTICS_FEATURES, feature) ||
     !isOneOf(BUILT_IN_AI_PROMPT_KINDS, kind) ||
@@ -669,7 +674,14 @@ export function normalizeBuiltInAiPromptEvent(
   ) {
     return null
   }
-  const common = { feature, kind, presentation, trigger, ...(variant ? { variant } : {}) }
+  const common = {
+    feature,
+    kind,
+    presentation,
+    trigger,
+    ...(variant ? { variant } : {}),
+    ...(credit_pack === true ? { credit_pack } : {}),
+  }
 
   return match(input)
     .with({ event: "built_in_ai_prompt_shown" }, ({ event }) => ({ event, properties: common }))
@@ -680,34 +692,72 @@ export function normalizeBuiltInAiPromptEvent(
     .otherwise(() => null)
 }
 
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+}
+
+/**
+ * Picks only the documented fields of a side panel event, and drops one with a value this
+ * version doesn't know. `due_count` goes only with Review, and `action_id` only with a follow-up
+ * asked under an AI action's card, which must have one.
+ */
+export function normalizeSidePanelEvent(
+  input: SidePanelAnalyticsEvent,
+): SidePanelAnalyticsEvent | null {
+  return match(input)
+    .with({ event: "side_panel_tool_opened" }, ({ event, properties }) => {
+      const { tool, via, due_count } = properties
+      if (!isOneOf(SIDE_PANEL_ANALYTICS_TOOLS, tool) || !isOneOf(SIDE_PANEL_TOOL_OPEN_VIA, via)) {
+        return null
+      }
+      if (due_count !== undefined && (tool !== "review" || !isCount(due_count))) return null
+      return { event, properties: { tool, via, ...(due_count === undefined ? {} : { due_count }) } }
+    })
+    .with({ event: "chat_review_summary_shown" }, ({ event, properties }) =>
+      isCount(properties.due_count)
+        ? { event, properties: { due_count: properties.due_count } }
+        : null,
+    )
+    .with({ event: "review_start_clicked" }, ({ event, properties }) =>
+      isOneOf(REVIEW_START_SURFACES, properties.surface) && isCount(properties.due_count)
+        ? { event, properties: { surface: properties.surface, due_count: properties.due_count } }
+        : null,
+    )
+    .with({ event: "chat_follow_up_sent" }, ({ event, properties }) => {
+      const { card, action_id, shown } = properties
+      if (!isOneOf(CHAT_FOLLOW_UP_CARDS, card) || typeof shown !== "boolean") return null
+      if (card === "action") {
+        return typeof action_id === "string" && action_id
+          ? { event, properties: { card, action_id, shown } }
+          : null
+      }
+      return action_id === undefined ? { event, properties: { card, shown } } : null
+    })
+    .with({ event: "chat_highlights_opened" }, ({ event, properties }) =>
+      isCount(properties.count) && typeof properties.shown === "boolean"
+        ? { event, properties: { count: properties.count, shown: properties.shown } }
+        : null,
+    )
+    .otherwise(() => null)
+}
+
+/** The day Chat's review summary was last counted as shown, in the daily throttle's days. */
+const CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY = "local:analyticsChatReviewSummaryShownDay"
+
 export function createBackgroundAnalytics(
   runtime: BackgroundAnalyticsRuntime = createDefaultRuntime(),
 ) {
   let clientPromise: Promise<BackgroundAnalyticsClient | null> | null = null
   let missingConfigWarned = false
   const featureCaptureQueues = new Map<AnalyticsFeature, Promise<void>>()
+  let chatReviewSummaryCaptureQueue: Promise<void> = Promise.resolve()
 
   async function isAnalyticsEnabled(): Promise<boolean> {
     const enabled = await runtime.getStorageItem(`local:${ANALYTICS_ENABLED_STORAGE_KEY}`)
     return typeof enabled === "boolean" ? enabled : runtime.defaultAnalyticsEnabled
   }
 
-  let installIdPromise: Promise<string> | null = null
-
-  /**
-   * The install's analytics ID (PostHog's distinct ID), made the first time it's needed.
-   * Callers share one read, so two that come in together on a fresh install can't each
-   * make one and split the install across two IDs.
-   */
-  function getAnalyticsInstallId(): Promise<string> {
-    installIdPromise ??= readOrCreateAnalyticsInstallId().catch((error: unknown) => {
-      installIdPromise = null
-      throw error
-    })
-    return installIdPromise
-  }
-
-  async function readOrCreateAnalyticsInstallId(): Promise<string> {
+  async function getAnalyticsInstallId(): Promise<string> {
     const distinctIdOverride = normalizeDistinctIdOverride(runtime.distinctIdOverride)
     if (distinctIdOverride) {
       return distinctIdOverride
@@ -898,6 +948,66 @@ export function createBackgroundAnalytics(
   }
 
   /**
+   * The side panel's events. Each tool opened, each Start review, each follow-up question sent
+   * to Chat and each Ask Chat from annotation mode counts, like the Built-in AI prompt's. Chat's
+   * review summary counts once a day (the daily throttle's day), as someone who saw it rather
+   * than every time a new conversation shows it. Off with the rest of analytics.
+   */
+  async function captureSidePanelEventInBackground(input: SidePanelAnalyticsEvent): Promise<void> {
+    if (!(await isAnalyticsEnabled())) {
+      return
+    }
+
+    const normalized = normalizeSidePanelEvent(input)
+    if (!normalized) {
+      runtime.warn("Dropped an incomplete side panel event")
+      return
+    }
+
+    if (normalized.event !== ANALYTICS_CHAT_REVIEW_SUMMARY_SHOWN_EVENT) {
+      await captureSidePanelEvent(normalized)
+      return
+    }
+
+    // One at a time: two panels reporting together would both read the day before and both count.
+    const current = chatReviewSummaryCaptureQueue
+      .catch(() => undefined)
+      .then(() => captureChatReviewSummaryOnceADay(normalized))
+    chatReviewSummaryCaptureQueue = current
+    await current
+  }
+
+  async function captureChatReviewSummaryOnceADay(event: SidePanelAnalyticsEvent): Promise<void> {
+    const day = getFeatureUsageDay(runtime.getCurrentDate())
+    try {
+      if ((await runtime.getStorageItem(CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY)) === day) return
+    } catch (error) {
+      runtime.warn("Failed to read the day Chat's review summary was last counted", { error })
+    }
+
+    if (!(await captureSidePanelEvent(event))) return
+
+    try {
+      await runtime.setStorageItem(CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY, day)
+    } catch (error) {
+      runtime.warn("Failed to keep the day Chat's review summary was counted", { error })
+    }
+  }
+
+  /** Whether it went to PostHog. */
+  async function captureSidePanelEvent(event: SidePanelAnalyticsEvent): Promise<boolean> {
+    try {
+      const client = await getPostHogClient()
+      if (!client) return false
+      client.capture(event.event, event.properties)
+      return true
+    } catch (error) {
+      runtime.warn(`Failed to capture ${event.event} in background`, { error })
+      return false
+    }
+  }
+
+  /**
    * A site intro card's events. Like the Built-in AI prompt's, every one counts: a card
    * shows at most twice per feature, so there is nothing to throttle. Off with the rest of
    * analytics; the card's rules don't depend on it (background/site-intro.ts).
@@ -922,47 +1032,11 @@ export function createBackgroundAnalytics(
     }
   }
 
-  /**
-   * An experiment's events: `experiment_exposed` and `subtitle_daily_stats`. Their callers
-   * decide when one is due (background/subtitle-position-experiment.ts); this only sends,
-   * and not with analytics off. A `timestamp` backdates an event sent after what it
-   * records.
-   */
-  async function captureExperimentEventInBackground(
-    input: (
-      | {
-          event: typeof ANALYTICS_EXPERIMENT_EXPOSED_EVENT
-          properties: ExperimentExposedEventProperties
-        }
-      | {
-          event: typeof ANALYTICS_SUBTITLE_DAILY_STATS_EVENT
-          properties: SubtitleDailyStatsEventProperties
-        }
-    ) & { timestamp?: Date },
-  ): Promise<void> {
-    if (!(await isAnalyticsEnabled())) {
-      return
-    }
-
-    try {
-      const client = await getPostHogClient()
-      client?.capture(
-        input.event,
-        input.properties,
-        input.timestamp ? { timestamp: input.timestamp } : undefined,
-      )
-    } catch (error) {
-      runtime.warn(`Failed to capture ${input.event} in background`, { error })
-    }
-  }
-
   return {
     captureFeatureUsedEventInBackground,
     captureBuiltInAiPromptEventInBackground,
     captureSiteIntroEventInBackground,
-    captureExperimentEventInBackground,
-    isAnalyticsEnabled,
-    getAnalyticsInstallId,
+    captureSidePanelEventInBackground,
   }
 }
 
@@ -972,7 +1046,5 @@ export const {
   captureFeatureUsedEventInBackground,
   captureBuiltInAiPromptEventInBackground,
   captureSiteIntroEventInBackground,
-  captureExperimentEventInBackground,
-  isAnalyticsEnabled,
-  getAnalyticsInstallId,
+  captureSidePanelEventInBackground,
 } = backgroundAnalytics

@@ -6,6 +6,7 @@ import {
   storedProviderIdSchema,
 } from "@read-frog/providers"
 import { z } from "zod"
+import { TOOL_PERMISSIONS } from "@/utils/chat/permissions"
 import { BUILT_IN_DICTIONARY_ACTION_ID } from "@/utils/constants/custom-action"
 import {
   DEFAULT_INPUT_TRANSLATION_SHORTCUT_KEY,
@@ -146,6 +147,15 @@ const pdfSchema = z
   })
   .default({ viewerButton: true })
 
+// Simple mode's switch for File Translation: the popup's tile, the button over the browser's
+// PDF viewer and the options page. `.default()` lets a config stored before v155 parse in UI
+// contexts that load ahead of the background migration.
+const fileTranslationSchema = z
+  .object({
+    enabled: z.boolean(),
+  })
+  .default({ enabled: true })
+
 // Cards on certain websites that say what Read Frog can do there. `.default()` lets a config
 // stored before v137 parse in UI contexts that load ahead of the background migration.
 const siteIntrosSchema = z
@@ -174,6 +184,9 @@ const translationHubSchema = z
     // A missing ID in a pre-migration config must stay unset until v102 copies
     // the page prompt; another UI context may write this config first.
     promptId: z.string().min(1).nullable().default(null),
+    // The hub's own 猜你想存 switch, apart from the selection popover's. `.default()` lets a
+    // config stored before v156 parse until the migration runs.
+    noteSuggestion: z.boolean().default(false),
   })
   .default({
     enabled: true,
@@ -182,6 +195,7 @@ const translationHubSchema = z
     sourceCode: null,
     targetCode: null,
     promptId: null,
+    noteSuggestion: false,
   })
 
 // context menu schema
@@ -243,15 +257,22 @@ const uiLanguageSchema = z
   .default("auto")
 export type UiLanguage = z.infer<typeof uiLanguageSchema>
 
-// The side panel's own settings; whether there is a side panel at all is
-// `betaExperience.sidePanel`. `.default()` lets a config stored before v144
-// parse in UI contexts that load ahead of the background migration.
+// The side panel. `.default()` lets a config stored before v144 parse in UI
+// contexts that load ahead of the background migration.
 const sidePanelSchema = z
   .object({
+    // Simple mode's switch. `.default()` for a config stored before v155, when the
+    // panel was a beta feature (`betaExperience.sidePanel`).
+    enabled: z.boolean().default(true),
     // The Translate tool translates each new selection on the page.
     followSelection: z.boolean(),
+    // The keys that open the panel, and open it on Translate (see getSidePanelShortcuts).
+    // Missing means the default key; empty means the user cleared it. Optional rather than
+    // defaulted, for the reason given on the speak feature's key.
+    shortcut: shortcutSchema.optional(),
+    translateShortcut: shortcutSchema.optional(),
   })
-  .default({ followSelection: false })
+  .default({ enabled: true, followSelection: false })
 
 // The AI Chat in the side panel. `.default()` lets a config stored before v147
 // parse in UI contexts that load ahead of the background migration.
@@ -259,8 +280,26 @@ const chatSchema = z
   .object({
     // The model Chat runs on: a Built-in AI model or one of the user's own LLM providers.
     providerId: storedProviderIdSchema,
+    // What the user chose for a tool, by its name: run its calls, ask first,
+    // or keep it from the model. A tool not here goes by what it does
+    // (utils/chat/permissions.ts). `.default()` for a config stored before v150.
+    toolPermissions: z.record(z.string(), z.enum(TOOL_PERMISSIONS)).default({}),
+    // Whether Chat may read web pages by their address and search the web
+    // (`read_url`, `web_search`). `.default()` is load-bearing, as the object's:
+    // a config stored before v151 parses ahead of the migration.
+    webAccess: z.boolean().default(true),
+    // Whether Chat sends images to one of the user's own models, as the user set
+    // it in the provider's settings, by provider id. A provider left out is taken
+    // as its model is known (src/utils/chat/image-input.ts). `.default()` for a
+    // config stored before v152.
+    imageInput: z.record(z.string(), z.boolean()).default({}),
   })
-  .default({ providerId: DEFAULT_CHAT_PROVIDER_ID })
+  .default({
+    providerId: DEFAULT_CHAT_PROVIDER_ID,
+    toolPermissions: {},
+    webAccess: true,
+    imageInput: {},
+  })
 
 // Complete config schema. Each part is checked on its own: a reference from
 // one part to another (a feature's provider, an action's provider, the action
@@ -295,6 +334,7 @@ export const configSchema = z.object({
   builtInAi: builtInAiConfigSchema,
   difficultWords: difficultWordsSchema,
   pdf: pdfSchema,
+  fileTranslation: fileTranslationSchema,
   siteIntros: siteIntrosSchema,
   sidePanel: sidePanelSchema,
   providerCycleShortcuts: providerCycleShortcutsSchema.optional(),

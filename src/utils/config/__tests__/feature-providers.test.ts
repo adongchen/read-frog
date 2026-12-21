@@ -105,22 +105,26 @@ describe("feature providers", () => {
   describe("the features a provider can be assigned to", () => {
     afterEach(() => {
       vi.unstubAllEnvs()
+      vi.unstubAllGlobals()
     })
 
-    const sidePanelOn = {
+    const sidePanelOn = DEFAULT_CONFIG
+    const sidePanelOff = {
       ...DEFAULT_CONFIG,
-      betaExperience: { ...DEFAULT_CONFIG.betaExperience, sidePanel: true },
+      sidePanel: { ...DEFAULT_CONFIG.sidePanel, enabled: false },
     }
 
-    it("has Chat only while the side panel is switched on", () => {
-      expect(getAvailableFeatureKeys(DEFAULT_CONFIG)).not.toContain("chat")
-      expect(getShownFeatureKeys(DEFAULT_CONFIG)).not.toContain("chat")
+    it("has Chat only while the side panel is on", () => {
+      expect(getAvailableFeatureKeys(sidePanelOff)).not.toContain("chat")
+      expect(getShownFeatureKeys(sidePanelOff)).not.toContain("chat")
       expect(getAvailableFeatureKeys(sidePanelOn)).toContain("chat")
       expect(getShownFeatureKeys(sidePanelOn)).toContain("chat")
     })
 
-    it("has no Chat in a browser without a side panel, whatever the switch says", () => {
-      vi.stubEnv("BROWSER", "safari")
+    it("has no Chat on a phone, which has no side panel, whatever the switch says", () => {
+      vi.stubGlobal("navigator", {
+        userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/146.0.0.0 Mobile Safari/537.36",
+      })
       expect(getAvailableFeatureKeys(sidePanelOn)).not.toContain("chat")
     })
 
@@ -318,7 +322,10 @@ describe("feature providers", () => {
     })
 
     it("moves Chat off a deleted provider, to another of the user's LLM providers first", () => {
-      const config = { ...DEFAULT_CONFIG, chat: { providerId: "deleted-provider" } }
+      const config = {
+        ...DEFAULT_CONFIG,
+        chat: { ...DEFAULT_CONFIG.chat, providerId: "deleted-provider" },
+      }
 
       expect(
         computeProviderFallbacksAfterDeletion("deleted-provider", config, [

@@ -53,10 +53,6 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     return this.config.supportsSidebar ?? false
   }
 
-  get subtitlePositionExperiment() {
-    return this.config.subtitlePositionExperiment ?? false
-  }
-
   get platform() {
     return this.config.platform
   }
@@ -191,6 +187,10 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     this.videoSummary.generateVideoSummary(config, videoId)
 
   hasSubtitlesAvailable = () => this.subtitlesSwitch.fetcher.hasAvailableSubtitles()
+
+  isLiveContent = async () => (await this.config.isLiveContent?.()) ?? false
+
+  isPrivateVideo = async () => (await this.config.isPrivateVideo?.()) ?? false
 
   ensureSourceTrackPublished = () => this.subtitlesSwitch.ensureSourceTrackPublished()
 

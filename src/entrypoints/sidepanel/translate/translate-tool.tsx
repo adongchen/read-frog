@@ -1,25 +1,29 @@
+import type { PanelTarget } from "../host/types"
 import { IconArrowsDiagonal } from "@tabler/icons-react"
-import { useAtom, useSetAtom } from "jotai"
-import { useEffect, useEffectEvent, useId } from "react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useId } from "react"
 import { browser } from "#imports"
 import { Button } from "@/components/ui/base-ui/button"
 import { ScrollArea } from "@/components/ui/base-ui/scroll-area"
 import { Switch } from "@/components/ui/base-ui/switch"
-import { inputTextAtom } from "@/entrypoints/translation-hub/atoms"
+import { inputTextAtom, shownHubResultViewAtom } from "@/entrypoints/translation-hub/atoms"
+import { HubResults } from "@/entrypoints/translation-hub/components/hub-results"
 import { PromptSelector } from "@/entrypoints/translation-hub/components/prompt-selector"
 import { TextInput } from "@/entrypoints/translation-hub/components/text-input"
-import { TranslationPanel } from "@/entrypoints/translation-hub/components/translation-panel"
-import { TranslationServiceSelect } from "@/entrypoints/translation-hub/components/translation-service-dropdown"
+import {
+  AiModelSelect,
+  TranslationServiceSelect,
+} from "@/entrypoints/translation-hub/components/translation-service-dropdown"
 import { TranslationHubSurfaceContext } from "@/entrypoints/translation-hub/surface"
 import { useRequestTranslation } from "@/entrypoints/translation-hub/use-request-translation"
 import { ANALYTICS_SURFACE } from "@/types/analytics"
 import { TRANSLATION_HUB_PAGE_PATH } from "@/utils/constants/translation-hub"
 import { i18n } from "@/utils/i18n"
-import { onMessage } from "@/utils/message"
 import { openInNewTab } from "@/utils/navigation"
 import { cn } from "@/utils/styles/utils"
 import { SidePanelToolHeader } from "../components/tool-header"
-import { followSelectionAtom, shouldFollowSelection } from "./follow-selection"
+import { usePageSelection } from "../host/hooks"
+import { followSelectionAtom } from "./follow-selection"
 import { LanguageRow } from "./language-row"
 
 /**
@@ -32,29 +36,18 @@ import { LanguageRow } from "./language-row"
  * page. Its cards keep their results, where new cards would send the last text to every
  * service again.
  */
-export function TranslateTool({ windowId, shown }: { windowId: number | null; shown: boolean }) {
+export function TranslateTool({ target, shown }: { target: PanelTarget | null; shown: boolean }) {
   const [followSelection, setFollowSelection] = useAtom(followSelectionAtom)
   const setInputText = useSetAtom(inputTextAtom)
+  const resultView = useAtomValue(shownHubResultViewAtom)
   const requestTranslation = useRequestTranslation()
   const followLabelId = useId()
 
-  const handlePageSelection = useEffectEvent((text: string, senderWindowId: number | undefined) => {
-    if (
-      !shouldFollowSelection({ shown, followSelection, panelWindowId: windowId, senderWindowId })
-    ) {
-      return
-    }
+  usePageSelection(target, (text) => {
+    if (!shown || !followSelection) return
     setInputText(text)
     requestTranslation(text)
   })
-
-  useEffect(
-    () =>
-      onMessage("sidePanelSelectionChanged", (message) => {
-        handlePageSelection(message.data.text, message.sender.tab?.windowId)
-      }),
-    [],
-  )
 
   return (
     <TranslationHubSurfaceContext value={ANALYTICS_SURFACE.SIDE_PANEL}>
@@ -82,8 +75,14 @@ export function TranslateTool({ windowId, shown }: { windowId: number | null; sh
             {/* Default-size controls: in a column every box shares one corner radius, and these
                 are the size our components draw at that radius. */}
             <div className="flex min-w-0 items-center gap-2">
-              <TranslationServiceSelect className="w-auto flex-1" />
-              <PromptSelector className="w-auto flex-1" />
+              {resultView === "action" ? (
+                <AiModelSelect className="w-auto flex-1" />
+              ) : (
+                <>
+                  <TranslationServiceSelect className="w-auto flex-1" />
+                  <PromptSelector className="w-auto flex-1" />
+                </>
+              )}
             </div>
             <div className="flex items-center justify-between gap-2">
               <span id={followLabelId} className="text-[13px]">
@@ -95,7 +94,9 @@ export function TranslateTool({ windowId, shown }: { windowId: number | null; sh
                 onCheckedChange={(checked) => void setFollowSelection(checked)}
               />
             </div>
-            <TranslationPanel className="mt-1 space-y-3" />
+            <div className="mt-1">
+              <HubResults compact shown={shown} />
+            </div>
           </div>
         </ScrollArea>
       </div>

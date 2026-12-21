@@ -13,6 +13,7 @@ import {
   DEFAULT_SELECTION_ANNOTATION_SHORTCUT_KEY,
   DEFAULT_SELECTION_SPEAK_SHORTCUT_KEY,
 } from "@/utils/constants/selection"
+import { DEFAULT_SIDE_PANEL_SHORTCUT_KEYS } from "@/utils/constants/side-panel-shortcuts"
 import { isUnchosenSetting } from "./setting-defaults"
 
 // The settings sync keeps in step, one record each: kind `setting`, the
@@ -159,6 +160,7 @@ const SETTINGS: readonly Setting[] = [
   at("videoSubtitles.style.displayMode"),
   at("videoSubtitles.style.translationPosition"),
   at("videoSubtitles.style.blurTranslation"),
+  at("videoSubtitles.style.keepStillWhenControlsAppear"),
   at("videoSubtitles.style.main.fontFamily"),
   at("videoSubtitles.style.main.fontScale"),
   at("videoSubtitles.style.main.color"),
@@ -193,15 +195,23 @@ const SETTINGS: readonly Setting[] = [
   at("translationHub.sourceCode"),
   at("translationHub.targetCode"),
   at("translationHub.promptId"),
+  at("translationHub.noteSuggestion"),
 
   at("glossary.enabled"),
   at("difficultWords.enabled"),
   at("difficultWords.shortcut", { absent: DEFAULT_DIFFICULT_WORDS_SHORTCUT_KEY }),
   at("difficultWords.lookupActionId"),
   at("pdf.viewerButton"),
+  at("fileTranslation.enabled"),
   at("siteIntros.enabled"),
+  at("sidePanel.enabled"),
   at("sidePanel.followSelection"),
+  at("sidePanel.shortcut", { absent: DEFAULT_SIDE_PANEL_SHORTCUT_KEYS.panel }),
+  at("sidePanel.translateShortcut", { absent: DEFAULT_SIDE_PANEL_SHORTCUT_KEYS.translate }),
   at("chat.providerId"),
+  at("chat.toolPermissions"),
+  at("chat.webAccess"),
+  at("chat.imageInput"),
 ]
 
 const SETTING_BY_ID: ReadonlyMap<string, Setting> = new Map(

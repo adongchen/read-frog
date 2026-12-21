@@ -19,24 +19,63 @@ contextMenu:
   readAloudSelection: 朗读“%s”
   showOriginal: 显示原文
 sidePanel:
-  firefoxUserActionHint: 在 Firefox 中，请从浏览器侧边栏打开陪读蛙。
-  firefoxUserActionShortcutHint: "在 Firefox 中，请从浏览器侧边栏打开陪读蛙，或按 $1。"
-  commands:
-    panel: "打开或关闭侧边栏"
-    translate: "在侧边栏中打开翻译"
-  firefoxUserActionHelpText: 查看 Firefox 侧边栏说明
-  firefoxUserActionHelpUrl: https://support.mozilla.org/zh-CN/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
     label: "工具"
     chat: "对话"
     translate: "翻译"
     review: "复习"
-  close: "关闭"
   settings: "设置"
+  close: "关闭侧边栏"
   openFullPage: "在完整页面中打开"
   followSelection: "翻译我在网页上选中的文字"
-  comingSoon: "即将推出"
   chatDescription: "就正在读的网页向 AI 提问，边读边保存生词。"
+  review:
+    dueLabel: "今天要复习"
+    cardUnitOne: "张"
+    cardUnitOther: "张"
+    breakdown:
+      new: "新卡 $1"
+      learning: "学习中 $1"
+      review: "待复习 $1"
+    start: "开始复习"
+    backlog: "积压了约 $1 天的复习。网站的复习页可以把它们分摊到之后几天。"
+    answersToday: "今天已复习"
+    answerUnitOne: "次"
+    answerUnitOther: "次"
+    minutesToday: "今天用时"
+    minuteUnit: "分钟"
+    masteredOne: "已掌握 $1 张"
+    masteredOther: "已掌握 $1 张"
+    masteredHelp: "按记忆模型预测，21 天后仍有 90% 的把握记得的卡片，就算已掌握。"
+    thisWeek: "本周 $1"
+    goal: "目标 $1"
+    chartLabel: "注册以来每天结束时已掌握的卡片数。"
+    chartToday: "今天"
+    streakOne: "连续学习 $1 天"
+    streakOther: "连续学习 $1 天"
+    streakNext: "今天复习一次，就是第 $1 天"
+    week: "本周"
+    dayReviewed: "已复习"
+    dayNotReviewed: "未复习"
+    weekdayLetters: "一 二 三 四 五 六 日"
+    weekdayNames: "星期一,星期二,星期三,星期四,星期五,星期六,星期日"
+    doneTitle: "今日已完成"
+    nothingDueTitle: "今天没有要复习的卡片"
+    signedOut:
+      title: "登录后查看复习"
+      description: "保存的词和复习记录都在你的陪读蛙账号里。登录后，这里会显示今天要复习多少张卡片。"
+      logIn: "登录"
+    noNotebase:
+      title: "还没有要复习的卡片"
+      description: "在网页上选中一个词查一下，存进笔记库，就有了第一张卡片。"
+      create: "在网站上新建笔记库"
+    asleep:
+      title: "所有笔记库都在休眠"
+      description: "在网站首页唤醒笔记库后就能复习了。"
+      wake: "去网站首页"
+    error:
+      title: "复习数据没加载出来"
+      retry: "重试"
   chat:
     newChat: "新对话"
     history: "历史记录"
@@ -47,25 +86,97 @@ sidePanel:
     send: "发送"
     stop: "停止"
     retry: "重试"
+    stopped: "你停止了这个回答"
+    scrollRight: "向右滚动"
+    plusMenu: "图片和联网"
     model: "模型"
+    reasoning: "推理 · $1"
     scrollToEnd: "滚动到最新消息"
     empty:
       title: "你在读什么？"
+    reviewSummary:
+      dueOne: "$1 张待复习"
+      dueOther: "$1 张待复习"
+      answersOne: "今天已复习 $1 次"
+      answersOther: "今天已复习 $1 次"
+      review: "复习"
     suggestions:
       summarize: "总结这个网页"
       explainSelection: "解释我选中的文字"
       keyWords: "挑出这个网页上值得学的词"
       reviewNotes: "考考我最近保存的词"
+      defineTerm: "“$1”在这里是什么意思？"
+      saveTerm: "把“$1”存到我的笔记库"
+      simplifySelection: "用更简单的话说说我选中的文字"
+      quizPage: "考考我这个网页的内容"
+      summarizeVideo: "总结这个视频"
+      videoWords: "挑出这个视频里值得学的词"
+      quizVideo: "考考我这个视频讲了什么"
+      saveHighlightsOne: "把我标注的词存到我的笔记库"
+      saveHighlightsOther: "把我标注的 $1 个词存到我的笔记库"
+      explainHighlightsOne: "我标注的这个词在这里是什么意思？"
+      explainHighlightsOther: "我标注的 $1 个词在这里分别是什么意思？"
+      quizHighlightsOne: "用我标注的词考考我"
+      quizHighlightsOther: "用我标注的 $1 个词考考我"
     context:
       attachPage: "附上这个网页"
       detachPage: "不附上这个网页"
       detachSelection: "不附上选中的文字"
+      highlightsOne: "已标注 $1 个词"
+      highlightsOther: "已标注 $1 个词"
+      wordsOne: "$1 个词"
+      wordsOther: "$1 个词"
+      goesWithMessage: "随消息一起发送"
+      detachHighlights: "不附上标注的词"
+      detachHighlight: "不附上“$1”"
+    webAccess:
+      label: "联网"
+    steps:
+      countOne: "$1 个步骤"
+      countOther: "$1 个步骤"
+      sourcesOne: "$1 个来源"
+      sourcesOther: "$1 个来源"
+      failedOne: "$1 个失败"
+      failedOther: "$1 个失败"
+      needYouOne: "$1 个要你处理"
+      needYouOther: "$1 个要你处理"
+      parts: "第 $1–$2 部分"
+      empty: "没找到内容"
     tools:
       readPage: "读了网页"
       readPagePart: "读了网页的第 $1 部分"
       readingPage: "正在读网页"
       searchedPage: "在网页里搜索了“$1”"
       searchingPage: "正在网页里搜索“$1”"
+      readSite: "读了 $1"
+      readSitePart: "读了 $1 的第 $2 部分"
+      readingSite: "正在读 $1"
+      searchedSite: "在 $1 里搜索了“$2”"
+      searchingSite: "正在 $1 里搜索“$2”"
+      readWebPage: "读了一个网页"
+      readingWebPage: "正在读一个网页"
+      allowSite: "允许访问 $1"
+      siteAllowed: "已允许。再问一次就能读这个网页。"
+      allowSiteInBrowser: "要让 Read Frog 读取 $1，请在浏览器的扩展设置里允许它访问这个网站，然后再问一次。"
+      searchedWeb: "上网搜索了"
+      searchingWeb: "正在上网搜索"
+      searchedWebFor: "上网搜索了“$1”"
+      searchingWebFor: "正在上网搜索“$1”"
+      searchedWebForMore: "上网搜索了“$1”和另外 $2 项"
+      searchingWebForMore: "正在上网搜索“$1”和另外 $2 项"
+      readTranscript: "读了视频字幕"
+      readTranscriptPart: "读了视频字幕的第 $1 部分"
+      readTranscriptRange: "读了视频字幕 $1 到 $2 的内容"
+      readTranscriptFrom: "读了视频字幕 $1 之后的内容"
+      readingTranscript: "正在读视频字幕"
+      searchedTranscript: "在视频字幕里搜索了“$1”"
+      searchingTranscript: "正在视频字幕里搜索“$1”"
+      page:
+        readPage: "读网页"
+        readTranscript: "读视频字幕"
+      web:
+        readUrl: "按网址读网页"
+        webSearch: "上网搜索"
       notebook:
         listNotebases: "列出笔记库"
         getNotebaseSchema: "查看笔记库字段"
@@ -84,20 +195,60 @@ sidePanel:
         setCardSuspended: "暂停或恢复卡片"
         recordReview: "记录复习"
         undoReview: "撤销复习"
+    imageTitle: "图片"
+    images:
+      choose: "选择图片"
+      countOne: "$1 张图片"
+      countOther: "$1 张图片"
+      unsupported: "当前模型看不了图片，请换一个能看图的模型。"
+      unsupportedOwn: "如果它能看图，可以在它的设置里打开「$1」。"
+      openSettings: "打开模型设置"
+      dropHere: "把图片拖到这里"
+      preparing: "正在处理图片"
+      remove: "移除图片"
+      removeAll: "移除所有图片"
+      tooLarge: "图片太大，读不了"
+      unreadable: "读不了这张图片"
+      tooMany: "这些图片超出了一条消息能带的量，请移除一些再发送。"
+      view: "查看图片"
+      missing: "这张图片已不在本机"
+      retryWithout: "去掉图片重试"
+      close: "关闭"
+    approval:
+      deleteNotesOne: "删除 $1 条笔记"
+      deleteNotesOther: "删除 $1 条笔记"
+      updateNotesOne: "修改 $1 条笔记"
+      updateNotesOther: "修改 $1 条笔记"
+      createNotesOne: "保存 $1 条笔记"
+      createNotesOther: "保存 $1 条笔记"
+      suspendCard: "暂停卡片"
+      resumeCard: "恢复卡片"
+      inNotebase: "笔记库：$1"
+      moreOne: "还有 $1 条"
+      moreOther: "还有 $1 条"
+      irreversible: "删除后无法恢复，这些笔记的卡片和复习记录也会一起删掉。"
+      allowOnce: "允许一次"
+      allowAlways: "总是允许"
+      deny: "拒绝"
+      declined: "没有允许：$1"
+      alwaysAllowed: "以后直接执行：$1"
+      changeSetting: "更改"
+      waiting: "等你确认"
     compaction:
-      running: "正在总结之前的消息"
-      summarized: "之前的消息已总结"
-      trimmed: "之前的消息已缩短，以适应模型"
+      running: "正在压缩上下文"
+      done: "上下文已压缩"
+      images: "上面的图片不再发给模型"
     errors:
       noModel: "请先为对话选择一个模型。"
       tooLong: "这段对话对模型来说太长了，请开始新对话。"
       cutOff: "模型的回答还没写完就被截断了。请重试，或者一次少要求一些。"
       tooManySteps: "这次回答用的步骤太多，已停下。请重试让它接着做，或者一次少要求一些。"
       disconnected: "与陪读蛙的连接断开了，请重试。"
-  reviewDescription: "查看哪些单词该复习了，以及已经掌握了多少。"
+      imagesDropped: "模型没有收到图片。可以去掉图片重试，或换一个能看图的模型。"
   tooNarrow:
     title: "侧边栏太窄了"
     description: "拖动它的边缘，把它拉宽一些。"
+    widenWindow: "把窗口拉宽一些才能使用。"
 popup:
   theme: 主题
   autoLang: 自动检测
@@ -125,6 +276,8 @@ popup:
       translationOnly:
         current: 当前为仅译文
         action: 点击切换为双语对照
+  hub:
+    tooltip: 一次性调用多个翻译模型翻译文本
   usage:
     builtInAi: 内置 AI
     aiSubtitles: AI 字幕
@@ -135,6 +288,19 @@ popup:
     notification: 陪读蛙更新动态
   aiSmartContext: AI 智能上下文
   aiSmartContextDescription: 结合网页上下文提升翻译效果。需要使用 LLM 提供商。
+  aiSmartContextNotice:
+    upgrade: "此功能需要升级会员或者自行配置大模型才能生效"
+    noLlm:
+      title: "部分功能不生效"
+      description: "$1没有选大模型，AI 智能上下文对它们不生效。"
+      action: "去设置"
+  tiles:
+    difficultWords:
+      signedOut: "登录后就能标出你可能不认识的词"
+  translationSettings:
+    title: "翻译设置"
+    tooltip: "这个网站和网页翻译的开关"
+    thisSite: "这个网站"
   storeReview:
     title: 用得还顺手吗？
     description: 去商店留个评价，能帮更多人发现陪读蛙。
@@ -198,35 +364,31 @@ options:
     learn: "学习"
     settings: 设置
     product: 产品
+  fileTranslation:
+    title: "文件翻译"
+    pageDescription: "在陪读蛙网站上翻译和阅读 PDF 与 EPUB 电子书。"
+    settings: "设置"
   pdf:
     title: "PDF"
-    pageDescription: "在陪读蛙网站上翻译 PDF，或用陪读蛙的工具阅读 PDF。"
+    description: "整份翻译，公式、表格和图片留在原位，左右对照阅读。也能打开电脑上的 PDF，选中文字就翻译。"
     demoImageAlt: "陪读蛙网站上左右对照的 PDF 原文和译文，选中的词打开了词典"
-    open: "打开"
     translate:
       title: "翻译 PDF"
-      description: "整份翻译，公式、表格和图片留在原位，在线左右对照阅读。"
     read:
       title: "阅读 PDF"
-      description: "在陪读蛙 PDF 阅读器里打开电脑上的 PDF，选中文字就能翻译。PDF 只保存在你的浏览器里，不会上传。"
       viewerButton:
         title: "在浏览器自带的 PDF 阅读器里显示「在陪读蛙打开」按钮"
         description: "扩展无法在浏览器自带的 PDF 阅读器里工作。点这个按钮，会在陪读蛙 PDF 阅读器里打开同一份 PDF。"
   ebooks:
     title: "电子书"
-    pageDescription: "在 Read Frog 网站的阅读器里读 EPUB 电子书，每段下面都有译文。"
+    description: "读 EPUB 电子书，每段下面都有译文。读到哪里会自动保存。"
     demoImageAlt: "一本电子书在 Read Frog 阅读器里打开，每段下面都有译文"
     library:
-      title: "我的书库"
       progress: "已读 $1%"
       continue: "继续阅读"
       start: "开始阅读"
       open: "打开书库"
-      openDescription: "读另一本书，或上传一本新书。"
-      empty:
-        title: "还没有书"
-        description: "上传一本 EPUB，读的时候每段下面都有译文。读到哪里会自动保存。"
-        action: "上传一本书"
+      upload: "上传一本书"
     translation:
       title: "书里的翻译"
       description: "阅读器里的段落翻译和划词翻译，用的是和网页相同的设置。"
@@ -360,7 +522,6 @@ options:
     builtInProvider: 内置模型
     thirdPartyProviders: 第三方提供商
     builtInModel:
-      reasoningDescription: "$1 回答前思考的程度。档位越高，越能处理难懂的文本，但回答更慢，消耗的额度也更多。"
       reasoningDefault: "默认"
       reasoningLevels:
         none: "关闭"
@@ -383,6 +544,7 @@ options:
       daily: 每日额度
       weekly: 每周额度
       oneTime: 赠送额度
+      creditPack: "额度包"
       expiresAt: "$1 过期"
       features:
         pageTranslation: 网页翻译
@@ -465,6 +627,9 @@ options:
       temperatureHint: 控制响应的随机性。较低的值（0）更确定性，较高的值更具创造性。范围因提供商而异。留空则使用提供商默认值。
       reasoning:
         title: 推理
+      chatImages:
+        title: "对话中能看图"
+        hint: "在对话里附的图片会发给这个模型。只有模型能看图时才打开。"
       headers: 请求头
       headersHint: 创建 AI 提供商客户端时发送的自定义 HTTP 请求头。留空则使用提供商默认值；填写 {} 可禁用默认值。
       providerOptions: 提供商选项
@@ -776,15 +941,9 @@ options:
       title: Beta 体验
       description: 开启可能还不稳定的实验性功能
       features:
-        sidePanel:
-          title: 侧边栏
-          description: 通过悬浮按钮在浏览器侧边栏中打开 Read Frog
         cloudSync:
           title: "云端自动同步"
           description: "在你登录的浏览器之间同步设置、AI 指令和 API 提供商。API key 只留在这台设备上，不会上传。"
-        toolkit:
-          title: "工具箱"
-          description: "在悬浮按钮上方加一个工具箱按钮。在面板里打开任意工具，并选择哪些工具留在页面上、按什么顺序排列。"
   shortcuts:
     title: 快捷键
     pageDescription: 设置阅读时触发翻译、朗读和 AI 指令的按键。
@@ -844,15 +1003,12 @@ options:
       doubleClickTrigger: "双击选中时运行"
     sidePanel:
       title: "侧边栏"
-      description: "这些是浏览器的快捷键，要到浏览器的快捷键设置里修改。"
       panel:
         title: "打开侧边栏"
         description: "打开侧边栏并显示对话，再按一次关闭。"
       translate:
         title: "侧边栏翻译"
         description: "打开侧边栏并显示翻译。"
-      change: "修改"
-      notSet: "未设置"
     turnedOff: "该功能已关闭，重新开启前快捷键不会生效。"
     turnOn: "去开启"
     clash: "与「$1」的快捷键相同，请修改其中一个。"
@@ -911,6 +1067,7 @@ options:
     closeMenu:
       title: 隐藏悬浮按钮
     pageTranslationOff: "网页翻译已在简洁模式中关闭"
+    sidePanelCannotOpen: "侧边栏无法在这里打开"
     tooltips:
       togglePageTranslation: 切换页面翻译
       toggleSidePanel: "切换侧边栏"
@@ -1524,9 +1681,7 @@ options:
   difficultWords:
     title: 难词扫描
     pageDescription: 在网页上标出你可能不认识的词。点一下看释义；认识的词点「认识」，以后就不再标。
-    enable:
-      title: 启用难词扫描
-      description: 在 popup 和悬浮球上显示「扫描难词」，并启用它的快捷键
+    demoImageAlt: "网页上标出了你可能不认识的词，其中一个正要点「认识」"
     usage:
       title: 使用
     lookupAction:
@@ -1753,6 +1908,24 @@ options:
       searchPlaceholder: 按 id、描述或网址模式搜索
       showMore: 显示更多
       count: 显示 $1 / $2 条规则
+  chat:
+    title: "对话"
+    description: "侧边栏里的 AI 对话。"
+    tools:
+      title: "工具权限"
+      description: "AI 用每个工具前要不要先问你。会修改或删除笔记的工具默认每次都问。"
+      loading: "正在列出工具…"
+      unreachable: "暂时连不上陪读蛙，笔记库工具没有列出来。"
+      signedOut: "登录后，这里也能设置笔记库工具。"
+      defaultIs: "默认：$1"
+      permission:
+        allow: "直接执行"
+        ask: "每次询问"
+        off: "不给 AI 用"
+      effect:
+        change: "修改和删除"
+        create: "新建"
+        read: "只读"
   tts:
     title: 文本转语音
     pageDescription: 用自然的语音朗读任何选中的文本。
@@ -1811,6 +1984,7 @@ options:
       pools:
         subscription: 每月额度
         launchBonus: 上线赠送
+        creditPack: "分钟包"
       resetsOn: $1 重置
       expiresOn: $1 过期
       loadError: 无法加载额度，请稍后重试。
@@ -1830,6 +2004,7 @@ options:
         above: 原文上方
         below: 原文下方
       blurTranslation: 模糊译文
+      keepStillWhenControlsAppear: 控制栏出现时保持不动
       generalSettings: 通用设置
       mainSubtitle: 主字幕
       translationSubtitle: 翻译字幕
@@ -1963,9 +2138,21 @@ options:
       translationHub:
         title: "翻译中心"
         description: "一次性调用多个翻译模型翻译文本"
+        noteSuggestion:
+          title: "猜你想存"
+          description: "在翻译中心每次翻译后，推荐可存入笔记库的词条"
       glossary:
         title: "术语库"
         description: "让你在意的词按你定的译法翻译"
+      fileTranslation:
+        title: "文件翻译"
+        description: "在陪读蛙网站上翻译 PDF、阅读电子书"
+      sidePanel:
+        title: "侧边栏"
+        description: "在网页旁边的侧边栏里对话和翻译"
+      difficultWords:
+        title: "难词扫描"
+        description: "标出网页上你可能不认识的词"
   gift:
     title: "送朋友 Pro"
     pageDescription: "送朋友一个月 Pro 试用。朋友试用期过后付款，你得到 1000 万 token。"
@@ -2040,7 +2227,6 @@ translateService:
   configureAPI: 配置 API
 translatePrompt:
   title: AI 翻译风格
-  description: 选择在翻译时使用的 Prompt，可在选项页新增或修改自定义 Prompt
 languageLevel: 你的来源语言水平
 languageLevels:
   beginner: 初级
@@ -2098,6 +2284,10 @@ annotation:
   markOnly: "已标记。这几行之间放不下释义。"
   failed: "获取释义失败"
   remove: "移除标注"
+  askChat: "在对话中提问"
+  chatWaiting: "打开陪读蛙侧边栏，就能在对话中聊你标注的词。"
+  chatWaitingShortcut: "打开陪读蛙侧边栏或按 $1，就能在对话中聊你标注的词。"
+  chatFailed: "没能打开对话，请重试。"
 speak:
   readAloudIn: 朗读语言
   auto: 自动
@@ -2191,6 +2381,9 @@ action:
   saveToNotebasePendingConnectedLoginDescription: 登录完成后，Read Frog 会优先保存到已连接的笔记库；如果当前账号无法使用它，会创建新的笔记库并保存当前结果。
   upgrade: 升级
   updatePayment: 更新支付方式
+  buyAiCreditPack: "加购 AI 额度包"
+  buySubtitleMinutePack: "加购分钟包"
+  upgradeToUltra: "升级 Ultra"
   openCustomActions: 打开 Custom AI Actions
   openNotebase: 打开笔记库
   reviewDueOne: "$1 张卡片需复习"
@@ -2205,6 +2398,13 @@ action:
   unpinFromToolbar: 从工具栏取消固定
   dragToReorder: 拖动以排序
   addCustomAction: 添加自定义 AI 指令
+  askFollowUp: 追问
+  followUpPlaceholder: 继续追问
+  followUpSend: 在对话中提问
+  followUpBack: 返回
+  followUpWaiting: 已发送到对话。打开陪读蛙侧边栏即可查看回答。
+  followUpWaitingShortcut: "已发送到对话。打开陪读蛙侧边栏或按 $1 即可查看回答。"
+  followUpFailed: 问题没能发送到对话，请重试。
 noteEdit:
   edit: 保存前编辑
   hintDone: 完成
@@ -2247,8 +2447,16 @@ subtitles:
       retry: 重试
       emptyTitle: 没有可显示的字幕
       backToCurrent: 回到当前
-  loadingAiSubtitles: 正在加载 AI 字幕中（预计 3 分钟）
-  aiSubtitlesHint: 通过先进 AI 识别语音生成准确字幕，无官方字幕时依然可用。
+  loadingAiSubtitles: "正在生成 AI 字幕…"
+  aiSubtitlesWait:
+    aboutSeconds: "正在生成 AI 字幕 · 约 $1 秒"
+    aboutMinutes: "正在生成 AI 字幕 · 约 $1 分钟"
+    almostReady: "正在生成 AI 字幕 · 马上就好"
+    longerThanUsual: "正在生成 AI 字幕 · 比平时慢一些"
+  aiSubtitlesEstimate:
+    seconds: "约 $1 秒"
+    minutes: "约 $1 分钟"
+  aiSubtitlesHint: "通过先进 AI 识别语音生成准确字幕，无官方字幕时依然可用。生成时可以继续看视频，字幕好了会自动出现。"
   requestAiSubtitles: 请求 AI 字幕
   usingAiSubtitles: 正在使用 AI 字幕中
   settings: 字幕设置
@@ -2293,6 +2501,7 @@ subtitles:
     aiVideoMismatch: 视频与所在帖子不匹配，请打开帖子详情页后重试
     aiLiveReplayUnsupported: 暂不支持为直播及直播回放生成 AI 字幕
     aiLiveStreamUnsupported: 直播进行中暂不支持 AI 字幕，回放上线后再请求
+    aiPrivateVideoUnsupported: 私享视频无法生成 AI 字幕，请在 YouTube 工作室把视频设为「不公开列出」，再刷新此页面后重试
     aiStillProcessing: 转录仍在进行中，几分钟后再点一次即可继续获取
     aiRequestFailed: AI 字幕请求失败，请稍后重试
     aiNoResponse: AI 服务未响应，使用原文显示
@@ -2303,6 +2512,8 @@ hostedAi:
   planBadge:
     pro: 需开通 Pro 或 Ultra 套餐 · 点击徽章获取套餐
     ultra: 需开通 Ultra 套餐 · 点击徽章获取套餐
+  creditRate:
+    tooltip: "额度消耗速度是 $2 的 $1 倍。"
   availability:
     authenticationRequired: 登录后可使用
     ultraRequired: 需要 Ultra 套餐
@@ -2335,6 +2546,8 @@ hostedAi:
     upgradeTitle: "本周的内置 AI 额度用完了"
     upgradeDescription: "Pro 每月约可翻译 3,000 个网页，Ultra 约 10,000 个。"
     upgradeDescriptionPro: "Ultra 每月约可翻译 10,000 个网页。"
+    creditPackDescription: "等不及重置的话，可以加购 AI 额度包接着用，每份约 $1 token，购买后 12 个月内有效。"
+    creditPackDescriptionPro: "Ultra 每月约可翻译 10,000 个网页。只是这几天不够用的话，也可以加购 AI 额度包，每份约 $1 token。"
     useMachineTranslation: "改用机器翻译"
     switched: "$1已改用 $2"
     switchFailed: "没能切换到机器翻译，请重试"
@@ -2391,10 +2604,17 @@ translationHub:
   translationFailed: 翻译失败
   translationFailedFallback: 翻译失败
   retryTranslation: 重试翻译
+  results: "结果"
+  translationTab: "翻译"
+  selectionActions: "选中文字的操作"
+  aiModels: "AI 模型"
+  selectAiModels: "选择 AI 模型"
+  translationOnlyProviders: "$1 只能翻译，不能运行 AI 指令，这里没有显示。"
+  noAiModels: "没有选 AI 模型"
+  noAiModelsDescription: "AI 指令要用 AI 模型来运行，在上面的「AI 模型」里选一个。"
+  noteSuggestionDescription: "翻译完，从原文里挑出值得存进笔记库的词"
 difficultWords:
   name: 难词扫描
-  scan: 扫描难词
-  clear: 清除难词
   clearCount: 清除难词 $1
   scanTooltip: 持续标出你可能不认识的词
   clearTooltip: 清除标记并停止扫描

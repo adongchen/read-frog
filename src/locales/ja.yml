@@ -19,24 +19,63 @@ contextMenu:
   readAloudSelection: 「%s」を読み上げ
   showOriginal: 原文を表示
 sidePanel:
-  firefoxUserActionHint: Firefox では、ブラウザーのサイドバーから Read Frog を開いてください。
-  firefoxUserActionShortcutHint: "Firefox では、ブラウザーのサイドバーから Read Frog を開くか、$1 を押してください。"
-  commands:
-    panel: "サイドパネルを開く・閉じる"
-    translate: "サイドパネルで翻訳を開く"
-  firefoxUserActionHelpText: Firefox サイドバーの開き方を見る
-  firefoxUserActionHelpUrl: https://support.mozilla.org/ja/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
     label: "ツール"
     chat: "チャット"
     translate: "翻訳"
     review: "復習"
-  close: "閉じる"
   settings: "設定"
+  close: "サイドパネルを閉じる"
   openFullPage: "フルページで開く"
   followSelection: "ページで選択したテキストを翻訳"
-  comingSoon: "近日公開"
   chatDescription: "読んでいるページについて AI に質問し、単語をその場で保存できます。"
+  review:
+    dueLabel: "今日の復習"
+    cardUnitOne: "枚"
+    cardUnitOther: "枚"
+    breakdown:
+      new: "新規 $1"
+      learning: "学習中 $1"
+      review: "復習予定 $1"
+    start: "復習を始める"
+    backlog: "約 $1 日分の復習がたまっています。ウェブサイトの復習ページで、この先の数日に分散できます。"
+    answersToday: "今日の復習"
+    answerUnitOne: "回"
+    answerUnitOther: "回"
+    minutesToday: "今日の学習時間"
+    minuteUnit: "分"
+    masteredOne: "習得 $1 枚"
+    masteredOther: "習得 $1 枚"
+    masteredHelp: "記憶モデルの予測で、21 日後も 90% の確率で思い出せるカードを習得済みとします。"
+    thisWeek: "今週 $1"
+    goal: "目標 $1"
+    chartLabel: "登録以来、各日の終わりに習得していたカード数。"
+    chartToday: "今日"
+    streakOne: "$1 日連続"
+    streakOther: "$1 日連続"
+    streakNext: "今日復習すれば $1 日連続"
+    week: "今週"
+    dayReviewed: "復習済み"
+    dayNotReviewed: "未復習"
+    weekdayLetters: "月 火 水 木 金 土 日"
+    weekdayNames: "月曜日,火曜日,水曜日,木曜日,金曜日,土曜日,日曜日"
+    doneTitle: "今日は終わりました"
+    nothingDueTitle: "今日復習するカードはありません"
+    signedOut:
+      title: "ログインして復習を確認"
+      description: "保存した単語と復習の記録は Read Frog アカウントにあります。ログインすると、今日復習するカードの枚数がここに表示されます。"
+      logIn: "ログイン"
+    noNotebase:
+      title: "まだ復習するカードがありません"
+      description: "ページで単語を選んで調べ、Notebase に保存すると最初のカードができます。"
+      create: "ウェブサイトで Notebase を作成"
+    asleep:
+      title: "すべての Notebase がスリープ中です"
+      description: "ウェブサイトのホームで Notebase を起こすと復習できます。"
+      wake: "ウェブサイトのホームを開く"
+    error:
+      title: "復習データを読み込めませんでした"
+      retry: "再試行"
   chat:
     newChat: "新しいチャット"
     history: "履歴"
@@ -47,25 +86,97 @@ sidePanel:
     send: "送信"
     stop: "停止"
     retry: "再試行"
+    stopped: "この回答を停止しました"
+    scrollRight: "右へスクロール"
+    plusMenu: "画像とウェブアクセス"
     model: "モデル"
+    reasoning: "推論 · $1"
     scrollToEnd: "最新のメッセージへスクロール"
     empty:
       title: "何を読んでいますか？"
+    reviewSummary:
+      dueOne: "復習待ち $1 枚"
+      dueOther: "復習待ち $1 枚"
+      answersOne: "今日 $1 回復習"
+      answersOther: "今日 $1 回復習"
+      review: "復習"
     suggestions:
       summarize: "このページを要約して"
       explainSelection: "選択したテキストを説明して"
       keyWords: "このページから覚える価値のある単語を選んで"
       reviewNotes: "最近保存した単語をクイズにして"
+      defineTerm: "ここでの「$1」の意味は？"
+      saveTerm: "「$1」を Notebase に保存して"
+      simplifySelection: "選択したテキストをもっとやさしい言葉で言い換えて"
+      quizPage: "このページの内容をクイズにして"
+      summarizeVideo: "この動画を要約して"
+      videoWords: "この動画から覚える価値のある単語を選んで"
+      quizVideo: "この動画で話されている内容をクイズにして"
+      saveHighlightsOne: "注釈した単語を Notebase に保存して"
+      saveHighlightsOther: "注釈した $1 語を Notebase に保存して"
+      explainHighlightsOne: "注釈した単語はここでどういう意味？"
+      explainHighlightsOther: "注釈した $1 語はここでどういう意味？"
+      quizHighlightsOne: "注釈した単語でクイズを出して"
+      quizHighlightsOther: "注釈した $1 語でクイズを出して"
     context:
       attachPage: "このページを添付"
       detachPage: "このページを添付しない"
       detachSelection: "選択したテキストを添付しない"
+      highlightsOne: "注釈した単語 $1 件"
+      highlightsOther: "注釈した単語 $1 件"
+      wordsOne: "$1 語"
+      wordsOther: "$1 語"
+      goesWithMessage: "メッセージと一緒に送信"
+      detachHighlights: "注釈した単語を添付しない"
+      detachHighlight: "「$1」を添付しない"
+    webAccess:
+      label: "ウェブアクセス"
+    steps:
+      countOne: "$1 ステップ"
+      countOther: "$1 ステップ"
+      sourcesOne: "ソース $1 件"
+      sourcesOther: "ソース $1 件"
+      failedOne: "$1 件失敗"
+      failedOther: "$1 件失敗"
+      needYouOne: "$1 件は操作が必要"
+      needYouOther: "$1 件は操作が必要"
+      parts: "パート $1–$2"
+      empty: "見つかりませんでした"
     tools:
       readPage: "ページを読みました"
       readPagePart: "ページのパート $1 を読みました"
       readingPage: "ページを読んでいます"
       searchedPage: "ページ内で「$1」を検索しました"
       searchingPage: "ページ内で「$1」を検索しています"
+      readSite: "$1 を読みました"
+      readSitePart: "$1 のパート $2 を読みました"
+      readingSite: "$1 を読んでいます"
+      searchedSite: "$1 で「$2」を検索しました"
+      searchingSite: "$1 で「$2」を検索しています"
+      readWebPage: "ウェブページを読みました"
+      readingWebPage: "ウェブページを読んでいます"
+      allowSite: "$1 へのアクセスを許可"
+      siteAllowed: "許可しました。もう一度質問すると、このページを読めます。"
+      allowSiteInBrowser: "Read Frog に $1 を読ませるには、ブラウザーの拡張機能の設定でこのサイトへのアクセスを許可してから、もう一度質問してください。"
+      searchedWeb: "ウェブを検索しました"
+      searchingWeb: "ウェブを検索しています"
+      searchedWebFor: "ウェブで「$1」を検索しました"
+      searchingWebFor: "ウェブで「$1」を検索しています"
+      searchedWebForMore: "ウェブで「$1」ほか $2 件を検索しました"
+      searchingWebForMore: "ウェブで「$1」ほか $2 件を検索しています"
+      readTranscript: "動画の文字起こしを読みました"
+      readTranscriptPart: "動画の文字起こしのパート $1 を読みました"
+      readTranscriptRange: "文字起こしの $1〜$2 を読みました"
+      readTranscriptFrom: "文字起こしの $1 以降を読みました"
+      readingTranscript: "動画の文字起こしを読んでいます"
+      searchedTranscript: "文字起こし内で「$1」を検索しました"
+      searchingTranscript: "文字起こし内で「$1」を検索しています"
+      page:
+        readPage: "ページを読む"
+        readTranscript: "動画の文字起こしを読む"
+      web:
+        readUrl: "アドレスでウェブページを読む"
+        webSearch: "ウェブを検索"
       notebook:
         listNotebases: "Notebase の一覧を確認"
         getNotebaseSchema: "Notebase のフィールドを確認"
@@ -84,20 +195,60 @@ sidePanel:
         setCardSuspended: "カードを一時停止または再開"
         recordReview: "復習を記録"
         undoReview: "復習を取り消す"
+    imageTitle: "画像"
+    images:
+      choose: "画像を選択"
+      countOne: "画像 $1 枚"
+      countOther: "画像 $1 枚"
+      unsupported: "選択中のモデルは画像を読めません。画像を読めるモデルを選んでください。"
+      unsupportedOwn: "画像を読めるモデルなら、設定で「$1」をオンにしてください。"
+      openSettings: "モデルの設定を開く"
+      dropHere: "ここに画像をドロップ"
+      preparing: "画像を準備中"
+      remove: "画像を削除"
+      removeAll: "すべての画像を削除"
+      tooLarge: "大きすぎて読み込めません"
+      unreadable: "この画像は読み込めません"
+      tooMany: "1 つのメッセージには画像が多すぎます。いくつか削除してから送信してください。"
+      view: "画像を表示"
+      missing: "この画像はこのデバイスにもうありません"
+      retryWithout: "画像なしでもう一度試す"
+      close: "閉じる"
+    approval:
+      deleteNotesOne: "ノートを $1 件削除"
+      deleteNotesOther: "ノートを $1 件削除"
+      updateNotesOne: "ノートを $1 件編集"
+      updateNotesOther: "ノートを $1 件編集"
+      createNotesOne: "ノートを $1 件保存"
+      createNotesOther: "ノートを $1 件保存"
+      suspendCard: "カードを一時停止"
+      resumeCard: "カードを再開"
+      inNotebase: "Notebase：$1"
+      moreOne: "ほか $1 件"
+      moreOther: "ほか $1 件"
+      irreversible: "削除したノートは元に戻せません。カードと復習履歴も一緒に削除されます。"
+      allowOnce: "今回だけ許可"
+      allowAlways: "常に許可"
+      deny: "許可しない"
+      declined: "許可しませんでした：$1"
+      alwaysAllowed: "今後は確認せずに実行：$1"
+      changeSetting: "変更"
+      waiting: "確認待ち"
     compaction:
-      running: "これまでのメッセージを要約しています"
-      summarized: "これまでのメッセージを要約しました"
-      trimmed: "モデルに収まるよう、これまでのメッセージを短くしました"
+      running: "コンテキストを圧縮しています"
+      done: "コンテキストを圧縮しました"
+      images: "上の画像はモデルに送られなくなりました"
     errors:
       noModel: "先にチャットのモデルを選択してください。"
       tooLong: "この会話はモデルには長すぎます。新しいチャットを始めてください。"
       cutOff: "モデルの回答が途中で打ち切られました。もう一度試すか、一度に頼む量を減らしてください。"
       tooManySteps: "この回答は手順が多すぎたため停止しました。もう一度試すと続きから進みます。一度に頼む量を減らすこともできます。"
       disconnected: "Read Frog との接続が切れました。もう一度お試しください。"
-  reviewDescription: "復習が必要な単語と、覚えた単語の数を確認できます。"
+      imagesDropped: "モデルに画像が送られませんでした。画像なしでもう一度試すか、画像を読めるモデルを選んでください。"
   tooNarrow:
     title: "パネルの幅が狭すぎます"
     description: "端をドラッグして幅を広げてください。"
+    widenWindow: "使うには、ウィンドウの幅を広げてください。"
 popup:
   theme: テーマ
   autoLang: 自動検出
@@ -125,6 +276,8 @@ popup:
       translationOnly:
         current: 現在は翻訳のみ
         action: クリックしてバイリンガルへ切り替え
+  hub:
+    tooltip: 複数の翻訳モデルで同時にテキストを翻訳
   usage:
     builtInAi: 組み込み AI
     aiSubtitles: AI字幕
@@ -135,6 +288,19 @@ popup:
     notification: Read Frog の最新情報
   aiSmartContext: AI スマートコンテキスト
   aiSmartContextDescription: ウェブページのコンテキストを使用して翻訳品質を向上させます。LLM プロバイダーが必要です。
+  aiSmartContextNotice:
+    upgrade: "この機能を使うには、有料プランへのアップグレードか、自分で設定した LLM が必要です"
+    noLlm:
+      title: "一部の機能では効きません"
+      description: "$1では LLM が選ばれていないため、AI スマートコンテキストは効きません。"
+      action: "設定を開く"
+  tiles:
+    difficultWords:
+      signedOut: "ログインすると、知らなそうな単語をハイライトできます"
+  translationSettings:
+    title: "翻訳設定"
+    tooltip: "このサイトとページ翻訳のスイッチ"
+    thisSite: "このサイト"
   storeReview:
     title: Read Frog はいかがですか？
     description: ストアでのレビューが、他の読者に見つけてもらう助けになります。
@@ -198,35 +364,31 @@ options:
     learn: "学習"
     settings: 設定
     product: 製品
+  fileTranslation:
+    title: "ファイル翻訳"
+    pageDescription: "Read Frog のウェブサイトで、PDF と EPUB の電子書籍を翻訳したり読んだりできます。"
+    settings: "設定"
   pdf:
     title: "PDF"
-    pageDescription: "Read Frog のウェブサイトで、PDF を翻訳したり、Read Frog のツールで読んだりできます。"
+    description: "数式・表・画像をそのままに PDF 全体を翻訳し、原文と並べて読めます。パソコンの PDF を開いて、選択したテキストを翻訳することもできます。"
     demoImageAlt: "Read Frog のウェブサイトで PDF の原文と翻訳を左右に並べて表示し、選択した単語を辞書で調べているところ"
-    open: "開く"
     translate:
       title: "PDF を翻訳"
-      description: "数式・表・画像をそのままに PDF 全体を翻訳し、オンラインで原文と並べて読めます。"
     read:
       title: "PDF を読む"
-      description: "パソコンの PDF を Read Frog の PDF リーダーで開くと、テキストを選択して翻訳できます。PDF はブラウザ内にだけ保存され、アップロードされません。"
       viewerButton:
         title: "ブラウザ内蔵の PDF ビューアーに「Read Frog で開く」ボタンを表示"
         description: "拡張機能はブラウザ内蔵の PDF ビューアーでは動作しません。このボタンで、同じ PDF を Read Frog の PDF リーダーで開けます。"
   ebooks:
     title: "電子書籍"
-    pageDescription: "Read Frog のウェブサイトのリーダーで EPUB の本を読めます。どの段落にも訳文が付きます。"
+    description: "EPUB の本を、各段落の下に訳文を付けて読めます。読んだ位置は自動で保存されます。"
     demoImageAlt: "Read Frog のリーダーで開いた電子書籍。各段落の下に訳文がある"
     library:
-      title: "ライブラリ"
       progress: "$1% 読了"
       continue: "続きを読む"
       start: "読み始める"
       open: "ライブラリを開く"
-      openDescription: "別の本を読むか、新しい本をアップロードします。"
-      empty:
-        title: "まだ本がありません"
-        description: "EPUB をアップロードすると、各段落の下に訳文を付けて読めます。読んだ位置は自動で保存されます。"
-        action: "本をアップロード"
+      upload: "本をアップロード"
     translation:
       title: "本の中の翻訳"
       description: "リーダーでの段落翻訳と選択範囲の翻訳には、ウェブページと同じ設定が使われます。"
@@ -360,7 +522,6 @@ options:
     builtInProvider: 組み込みモデル
     thirdPartyProviders: サードパーティのプロバイダー
     builtInModel:
-      reasoningDescription: "$1 が回答する前にどれだけ考えるかです。レベルが高いほど難しい文章をうまく扱えますが、回答が遅くなり、クォータの消費も増えます。"
       reasoningDefault: "デフォルト"
       reasoningLevels:
         none: "オフ"
@@ -383,6 +544,7 @@ options:
       daily: 日次クォータ
       weekly: 週間クォータ
       oneTime: ボーナスクォータ
+      creditPack: "クレジットパック"
       expiresAt: "$1 に期限切れ"
       features:
         pageTranslation: ページ翻訳
@@ -464,6 +626,9 @@ options:
       temperatureHint: 応答のランダム性を制御します。低い値（0）はより決定的で、高い値はより創造的です。範囲はプロバイダーによって異なります。空欄の場合はプロバイダーのデフォルト値を使用します。
       reasoning:
         title: Reasoning
+      chatImages:
+        title: "チャットで画像を読める"
+        hint: "チャットで添付した画像をこのモデルに送ります。モデルが画像を読める場合のみオンにしてください。"
       headers: ヘッダー
       headersHint: AIプロバイダークライアント作成時に送信するカスタムHTTPヘッダー。空欄の場合はプロバイダーのデフォルトを使用し、{} でデフォルトを無効化します。
       providerOptions: プロバイダーオプション
@@ -775,15 +940,9 @@ options:
       title: Beta 体験
       description: まだ不安定な可能性がある実験的機能を有効にします
       features:
-        sidePanel:
-          title: サイドパネル
-          description: フローティングボタンからブラウザのサイドパネルで Read Frog を開きます
         cloudSync:
           title: "クラウド自動同期"
           description: "ログインしているブラウザー間で設定、AI アクション、API プロバイダーを同期します。API キーはこのデバイスにだけ残り、アップロードされません。"
-        toolkit:
-          title: "ツールキット"
-          description: "フローティングボタンの上にツールキットボタンを追加します。パネルからどのツールでも開け、ページに表示するツールとその順番を選べます。"
   shortcuts:
     title: ショートカット
     pageDescription: 読みながら翻訳・読み上げ・AI アクションを実行するキーを設定します。
@@ -830,15 +989,12 @@ options:
       description: "選択したテキストに AI アクションを実行します。カスタムアクションには最初はショートカットがないので、ここで設定してください。"
     sidePanel:
       title: "サイドパネル"
-      description: "これらはブラウザーのショートカットなので、変更はブラウザーのショートカット設定で行います。"
       panel:
         title: "サイドパネルを開く"
         description: "サイドパネルをチャットで開きます。もう一度押すと閉じます。"
       translate:
         title: "サイドパネルで翻訳"
         description: "サイドパネルを翻訳で開きます。"
-      change: "変更"
-      notSet: "未設定"
     turnedOff: "この機能はオフのため、オンに戻すまでこのキーは何もしません。"
     turnOn: "オンにする"
     clash: "「$1」と同じキーです。どちらかを変更してください。"
@@ -897,6 +1053,7 @@ options:
     closeMenu:
       title: フローティングボタンを非表示
     pageTranslationOff: "ページ翻訳はシンプルモードでオフになっています"
+    sidePanelCannotOpen: "ここではサイドパネルを開けません"
     tooltips:
       togglePageTranslation: ページ翻訳を切り替え
       toggleSidePanel: "サイドパネルを切り替え"
@@ -1501,9 +1658,7 @@ options:
   difficultWords:
     title: 難しい単語
     pageDescription: ページ上で知らない可能性が高い単語をハイライトします。クリックすると意味を調べられ、知っている単語をマークすると次からハイライトされなくなります。
-    enable:
-      title: 難しい単語を有効化
-      description: ポップアップとフローティングボタンにスキャンボタンを表示し、ショートカットを有効にします
+    demoImageAlt: "知らない可能性が高い単語がハイライトされたウェブページと、そのうち 1 語を「知っている」とマークしようとしているところ"
     usage:
       title: 使い方
     lookupAction:
@@ -1730,6 +1885,24 @@ options:
       searchPlaceholder: id、説明、URL パターンで検索
       showMore: さらに表示
       count: $2 件中 $1 件のルールを表示
+  chat:
+    title: "チャット"
+    description: "サイドパネルの AI チャットです。"
+    tools:
+      title: "ツールの権限"
+      description: "AI が各ツールを使う前にあなたに確認するかどうか。ノートを編集・削除するツールは、既定で毎回確認します。"
+      loading: "ツールを読み込み中…"
+      unreachable: "Read Frog に接続できないため、Notebase のツールを表示できません。"
+      signedOut: "ログインすると、Notebase のツールもここで設定できます。"
+      defaultIs: "既定：$1"
+      permission:
+        allow: "確認せずに実行"
+        ask: "毎回確認"
+        off: "AI に使わせない"
+      effect:
+        change: "編集・削除"
+        create: "作成"
+        read: "読み取りのみ"
   tts:
     title: テキスト読み上げ
     pageDescription: 選択したテキストを自然な音声で読み上げます。
@@ -1788,6 +1961,7 @@ options:
       pools:
         subscription: 月間クォータ
         launchBonus: リリース記念ギフト
+        creditPack: "字幕パック"
       resetsOn: $1 にリセット
       expiresOn: $1 に失効
       loadError: 利用枠を読み込めませんでした。しばらくしてから再試行してください。
@@ -1807,6 +1981,7 @@ options:
         above: 上
         below: 下
       blurTranslation: 訳文をぼかす
+      keepStillWhenControlsAppear: コントロールバー表示時も動かさない
       generalSettings: 一般設定
       mainSubtitle: メイン字幕
       translationSubtitle: 翻訳字幕
@@ -1940,9 +2115,21 @@ options:
       translationHub:
         title: "翻訳ハブ"
         description: "複数の翻訳モデルで同時にテキストを翻訳"
+        noteSuggestion:
+          title: "ノートの提案"
+          description: "翻訳ハブで翻訳するたびに、Notebase に保存する単語を提案します"
       glossary:
         title: "用語集"
         description: "大切な言葉を、決めた訳語で翻訳します"
+      fileTranslation:
+        title: "ファイル翻訳"
+        description: "Read Frog のウェブサイトで PDF を翻訳し、電子書籍を読みます"
+      sidePanel:
+        title: "サイドパネル"
+        description: "ページの横のパネルでチャットや翻訳をします"
+      difficultWords:
+        title: "難しい単語"
+        description: "ページ上の知らなそうな単語をハイライトします"
   gift:
     title: "友だちに Pro を贈る"
     pageDescription: "友だちに Pro を 1 か月お試しで贈れます。友だちがお試し後に支払うと、あなたに 1,000 万トークン。"
@@ -2017,7 +2204,6 @@ translateService:
   configureAPI: API設定
 translatePrompt:
   title: AI翻訳スタイル
-  description: 翻訳時に使用するプロンプトを選択できます。オプションページでカスタムプロンプトを追加または変更できます
 languageLevel: ソース言語のレベル
 languageLevels:
   beginner: 初級
@@ -2075,6 +2261,10 @@ annotation:
   markOnly: "マークしました。この行間には意味を表示する余白がありません。"
   failed: "意味を取得できませんでした"
   remove: "注釈を削除"
+  askChat: "チャットで質問"
+  chatWaiting: "注釈した単語についてチャットするには、Read Frog のサイドパネルを開いてください。"
+  chatWaitingShortcut: "注釈した単語についてチャットするには、Read Frog のサイドパネルを開くか $1 を押してください。"
+  chatFailed: "チャットを開けませんでした。もう一度お試しください。"
 speak:
   readAloudIn: 読み上げ言語
   auto: 自動
@@ -2168,6 +2358,9 @@ action:
   saveToNotebasePendingConnectedLoginDescription: ログイン後、Read Frog は可能であれば接続済み Notebase に保存します。このアカウントで利用できない場合は、新しい Notebase を作成して保存します。
   upgrade: アップグレード
   updatePayment: 支払いを更新
+  buyAiCreditPack: "AI クレジットパックを購入"
+  buySubtitleMinutePack: "字幕パックを購入"
+  upgradeToUltra: "Ultra にアップグレード"
   openCustomActions: Custom AI Actions を開く
   openNotebase: Notebase を開く
   reviewDueOne: "$1 枚のカードが復習待ち"
@@ -2182,6 +2375,13 @@ action:
   unpinFromToolbar: ツールバーから固定解除
   dragToReorder: ドラッグして並べ替え
   addCustomAction: カスタム AI アクションを追加
+  askFollowUp: 追加で質問
+  followUpPlaceholder: 追加の質問を入力
+  followUpSend: チャットで質問
+  followUpBack: 戻る
+  followUpWaiting: チャットに送信しました。Read Frog のサイドパネルを開くと回答を確認できます。
+  followUpWaitingShortcut: "チャットに送信しました。Read Frog のサイドパネルを開くか $1 を押すと回答を確認できます。"
+  followUpFailed: 質問をチャットに送信できませんでした。もう一度お試しください。
 noteEdit:
   edit: 保存前に編集
   hintDone: 完了
@@ -2224,8 +2424,16 @@ subtitles:
       retry: 再試行
       emptyTitle: 表示できる字幕がありません
       backToCurrent: 現在位置へ戻る
-  loadingAiSubtitles: AI字幕を読み込み中…（推定3分）
-  aiSubtitlesHint: 先進的なAI音声認識により正確な字幕を生成。公式字幕がない動画でも利用できます。
+  loadingAiSubtitles: "AI字幕を生成中…"
+  aiSubtitlesWait:
+    aboutSeconds: "AI字幕を生成中・約$1秒"
+    aboutMinutes: "AI字幕を生成中・約$1分"
+    almostReady: "AI字幕を生成中・まもなく完了"
+    longerThanUsual: "AI字幕を生成中・いつもより時間がかかっています"
+  aiSubtitlesEstimate:
+    seconds: "約$1秒"
+    minutes: "約$1分"
+  aiSubtitlesHint: "先進的なAI音声認識により正確な字幕を生成。公式字幕がない動画でも利用できます。生成中も動画を見続けられます。字幕は準備ができ次第表示されます。"
   requestAiSubtitles: AI字幕をリクエスト
   usingAiSubtitles: AI字幕を使用中
   settings: 字幕設定
@@ -2270,6 +2478,7 @@ subtitles:
     aiVideoMismatch: この動画は元の投稿と一致しません。投稿のページを開いてもう一度お試しください
     aiLiveReplayUnsupported: ライブ配信とそのアーカイブはまだAI字幕に対応していません
     aiLiveStreamUnsupported: 配信中のライブはまだAI字幕に対応していません。アーカイブの公開後にリクエストしてください
+    aiPrivateVideoUnsupported: 非公開動画にはAI字幕を作成できません。YouTube Studio で公開設定を「限定公開」に変更し、このページを再読み込みしてからもう一度お試しください
     aiStillProcessing: 文字起こしは進行中です。数分後にもう一度クリックしてください
     aiRequestFailed: AI字幕のリクエストに失敗しました。しばらくしてから再試行してください
     aiNoResponse: AIサービスが応答しませんでした。原文を表示します
@@ -2280,6 +2489,8 @@ hostedAi:
   planBadge:
     pro: Pro または Ultra プランへの加入が必要です · バッジをクリックしてプランを取得
     ultra: Ultra プランへの加入が必要です · バッジをクリックしてプランを取得
+  creditRate:
+    tooltip: "$2 の $1 倍の速さで利用枠を消費します。"
   availability:
     authenticationRequired: ログインすると利用できます
     ultraRequired: Ultra プランが必要です
@@ -2312,6 +2523,8 @@ hostedAi:
     upgradeTitle: "今週の組み込み AI を使い切りました"
     upgradeDescription: "Pro なら毎月約 3,000 件、Ultra なら約 10,000 件のウェブページを翻訳できます。"
     upgradeDescriptionPro: "Ultra なら毎月約 10,000 件のウェブページを翻訳できます。"
+    creditPackDescription: "リセットを待てない場合は、AI クレジットパックで使い続けられます。1 パックで約 $1 トークン、購入から 12 か月有効です。"
+    creditPackDescriptionPro: "Ultra なら毎月約 10,000 件のウェブページを翻訳できます。数日分だけ足りない場合は、AI クレジットパック（1 パック約 $1 トークン）も購入できます。"
     useMachineTranslation: "機械翻訳を使う"
     switched: "$1は $2 を使うようになりました。"
     switchFailed: "機械翻訳に切り替えられませんでした。もう一度お試しください。"
@@ -2368,10 +2581,17 @@ translationHub:
   translationFailed: 翻訳に失敗しました
   translationFailedFallback: 翻訳に失敗しました
   retryTranslation: 翻訳を再試行
+  results: "結果"
+  translationTab: "翻訳"
+  selectionActions: "選択したテキストの操作"
+  aiModels: "AI モデル"
+  selectAiModels: "AI モデルを選択"
+  translationOnlyProviders: "翻訳のみのため、ここには表示されません：$1"
+  noAiModels: "AI モデルが選択されていません"
+  noAiModelsDescription: "AI アクションは AI モデルで実行されます。上の「AI モデル」から選んでください。"
+  noteSuggestionDescription: "翻訳のあと、原文から Notebase に保存する価値のある単語を選びます"
 difficultWords:
   name: 難しい単語
-  scan: 単語をスキャン
-  clear: クリア
   clearCount: 難しい単語 $1 件をクリア
   scanTooltip: 知らなそうな単語をハイライトし続けます
   clearTooltip: ハイライトを消して停止します

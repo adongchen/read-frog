@@ -19,24 +19,63 @@ contextMenu:
   readAloudSelection: Đọc to "%s"
   showOriginal: Hiển thị bản gốc
 sidePanel:
-  firefoxUserActionHint: Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt.
-  firefoxUserActionShortcutHint: "Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt hoặc nhấn $1."
-  commands:
-    panel: "Mở hoặc đóng bảng bên"
-    translate: "Mở Dịch trong bảng bên"
-  firefoxUserActionHelpText: Xem cách mở thanh bên Firefox
-  firefoxUserActionHelpUrl: https://support.mozilla.org/vi/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
     label: "Công cụ"
     chat: "Trò chuyện"
     translate: "Dịch"
     review: "Ôn tập"
-  close: "Đóng"
   settings: "Cài đặt"
+  close: "Đóng bảng bên"
   openFullPage: "Mở thành trang đầy đủ"
   followSelection: "Dịch văn bản tôi chọn trên trang"
-  comingSoon: "Sắp ra mắt"
   chatDescription: "Hỏi AI về trang bạn đang đọc và lưu từ vựng ngay khi đọc."
+  review:
+    dueLabel: "Cần ôn hôm nay"
+    cardUnitOne: "thẻ"
+    cardUnitOther: "thẻ"
+    breakdown:
+      new: "Mới $1"
+      learning: "Đang học $1"
+      review: "Cần ôn $1"
+    start: "Bắt đầu ôn tập"
+    backlog: "Đã dồn khoảng $1 ngày ôn tập. Trang ôn tập trên website có thể chia chúng ra các ngày tới."
+    answersToday: "Đã ôn hôm nay"
+    answerUnitOne: "lần"
+    answerUnitOther: "lần"
+    minutesToday: "Thời gian hôm nay"
+    minuteUnit: "phút"
+    masteredOne: "Đã thuộc $1 thẻ"
+    masteredOther: "Đã thuộc $1 thẻ"
+    masteredHelp: "Một thẻ được tính là đã thuộc khi mô hình dự đoán bạn vẫn nhớ nó với xác suất 90% sau 21 ngày."
+    thisWeek: "Tuần này $1"
+    goal: "Mục tiêu $1"
+    chartLabel: "Số thẻ đã thuộc vào cuối mỗi ngày kể từ khi bạn tham gia."
+    chartToday: "Hôm nay"
+    streakOne: "Chuỗi $1 ngày"
+    streakOther: "Chuỗi $1 ngày"
+    streakNext: "Ôn hôm nay để chuỗi thành $1 ngày"
+    week: "Tuần này"
+    dayReviewed: "đã ôn"
+    dayNotReviewed: "chưa ôn"
+    weekdayLetters: "T2 T3 T4 T5 T6 T7 CN"
+    weekdayNames: "Thứ Hai,Thứ Ba,Thứ Tư,Thứ Năm,Thứ Sáu,Thứ Bảy,Chủ Nhật"
+    doneTitle: "Đã xong cho ngày hôm nay"
+    nothingDueTitle: "Hôm nay không có thẻ cần ôn"
+    signedOut:
+      title: "Đăng nhập để xem ôn tập"
+      description: "Từ đã lưu và lịch sử ôn tập nằm trong tài khoản Read Frog của bạn. Đăng nhập để xem hôm nay có bao nhiêu thẻ cần ôn."
+      logIn: "Đăng nhập"
+    noNotebase:
+      title: "Chưa có thẻ nào cần ôn"
+      description: "Chọn một từ trên trang, tra nghĩa rồi lưu vào Notebase là có thẻ đầu tiên."
+      create: "Tạo Notebase trên website"
+    asleep:
+      title: "Tất cả Notebase đang ngủ"
+      description: "Đánh thức một Notebase ở Trang chủ của website để ôn tập."
+      wake: "Mở Trang chủ trên website"
+    error:
+      title: "Không tải được dữ liệu ôn tập"
+      retry: "Thử lại"
   chat:
     newChat: "Cuộc trò chuyện mới"
     history: "Lịch sử"
@@ -47,25 +86,97 @@ sidePanel:
     send: "Gửi"
     stop: "Dừng"
     retry: "Thử lại"
+    stopped: "Bạn đã dừng câu trả lời này"
+    scrollRight: "Cuộn sang phải"
+    plusMenu: "Hình ảnh và truy cập web"
     model: "Mô hình"
+    reasoning: "Suy luận · $1"
     scrollToEnd: "Cuộn đến tin nhắn mới nhất"
     empty:
       title: "Bạn đang đọc gì?"
+    reviewSummary:
+      dueOne: "$1 thẻ cần ôn"
+      dueOther: "$1 thẻ cần ôn"
+      answersOne: "Hôm nay đã ôn $1 lần"
+      answersOther: "Hôm nay đã ôn $1 lần"
+      review: "Ôn tập"
     suggestions:
       summarize: "Tóm tắt trang này"
       explainSelection: "Giải thích đoạn văn bản tôi đã chọn"
       keyWords: "Chọn ra những từ đáng học trên trang này"
       reviewNotes: "Kiểm tra tôi về những từ tôi mới lưu"
+      defineTerm: "“$1” ở đây nghĩa là gì?"
+      saveTerm: "Lưu “$1” vào Notebase của tôi"
+      simplifySelection: "Nói lại đoạn văn bản tôi đã chọn bằng từ ngữ đơn giản hơn"
+      quizPage: "Kiểm tra tôi về trang này"
+      summarizeVideo: "Tóm tắt video này"
+      videoWords: "Chọn ra những từ đáng học trong video này"
+      quizVideo: "Kiểm tra tôi về nội dung video này"
+      saveHighlightsOne: "Lưu từ tôi đã chú thích vào Notebase của tôi"
+      saveHighlightsOther: "Lưu $1 từ tôi đã chú thích vào Notebase của tôi"
+      explainHighlightsOne: "Từ tôi đã chú thích có nghĩa gì ở đây?"
+      explainHighlightsOther: "$1 từ tôi đã chú thích có nghĩa gì ở đây?"
+      quizHighlightsOne: "Kiểm tra tôi về từ tôi đã chú thích"
+      quizHighlightsOther: "Kiểm tra tôi về $1 từ tôi đã chú thích"
     context:
       attachPage: "Đính kèm trang này"
       detachPage: "Không đính kèm trang này"
       detachSelection: "Không đính kèm phần đã chọn"
+      highlightsOne: "$1 từ đã chú thích"
+      highlightsOther: "$1 từ đã chú thích"
+      wordsOne: "$1 từ"
+      wordsOther: "$1 từ"
+      goesWithMessage: "Gửi kèm tin nhắn của bạn"
+      detachHighlights: "Không đính kèm các từ đã chú thích"
+      detachHighlight: "Không đính kèm “$1”"
+    webAccess:
+      label: "Truy cập web"
+    steps:
+      countOne: "$1 bước"
+      countOther: "$1 bước"
+      sourcesOne: "$1 nguồn"
+      sourcesOther: "$1 nguồn"
+      failedOne: "$1 lỗi"
+      failedOther: "$1 lỗi"
+      needYouOne: "$1 cần bạn xử lý"
+      needYouOther: "$1 cần bạn xử lý"
+      parts: "phần $1–$2"
+      empty: "không tìm thấy gì"
     tools:
       readPage: "Đã đọc trang"
       readPagePart: "Đã đọc phần $1 của trang"
       readingPage: "Đang đọc trang"
       searchedPage: "Đã tìm “$1” trên trang"
       searchingPage: "Đang tìm “$1” trên trang"
+      readSite: "Đã đọc $1"
+      readSitePart: "Đã đọc phần $2 của $1"
+      readingSite: "Đang đọc $1"
+      searchedSite: "Đã tìm “$2” trên $1"
+      searchingSite: "Đang tìm “$2” trên $1"
+      readWebPage: "Đã đọc một trang web"
+      readingWebPage: "Đang đọc một trang web"
+      allowSite: "Cho phép truy cập $1"
+      siteAllowed: "Đã cho phép. Hãy hỏi lại để đọc trang."
+      allowSiteInBrowser: "Để Read Frog đọc được $1, hãy cho phép tiện ích truy cập trang đó trong phần cài đặt tiện ích của trình duyệt, rồi hỏi lại."
+      searchedWeb: "Đã tìm trên web"
+      searchingWeb: "Đang tìm trên web"
+      searchedWebFor: "Đã tìm “$1” trên web"
+      searchingWebFor: "Đang tìm “$1” trên web"
+      searchedWebForMore: "Đã tìm “$1” và $2 mục khác trên web"
+      searchingWebForMore: "Đang tìm “$1” và $2 mục khác trên web"
+      readTranscript: "Đã đọc bản ghi lời của video"
+      readTranscriptPart: "Đã đọc phần $1 của bản ghi lời video"
+      readTranscriptRange: "Đã đọc bản ghi lời từ $1 đến $2"
+      readTranscriptFrom: "Đã đọc bản ghi lời từ $1"
+      readingTranscript: "Đang đọc bản ghi lời của video"
+      searchedTranscript: "Đã tìm “$1” trong bản ghi lời"
+      searchingTranscript: "Đang tìm “$1” trong bản ghi lời"
+      page:
+        readPage: "Đọc trang"
+        readTranscript: "Đọc bản ghi lời của video"
+      web:
+        readUrl: "Đọc trang web theo địa chỉ"
+        webSearch: "Tìm trên web"
       notebook:
         listNotebases: "Xem danh sách Notebase"
         getNotebaseSchema: "Xem các trường của Notebase"
@@ -84,20 +195,60 @@ sidePanel:
         setCardSuspended: "Tạm dừng hoặc tiếp tục thẻ"
         recordReview: "Ghi lại lượt ôn tập"
         undoReview: "Hoàn tác lượt ôn tập"
+    imageTitle: "Hình ảnh"
+    images:
+      choose: "Chọn hình ảnh"
+      countOne: "$1 hình ảnh"
+      countOther: "$1 hình ảnh"
+      unsupported: "Mô hình bạn chọn không đọc được hình ảnh. Hãy chọn mô hình đọc được."
+      unsupportedOwn: "Nếu mô hình đọc được, hãy bật “$1” trong phần cài đặt của nó."
+      openSettings: "Mở cài đặt mô hình"
+      dropHere: "Thả hình ảnh vào đây"
+      preparing: "Đang chuẩn bị hình ảnh"
+      remove: "Xóa hình ảnh"
+      removeAll: "Xóa tất cả hình ảnh"
+      tooLarge: "Quá lớn, không đọc được"
+      unreadable: "Không đọc được hình ảnh này"
+      tooMany: "Số hình ảnh này quá nhiều cho một tin nhắn. Hãy xóa bớt để gửi."
+      view: "Xem hình ảnh"
+      missing: "Hình ảnh này không còn trên thiết bị này"
+      retryWithout: "Thử lại không kèm hình ảnh"
+      close: "Đóng"
+    approval:
+      deleteNotesOne: "Xóa $1 ghi chú"
+      deleteNotesOther: "Xóa $1 ghi chú"
+      updateNotesOne: "Sửa $1 ghi chú"
+      updateNotesOther: "Sửa $1 ghi chú"
+      createNotesOne: "Lưu $1 ghi chú"
+      createNotesOther: "Lưu $1 ghi chú"
+      suspendCard: "Tạm dừng thẻ"
+      resumeCard: "Tiếp tục thẻ"
+      inNotebase: "Notebase: $1"
+      moreOne: "Và $1 mục nữa"
+      moreOther: "Và $1 mục nữa"
+      irreversible: "Ghi chú đã xóa không thể khôi phục. Thẻ và lịch sử ôn tập của chúng cũng bị xóa theo."
+      allowOnce: "Cho phép một lần"
+      allowAlways: "Luôn cho phép"
+      deny: "Từ chối"
+      declined: "Không cho phép: $1"
+      alwaysAllowed: "Từ giờ sẽ chạy mà không hỏi: $1"
+      changeSetting: "Thay đổi"
+      waiting: "Chờ bạn xác nhận"
     compaction:
-      running: "Đang tóm tắt các tin nhắn trước"
-      summarized: "Các tin nhắn trước đã được tóm tắt"
-      trimmed: "Các tin nhắn trước đã được rút gọn cho vừa với mô hình"
+      running: "Đang nén ngữ cảnh"
+      done: "Đã nén ngữ cảnh"
+      images: "Các hình ảnh ở trên không còn được gửi cho mô hình"
     errors:
       noModel: "Hãy chọn một mô hình cho Trò chuyện trước."
       tooLong: "Cuộc trò chuyện này quá dài đối với mô hình. Hãy bắt đầu cuộc trò chuyện mới."
       cutOff: "Câu trả lời của mô hình bị cắt trước khi hoàn tất. Hãy thử lại hoặc yêu cầu ít hơn mỗi lần."
       tooManySteps: "Câu trả lời cần quá nhiều bước nên đã dừng lại. Hãy thử lại để tiếp tục, hoặc hỏi ít hơn mỗi lần."
       disconnected: "Mất kết nối với Read Frog. Hãy thử lại."
-  reviewDescription: "Xem những từ cần ôn và số từ bạn đã thuộc."
+      imagesDropped: "Mô hình không nhận được hình ảnh. Hãy thử lại không kèm hình ảnh, hoặc chọn mô hình đọc được hình ảnh."
   tooNarrow:
     title: "Bảng bên quá hẹp"
     description: "Kéo cạnh của bảng để mở rộng."
+    widenWindow: "Mở rộng cửa sổ để dùng bảng bên."
 popup:
   theme: Chủ đề
   autoLang: Tự động
@@ -125,6 +276,8 @@ popup:
       translationOnly:
         current: Hiện tại chỉ bản dịch
         action: Nhấp để chuyển sang song ngữ
+  hub:
+    tooltip: Dịch văn bản với nhiều mô hình đồng thời
   usage:
     builtInAi: AI tích hợp
     aiSubtitles: Phụ đề AI
@@ -135,6 +288,19 @@ popup:
     notification: Có gì mới trong Read Frog
   aiSmartContext: Ngữ cảnh thông minh AI
   aiSmartContextDescription: Sử dụng ngữ cảnh trang web để cải thiện chất lượng dịch. Yêu cầu nhà cung cấp LLM.
+  aiSmartContextNotice:
+    upgrade: "Tính năng này cần gói trả phí hoặc LLM do bạn tự thiết lập"
+    noLlm:
+      title: "Không có tác dụng ở mọi nơi"
+      description: "Chưa chọn LLM cho $1, nên Ngữ cảnh thông minh AI không có tác dụng ở đó."
+      action: "Mở cài đặt"
+  tiles:
+    difficultWords:
+      signedOut: "Đăng nhập để tô sáng những từ có lẽ bạn chưa biết"
+  translationSettings:
+    title: "Cài đặt dịch"
+    tooltip: "Các công tắc cho trang web này và cho Dịch trang"
+    thisSite: "Trang web này"
   storeReview:
     title: Bạn thấy Read Frog thế nào?
     description: Một đánh giá trên cửa hàng sẽ giúp nhiều người đọc khác tìm thấy nó.
@@ -198,35 +364,31 @@ options:
     learn: "Học"
     settings: Cài đặt
     product: Sản phẩm
+  fileTranslation:
+    title: "Dịch tệp"
+    pageDescription: "Dịch và đọc PDF cùng sách điện tử EPUB trên trang web Read Frog."
+    settings: "Cài đặt"
   pdf:
     title: "PDF"
-    pageDescription: "Dịch PDF, hoặc đọc PDF bằng các công cụ của Read Frog, trên trang web Read Frog."
+    description: "Dịch toàn bộ PDF, giữ nguyên công thức, bảng và hình ảnh, rồi đọc song song với bản gốc. Hoặc mở PDF trên máy tính và chọn văn bản để dịch."
     demoImageAlt: "PDF và bản dịch đặt cạnh nhau trên trang web Read Frog, một từ được chọn đang mở trong Từ điển"
-    open: "Mở"
     translate:
       title: "Dịch PDF"
-      description: "Dịch toàn bộ PDF, giữ nguyên công thức, bảng và hình ảnh, rồi đọc song song với bản gốc ngay trên web."
     read:
       title: "Đọc PDF"
-      description: "Mở PDF trên máy tính trong trình đọc PDF của Read Frog, chọn văn bản là được dịch. PDF chỉ lưu trong trình duyệt của bạn và không bao giờ được tải lên."
       viewerButton:
         title: 'Hiện nút "Mở trong Read Frog" trong trình xem PDF của trình duyệt'
         description: "Tiện ích không hoạt động bên trong trình xem PDF có sẵn của trình duyệt. Nút này mở cùng PDF đó trong trình đọc PDF của Read Frog."
   ebooks:
     title: "Sách điện tử"
-    pageDescription: "Đọc sách EPUB trong trình đọc của Read Frog trên trang web, mỗi đoạn kèm bản dịch bên dưới."
+    description: "Đọc sách EPUB với bản dịch bên dưới mỗi đoạn. Vị trí đang đọc được lưu lại khi bạn đọc."
     demoImageAlt: "Một cuốn sách điện tử mở trong trình đọc của Read Frog, mỗi đoạn có bản dịch bên dưới"
     library:
-      title: "Thư viện của bạn"
       progress: "Đã đọc $1%"
       continue: "Đọc tiếp"
       start: "Bắt đầu đọc"
       open: "Mở thư viện"
-      openDescription: "Đọc cuốn khác, hoặc tải lên một cuốn mới."
-      empty:
-        title: "Chưa có sách nào"
-        description: "Tải lên một tệp EPUB và đọc với bản dịch bên dưới mỗi đoạn. Vị trí đang đọc được lưu lại khi bạn đọc."
-        action: "Tải sách lên"
+      upload: "Tải sách lên"
     translation:
       title: "Dịch trong sách"
       description: "Dịch đoạn văn và dịch văn bản được chọn trong trình đọc dùng cùng cài đặt như trang web."
@@ -360,7 +522,6 @@ options:
     builtInProvider: Mô hình tích hợp
     thirdPartyProviders: Nhà cung cấp bên thứ ba
     builtInModel:
-      reasoningDescription: "Mức độ $1 suy nghĩ trước khi trả lời. Mức càng cao càng xử lý tốt văn bản khó, nhưng trả lời chậm hơn và dùng nhiều hạn mức hơn."
       reasoningDefault: "Mặc định"
       reasoningLevels:
         none: "Tắt"
@@ -383,6 +544,7 @@ options:
       daily: Hạn mức mỗi ngày
       weekly: Hạn mức mỗi tuần
       oneTime: Hạn mức tặng
+      creditPack: "Gói nạp hạn mức"
       expiresAt: "Hết hạn lúc $1"
       features:
         pageTranslation: Dịch trang
@@ -464,6 +626,9 @@ options:
       temperatureHint: Kiểm soát tính ngẫu nhiên trong phản hồi. Giá trị thấp (0) mang tính xác định hơn, giá trị cao mang tính sáng tạo hơn. Phạm vi thay đổi theo nhà cung cấp. Để trống để sử dụng giá trị mặc định của nhà cung cấp.
       reasoning:
         title: Reasoning
+      chatImages:
+        title: "Đọc hình ảnh trong Trò chuyện"
+        hint: "Gửi các hình ảnh bạn đính kèm trong Trò chuyện cho mô hình này. Chỉ bật khi mô hình đọc được hình ảnh."
       headers: Header
       headersHint: Header HTTP tùy chỉnh được gửi khi tạo client nhà cung cấp AI. Để trống để dùng mặc định của nhà cung cấp; dùng {} để tắt mặc định.
       providerOptions: Tùy chọn nhà cung cấp
@@ -775,15 +940,9 @@ options:
       title: Trải nghiệm Beta
       description: Bật các tính năng thử nghiệm có thể chưa ổn định
       features:
-        sidePanel:
-          title: Bảng điều khiển bên
-          description: Mở Read Frog trong bảng điều khiển bên của trình duyệt từ nút nổi
         cloudSync:
           title: "Tự động đồng bộ đám mây"
           description: "Đồng bộ cài đặt, các tác vụ AI và nhà cung cấp API giữa các trình duyệt bạn đã đăng nhập. Khóa API chỉ ở lại thiết bị này và không bao giờ được tải lên."
-        toolkit:
-          title: "Hộp công cụ"
-          description: "Thêm nút hộp công cụ phía trên nút nổi. Mở bất kỳ công cụ nào từ bảng của nó, và chọn công cụ nào ở lại trên trang cùng thứ tự của chúng."
   shortcuts:
     title: Phím tắt
     pageDescription: Đặt các phím để dịch, đọc to và chạy hành động AI khi bạn đọc.
@@ -830,15 +989,12 @@ options:
       description: "Chạy một hành động AI trên văn bản đã chọn. Hành động tùy chỉnh chưa có phím tắt cho đến khi bạn đặt ở đây."
     sidePanel:
       title: "Bảng bên"
-      description: "Đây là phím tắt của trình duyệt, nên bạn đổi chúng trong phần cài đặt phím tắt của trình duyệt."
       panel:
         title: "Mở bảng bên"
         description: "Mở bảng bên ở mục Trò chuyện. Nhấn lần nữa để đóng."
       translate:
         title: "Dịch trong bảng bên"
         description: "Mở bảng bên ở mục Dịch."
-      change: "Đổi"
-      notSet: "Chưa đặt"
     turnedOff: "Tính năng đang tắt nên phím tắt này không có tác dụng cho đến khi bạn bật lại."
     turnOn: "Bật"
     clash: "Trùng phím tắt với “$1”. Hãy đổi một trong hai."
@@ -897,6 +1053,7 @@ options:
     closeMenu:
       title: Ẩn nút nổi
     pageTranslationOff: "Dịch trang đang tắt trong chế độ đơn giản"
+    sidePanelCannotOpen: "Không thể mở bảng bên ở đây"
     tooltips:
       togglePageTranslation: Bật/tắt dịch trang
       toggleSidePanel: "Bật/tắt bảng điều khiển bên"
@@ -1501,9 +1658,7 @@ options:
   difficultWords:
     title: Từ khó
     pageDescription: Tô sáng những từ trên trang mà có lẽ bạn chưa biết. Bấm vào một từ để tra nghĩa, và đánh dấu những từ đã biết để chúng không được tô sáng nữa.
-    enable:
-      title: Bật Từ khó
-      description: Hiện nút quét trong cửa sổ bật lên và trên nút nổi, đồng thời bật phím tắt của nó
+    demoImageAlt: Một trang web với những từ có lẽ bạn chưa biết được tô sáng, và một từ trong số đó đang được đánh dấu là đã biết
     usage:
       title: Cách dùng
     lookupAction:
@@ -1730,6 +1885,24 @@ options:
       searchPlaceholder: Tìm theo id, mô tả hoặc mẫu URL
       showMore: Hiển thị thêm
       count: Đang hiển thị $1 / $2 quy tắc
+  chat:
+    title: "Trò chuyện"
+    description: "Trò chuyện với AI trong bảng bên."
+    tools:
+      title: "Quyền dùng công cụ"
+      description: "AI có hỏi bạn trước khi dùng từng công cụ hay không. Các công cụ sửa hoặc xóa ghi chú mặc định sẽ hỏi mỗi lần."
+      loading: "Đang tải danh sách công cụ…"
+      unreachable: "Hiện không kết nối được với Read Frog nên chưa hiển thị các công cụ Notebase."
+      signedOut: "Đăng nhập để thiết lập cả các công cụ Notebase tại đây."
+      defaultIs: "Mặc định: $1"
+      permission:
+        allow: "Chạy không cần hỏi"
+        ask: "Hỏi mỗi lần"
+        off: "Không cho AI dùng"
+      effect:
+        change: "Sửa và xóa"
+        create: "Tạo mới"
+        read: "Chỉ đọc"
   tts:
     title: Chuyển văn bản thành giọng nói
     pageDescription: Đọc to đoạn văn bản bạn chọn bằng giọng tự nhiên.
@@ -1788,6 +1961,7 @@ options:
       pools:
         subscription: Hạn mức hằng tháng
         launchBonus: Quà ra mắt
+        creditPack: "Gói nạp phút"
       resetsOn: Đặt lại vào $1
       expiresOn: Hết hạn vào $1
       loadError: Không thể tải hạn mức. Vui lòng thử lại sau.
@@ -1807,6 +1981,7 @@ options:
         above: Phía trên
         below: Phía dưới
       blurTranslation: Làm mờ bản dịch
+      keepStillWhenControlsAppear: Giữ nguyên khi thanh điều khiển hiện ra
       generalSettings: Cài đặt chung
       mainSubtitle: Phụ đề chính
       translationSubtitle: Phụ đề dịch
@@ -1940,9 +2115,21 @@ options:
       translationHub:
         title: "Trung tâm Dịch thuật"
         description: "Dịch văn bản với nhiều mô hình đồng thời"
+        noteSuggestion:
+          title: "Gợi ý ghi chú"
+          description: "Sau mỗi lần dịch trong Trung tâm Dịch thuật, gợi ý các từ để lưu vào Notebase"
       glossary:
         title: "Bảng thuật ngữ"
         description: "Dịch những từ quan trọng với bạn theo cách bạn đã chọn"
+      fileTranslation:
+        title: "Dịch tệp"
+        description: "Dịch PDF và đọc sách điện tử trên trang web Read Frog"
+      sidePanel:
+        title: "Bảng điều khiển bên"
+        description: "Trò chuyện và dịch trong bảng bên cạnh trang"
+      difficultWords:
+        title: "Từ khó"
+        description: "Tô sáng những từ trên trang có lẽ bạn chưa biết"
   gift:
     title: "Tặng Pro"
     pageDescription: "Tặng bạn bè một tháng dùng thử Pro. Khi bạn bè thanh toán sau thời gian dùng thử, bạn nhận 10 triệu token."
@@ -2017,7 +2204,6 @@ translateService:
   configureAPI: Cấu hình API
 translatePrompt:
   title: Kiểu dịch AI
-  description: Chọn một Prompt để sử dụng trong quá trình dịch. Thêm hoặc sửa đổi Prompt tùy chỉnh trên trang tùy chọn.
 languageLevel: Trình độ ngôn ngữ nguồn của bạn
 languageLevels:
   beginner: Người mới bắt đầu
@@ -2075,6 +2261,10 @@ annotation:
   markOnly: "Đã đánh dấu. Giữa các dòng này không có chỗ cho nghĩa."
   failed: "Không lấy được nghĩa"
   remove: "Xóa chú thích"
+  askChat: "Hỏi trong Trò chuyện"
+  chatWaiting: "Để trò chuyện về các từ bạn đã chú thích, hãy mở bảng điều khiển bên của Read Frog."
+  chatWaitingShortcut: "Để trò chuyện về các từ bạn đã chú thích, hãy mở bảng điều khiển bên của Read Frog hoặc nhấn $1."
+  chatFailed: "Không mở được Trò chuyện. Hãy thử lại."
 speak:
   readAloudIn: Đọc to bằng
   auto: Tự động
@@ -2168,6 +2358,9 @@ action:
   saveToNotebasePendingConnectedLoginDescription: Sau khi đăng nhập, Read Frog sẽ lưu vào Notebase đã kết nối nếu có thể. Nếu tài khoản này không dùng được, Read Frog sẽ tạo Notebase mới và lưu kết quả này.
   upgrade: Nâng cấp
   updatePayment: Cập nhật thanh toán
+  buyAiCreditPack: "Mua gói nạp hạn mức AI"
+  buySubtitleMinutePack: "Mua gói nạp phút"
+  upgradeToUltra: "Nâng cấp lên Ultra"
   openCustomActions: Mở Custom AI Actions
   openNotebase: Mở Notebase
   reviewDueOne: "$1 thẻ cần ôn tập"
@@ -2182,6 +2375,13 @@ action:
   unpinFromToolbar: Bỏ ghim khỏi thanh công cụ
   dragToReorder: Kéo để sắp xếp lại
   addCustomAction: Thêm hành động AI tùy chỉnh
+  askFollowUp: Hỏi thêm
+  followUpPlaceholder: Đặt câu hỏi tiếp theo
+  followUpSend: Hỏi trong Trò chuyện
+  followUpBack: Quay lại
+  followUpWaiting: Đã gửi đến Trò chuyện. Mở bảng điều khiển bên của Read Frog để xem câu trả lời.
+  followUpWaitingShortcut: "Đã gửi đến Trò chuyện. Mở bảng điều khiển bên của Read Frog hoặc nhấn $1 để xem câu trả lời."
+  followUpFailed: Không gửi được câu hỏi đến Trò chuyện. Hãy thử lại.
 noteEdit:
   edit: Chỉnh sửa trước khi lưu
   hintDone: Xong
@@ -2224,8 +2424,16 @@ subtitles:
       retry: Thử lại
       emptyTitle: Không có phụ đề để hiển thị
       backToCurrent: Về vị trí hiện tại
-  loadingAiSubtitles: Đang tải phụ đề AI… (dự kiến 3 phút)
-  aiSubtitlesHint: Phụ đề chính xác được tạo bằng công nghệ nhận dạng giọng nói AI tiên tiến, dùng được ngay cả khi không có phụ đề chính thức.
+  loadingAiSubtitles: "Đang tạo phụ đề AI…"
+  aiSubtitlesWait:
+    aboutSeconds: "Đang tạo phụ đề AI · khoảng $1 giây"
+    aboutMinutes: "Đang tạo phụ đề AI · khoảng $1 phút"
+    almostReady: "Đang tạo phụ đề AI · sắp xong"
+    longerThanUsual: "Đang tạo phụ đề AI · lâu hơn thường lệ"
+  aiSubtitlesEstimate:
+    seconds: "~$1 giây"
+    minutes: "~$1 phút"
+  aiSubtitlesHint: "Phụ đề chính xác được tạo bằng công nghệ nhận dạng giọng nói AI tiên tiến, dùng được ngay cả khi không có phụ đề chính thức. Bạn cứ tiếp tục xem video trong lúc tạo; phụ đề sẽ tự hiện khi xong."
   requestAiSubtitles: Yêu cầu phụ đề AI
   usingAiSubtitles: Đang dùng phụ đề AI
   settings: Cài đặt phụ đề
@@ -2270,6 +2478,7 @@ subtitles:
     aiVideoMismatch: Video này không khớp với bài đăng chứa nó. Hãy mở trang của bài đăng rồi thử lại
     aiLiveReplayUnsupported: Phụ đề AI chưa hỗ trợ buổi phát trực tiếp và bản phát lại của chúng
     aiLiveStreamUnsupported: Phụ đề AI chưa hỗ trợ buổi phát trực tiếp đang diễn ra. Hãy yêu cầu sau khi có bản phát lại
+    aiPrivateVideoUnsupported: Không thể tạo phụ đề AI cho video riêng tư. Hãy đổi chế độ hiển thị của video thành “Không công khai” trong YouTube Studio, rồi tải lại trang này và thử lại
     aiStillProcessing: Quá trình phiên âm vẫn đang chạy — hãy bấm lại sau vài phút
     aiRequestFailed: Yêu cầu phụ đề AI thất bại, vui lòng thử lại sau
     aiNoResponse: Dịch vụ AI không phản hồi, hiển thị văn bản gốc
@@ -2280,6 +2489,8 @@ hostedAi:
   planBadge:
     pro: Yêu cầu gói Pro hoặc Ultra · Nhấp vào huy hiệu để nhận gói
     ultra: Yêu cầu gói Ultra · Nhấp vào huy hiệu để nhận gói
+  creditRate:
+    tooltip: "Tiêu hao hạn mức nhanh gấp $1 lần $2."
   availability:
     authenticationRequired: Đăng nhập để sử dụng nhà cung cấp này
     ultraRequired: Yêu cầu gói Ultra
@@ -2312,6 +2523,8 @@ hostedAi:
     upgradeTitle: "Bạn đã dùng hết AI tích hợp của tuần này"
     upgradeDescription: "Pro dịch khoảng 3.000 trang web mỗi tháng, Ultra khoảng 10.000."
     upgradeDescriptionPro: "Ultra dịch khoảng 10.000 trang web mỗi tháng."
+    creditPackDescription: "Không muốn chờ đặt lại? Mỗi gói nạp hạn mức AI thêm khoảng $1 token và có hiệu lực 12 tháng."
+    creditPackDescriptionPro: "Ultra dịch khoảng 10.000 trang web mỗi tháng. Nếu chỉ thiếu trong vài ngày tới, một gói nạp hạn mức AI thêm khoảng $1 token."
     useMachineTranslation: "Dùng dịch máy"
     switched: "$1 giờ dùng $2."
     switchFailed: "Không thể chuyển sang dịch máy. Vui lòng thử lại."
@@ -2368,10 +2581,17 @@ translationHub:
   translationFailed: Dịch Thất Bại
   translationFailedFallback: Dịch thất bại
   retryTranslation: Thử lại dịch
+  results: "Kết quả"
+  translationTab: "Bản dịch"
+  selectionActions: "Hành động cho văn bản đã chọn"
+  aiModels: "Mô hình AI"
+  selectAiModels: "Chọn mô hình AI"
+  translationOnlyProviders: "Chỉ dịch, không hiển thị ở đây: $1"
+  noAiModels: "Chưa chọn mô hình AI"
+  noAiModelsDescription: "Hành động AI chạy trên mô hình AI. Hãy chọn một mô hình trong mục Mô hình AI ở trên."
+  noteSuggestionDescription: "Sau mỗi lần dịch, chọn từ văn bản những từ đáng lưu vào Notebase"
 difficultWords:
   name: Từ khó
-  scan: Quét từ
-  clear: Xóa
   clearCount: Xóa $1 từ khó
   scanTooltip: Tiếp tục tô sáng những từ có lẽ bạn chưa biết
   clearTooltip: Bỏ tô sáng và dừng quét

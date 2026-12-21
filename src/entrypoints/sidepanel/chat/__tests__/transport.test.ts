@@ -242,4 +242,28 @@ describe("coming back to a conversation", () => {
     expect(background.posted).toEqual([{ type: "send", chatId: "chat-1", trigger: "continue" }])
     expect(stream).not.toBeNull()
   })
+
+  it("goes on without the images when the user asks to", async () => {
+    const background = fakeBackground()
+    await portChatTransport.reconnectToStream({
+      ...reconnectOptions,
+      metadata: { continueTurn: true, dropImages: true },
+    })
+    expect(background.posted).toEqual([
+      { type: "send", chatId: "chat-1", trigger: "continue", dropImages: true },
+    ])
+  })
+
+  it("goes on with a turn that waits, as the user answered its calls", async () => {
+    const background = fakeBackground()
+    const decisions = [{ approvalId: "ap_1", approved: false }]
+    const stream = await portChatTransport.reconnectToStream({
+      ...reconnectOptions,
+      metadata: { decisions },
+    })
+    expect(background.posted).toEqual([
+      { type: "send", chatId: "chat-1", trigger: "decide", decisions },
+    ])
+    expect(stream).not.toBeNull()
+  })
 })

@@ -9,7 +9,7 @@ import { FloatingButtonPreview } from "./floating-button-preview"
 
 export function FloatingButtonPage() {
   const config = useAtomValue(configAtom)
-  // Without an enabled side panel, translating is the only thing a click can do.
+  // Where the frog cannot open the side panel, translating is the only thing a click can do.
   const hasClickAction = isSidePanelEnabled(config)
 
   return (

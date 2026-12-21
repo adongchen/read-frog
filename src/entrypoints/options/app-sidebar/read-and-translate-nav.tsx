@@ -1,8 +1,7 @@
 import type { RoutePath } from "./nav-items"
 import { useAtomValue } from "jotai"
 import { useLocation } from "react-router"
-import { NewBadge } from "@/components/badges/new-badge"
-import { badgeCc, book, fileTypePdf, keyboard, world } from "@/components/icons/animated/defs"
+import { badgeCc, fileText, keyboard, world } from "@/components/icons/animated/defs"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -12,13 +11,13 @@ import {
 import { configAtom } from "@/utils/atoms/config"
 import { isShown } from "@/utils/features"
 import { i18n } from "@/utils/i18n"
-import { getRouteFeature } from "./nav-items"
+import { getPageTitleKey, getRouteFeature } from "./nav-items"
 import { isAt, NavLinkItem } from "./nav-link-item"
 
 /**
  * One row per kind of thing being read, so a setting is found by what you are reading: a PDF's
- * translation is under PDFs, not with web pages. What works on all of them is in `ToolsNav`.
- * First in the sidebar, so the PDF and ebook readers are in view as the page opens.
+ * translation is under File Translation, not with web pages. What works on all of them is in
+ * `ToolsNav`. First in the sidebar, so the PDF and ebook readers are in view as the page opens.
  */
 export function ReadAndTranslateNav() {
   const { pathname } = useLocation()
@@ -34,36 +33,30 @@ export function ReadAndTranslateNav() {
           <NavLinkItem
             to="/page-translation"
             icon={world}
-            label={i18n.t("options.translation.title")}
+            label={i18n.t(getPageTitleKey("/page-translation"))}
             isActive={isAt(pathname, "/page-translation")}
           />
           {shows("/video-subtitles") && (
             <NavLinkItem
               to="/video-subtitles"
               icon={badgeCc}
-              label={i18n.t("options.videoSubtitles.title")}
+              label={i18n.t(getPageTitleKey("/video-subtitles"))}
               isActive={isAt(pathname, "/video-subtitles")}
             />
           )}
-          <NavLinkItem
-            to="/pdf"
-            icon={fileTypePdf}
-            label={i18n.t("options.pdf.title")}
-            isActive={isAt(pathname, "/pdf")}
-            badge={<NewBadge size="sm" className="ml-auto" />}
-          />
-          <NavLinkItem
-            to="/ebooks"
-            icon={book}
-            label={i18n.t("options.ebooks.title")}
-            isActive={isAt(pathname, "/ebooks")}
-            badge={<NewBadge size="sm" className="ml-auto" />}
-          />
+          {shows("/file-translation") && (
+            <NavLinkItem
+              to="/file-translation"
+              icon={fileText}
+              label={i18n.t(getPageTitleKey("/file-translation"))}
+              isActive={isAt(pathname, "/file-translation")}
+            />
+          )}
           {shows("/input-translation") && (
             <NavLinkItem
               to="/input-translation"
               icon={keyboard}
-              label={i18n.t("options.inputTranslation.title")}
+              label={i18n.t(getPageTitleKey("/input-translation"))}
               isActive={isAt(pathname, "/input-translation")}
             />
           )}

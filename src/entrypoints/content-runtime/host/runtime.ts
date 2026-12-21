@@ -16,6 +16,7 @@ import { onMessage, sendMessage } from "@/utils/message"
 import { clearEffectiveSiteControlUrl } from "@/utils/site-control"
 import { areSamePageTranslationOrigin } from "@/utils/url"
 import { bindSidePanelSelectionForwarding } from "./bind-side-panel-selection"
+import { bindSidePanelShortcutKeys } from "./bind-side-panel-shortcuts"
 import { bindTranslationHubShortcutKey } from "./bind-translation-hub-shortcut"
 import { setupUrlChangeListener } from "./listen"
 import { closePageDiagnosisPanel, togglePageDiagnosisPanel } from "./page-diagnosis"
@@ -88,6 +89,8 @@ export async function bootstrapHostContent(
   const cleanupProviderCycleShortcuts = await bindProviderCycleShortcuts()
 
   const cleanupTranslationHubShortcut = await bindTranslationHubShortcutKey()
+
+  const cleanupSidePanelShortcuts = await bindSidePanelShortcutKeys()
 
   const cleanupSidePanelSelection = await bindSidePanelSelectionForwarding()
 
@@ -194,6 +197,7 @@ export async function bootstrapHostContent(
     cleanupTranslationShortcut()
     cleanupTranslationModeShortcut()
     cleanupTranslationHubShortcut()
+    cleanupSidePanelShortcuts()
     cleanupSidePanelSelection()
     cleanupTranslationStateListener()
     cleanupFrameTranslationStateListener()
