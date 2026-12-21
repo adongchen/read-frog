@@ -56,7 +56,7 @@ Keep personal customizations isolated to reduce conflicts when syncing upstream 
 - Documentation-only, comment-only, and formatting-only changes require diff review, without type-checking or tests.
 - Set `SKIP_FREE_API=true` for local test runs. `src/utils/host/translate/api/__tests__/free-api.test.ts` uses live translation services and is intentionally skipped with this setting. In PowerShell: `$env:SKIP_FREE_API = "true"; pnpm test`.
 - If checks fail, fix the failures and rerun the affected checks before committing. After a successful check, rerun it only if subsequent edits affect what it validated.
-- **Delivery**: On completing any feature or fix, run `pnpm build` and reload `.output/chrome-mv3` via `chrome-devtools-mcp` (`install_extension`) for immediate user testing.
+- **Delivery**: On completing any feature or fix, run `pnpm build` when a local build is needed, and do **not** automatically reload `.output/chrome-mv3` via `chrome-devtools-mcp` (`install_extension`) — browser debugging authorization prompts are intrusive; let the user reload or pull the built extension themselves.
 
 ## Commit & PR Conventions
 
