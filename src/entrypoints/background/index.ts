@@ -15,10 +15,13 @@ import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-g
 import { isSidePanelEnabled } from "@/utils/side-panel"
 import { ensureRemoteSiteRulesLoaded } from "@/utils/site-rules/active"
 import { runAiSegmentSubtitles } from "./ai-segmentation"
+import { captureSidePanelEventInBackground } from "./analytics"
 import { dispatchBackgroundStreamPort } from "./background-stream"
 import { initializeActionIcons, registerActionIconListeners } from "./browser-action-icon"
 import { claimBuiltInAiAutoPrompt } from "./built-in-ai-auto-prompt"
 import { dispatchChatPort, setupChatMessageHandlers } from "./chat"
+import { refreshChatBadge } from "./chat/badge"
+import { startChatFollowUp } from "./chat/follow-up"
 import { ensureInitializedConfig, isFreshInstalledConfig } from "./config"
 import { setUpConfigBackup } from "./config-backup"
 import { setupConfigSync, syncConfigAfterUpdate } from "./config-sync"
@@ -36,6 +39,7 @@ import { setupFeatureUsedEventHandlers } from "./feature-used-event"
 import { setupGlossaryMessageHandlers } from "./glossary"
 import { setupHostedAiStatusHandler } from "./hosted-ai-status"
 import { setupIframeInjection } from "./iframe-injection"
+import { createInPagePanels, setupInPagePanelMessageHandler } from "./in-page-panel"
 import { setupLLMGenerateTextMessageHandlers } from "./llm-generate-text"
 import { initMockData } from "./mock-data"
 import { newUserGuide } from "./new-user-guide"
@@ -49,7 +53,6 @@ import { setupSelectionToolbarHiddenUntilReload } from "./selection-toolbar-hidd
 import { setupSidePanelMessageHandler, syncSidePanelEnabled } from "./side-panel"
 import { setupSiteIntroHandlers } from "./site-intro"
 import { setUpSiteRulesUpdate } from "./site-rules-update"
-import { setupSubtitlePositionExperimentHandlers } from "./subtitle-position-experiment"
 import { setupSubtitlesTranslationHandlers } from "./subtitles-translation"
 import { translationMessage } from "./translation-signal"
 import { setupTTSPlaybackMessageHandlers } from "./tts-playback"
@@ -115,12 +118,36 @@ export default defineBackground({
       await openOptionsPage(message.data)
     })
 
+    const inPagePanels = createInPagePanels()
+    setupInPagePanelMessageHandler({
+      panels: inPagePanels,
+      registerMessageHandler: onMessage,
+      tabs: browser.tabs,
+    })
     setupSidePanelMessageHandler({
       extensionBrowser: browser,
       registerMessageHandler: onMessage,
+      inPage: inPagePanels,
       // Only an open panel answers; with none open the send fails and is dropped.
       notifyToolRequested: () => {
         void sendMessage("sidePanelToolRequested", undefined).catch(() => {})
+      },
+      startFollowUp: startChatFollowUp,
+      onFollowUpSent: ({ card }, shown) => {
+        void captureSidePanelEventInBackground({
+          event: "chat_follow_up_sent",
+          properties: {
+            card: card.source.kind,
+            ...(card.source.kind === "action" && { action_id: card.source.actionId }),
+            shown,
+          },
+        })
+      },
+      onHighlightsChatOpened: (count, shown) => {
+        void captureSidePanelEventInBackground({
+          event: "chat_highlights_opened",
+          properties: { count, shown },
+        })
       },
     })
 
@@ -205,8 +232,6 @@ export default defineBackground({
     setupSelectionToolbarHiddenUntilReload()
     setupPdfReaderHandoff()
     setupSiteIntroHandlers()
-    // Also sends yesterday's subtitle counts, if any; it never asks our API at startup.
-    setupSubtitlePositionExperimentHandlers()
 
     // i18n bootstrap for the non-React background context. Runs after the synchronous
     // listener registration above (MV3 requires listeners before the first await). The
@@ -236,6 +261,8 @@ export default defineBackground({
               enabled: nextSidePanelEnabled,
             }),
           )
+          // Chat's count of what waits shows only while the panel can be opened.
+          void refreshChatBadge()
         }
         if (newConfig.uiLanguage === currentUiLanguage) return
         currentUiLanguage = newConfig.uiLanguage

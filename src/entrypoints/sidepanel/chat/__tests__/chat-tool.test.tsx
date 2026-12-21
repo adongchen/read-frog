@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
 
 import type { UIMessageChunk } from "ai"
+import type { PanelTarget } from "../../host/types"
 import type {
   ChatConversationSnapshot,
   ChatFailureKind,
   ChatTurnState,
   ChatUIMessage,
+  PageHighlight,
 } from "@/utils/chat/types"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ChatTool } from "../chat-tool"
 import { ChatTurnError } from "../transport"
+
+/** The browser's own panel, in window 1. */
+const target: PanelTarget = { kind: "window", windowId: 1 }
 
 const mocks = vi.hoisted(() => ({
   sendMessage: vi.fn<(type: string, data: unknown) => Promise<unknown>>(),
@@ -21,9 +26,50 @@ const mocks = vi.hoisted(() => ({
   startNew: vi.fn<() => void>(),
   snapshot: null as unknown,
   questions: 0,
+  page: null as { tabId: number; title: string; url: string } | null,
+  pageState: { readable: true, selection: "", highlights: [] as PageHighlight[] },
+  session: null as { user: { id: string } } | null,
+  /** Each write of Chat's settings, as the update it was given. */
+  writeChat: vi.fn<(update: unknown) => Promise<void>>(async () => {}),
+  saveChatImages: vi.fn<(chatId: string, images: unknown[]) => Promise<void>>(async () => {}),
 }))
 
+// Chat's settings, as the panel writes them.
+vi.mock("@/utils/atoms/config", async () => {
+  const { atom } = await import("jotai")
+  return {
+    configFieldsAtomMap: {
+      chat: atom(null, async (_get, _set, update: unknown) => await mocks.writeChat(update)),
+    },
+  }
+})
+
 vi.mock("@/utils/message", () => ({ sendMessage: mocks.sendMessage }))
+
+vi.mock("@/utils/chat/image-store", () => ({
+  saveChatImages: mocks.saveChatImages,
+  readChatImages: async () => new Map(),
+}))
+
+// Images are prepared at once, as a canvas would make them.
+vi.mock("../prepare-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../prepare-image")>()),
+  prepareChatImage: async () => ({
+    data: new Uint8Array([1, 2, 3]),
+    mediaType: "image/webp",
+    width: 800,
+    height: 600,
+  }),
+}))
+
+// Chat is on a model that reads images.
+vi.mock("../use-composer-images", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../use-composer-images")>()),
+  useChatImageInput: () => ({
+    allowance: { bytes: 4 * 1024 * 1024, tokens: 40_000, family: "claude" },
+    settingsProviderId: "p1",
+  }),
+}))
 
 vi.mock("@/utils/i18n", () => ({
   i18n: { t: (key: string) => key },
@@ -40,38 +86,88 @@ vi.mock("../transport", async (importOriginal) => ({
   },
 }))
 
-vi.mock("../use-conversation", () => ({
+vi.mock("../../host/hooks", () => ({
   useCurrentConversation: () => ({ chatId: "chat-1", open: () => {}, startNew: mocks.startNew }),
+  useActivePage: () => mocks.page,
+}))
+
+vi.mock("../use-conversation", () => ({
   useConversationSnapshot: () => mocks.snapshot,
 }))
 
 vi.mock("../use-active-page", () => ({
-  useActivePage: () => null,
-  usePageSelection: () => "",
+  usePageState: () => mocks.pageState,
 }))
 
-// The message box, as the one button it has at a time: send a message, or stop the answer.
+vi.mock("@/utils/auth/auth-client", () => ({
+  authClient: { useSession: () => ({ data: mocks.session }) },
+}))
+
+// The message box, as the one button it has at a time (send a message, or
+// stop the answer) and the list of the highlights the message would go with.
+// Beside it, a button that attaches a screenshot, and what became of the
+// images attached.
 vi.mock("../chat-composer", () => ({
   ChatComposer: ({
     busy,
     onSend,
     onStop,
+    highlights,
+    onDismissHighlights,
+    onLeaveOutHighlight,
+    onImages,
+    images,
   }: {
     busy: boolean
     onSend: (text: string) => void
     onStop: () => void
-  }) =>
-    busy ? (
-      <button type="button" onClick={onStop}>
-        stop
+    highlights: PageHighlight[]
+    onDismissHighlights: () => void
+    onLeaveOutHighlight: (id: string) => void
+    onImages: (files: File[]) => void
+    images: { images: { state: string }[] }
+  }) => (
+    <>
+      {busy ? (
+        <button type="button" onClick={onStop}>
+          stop
+        </button>
+      ) : (
+        <button type="button" onClick={() => onSend(`Question ${(mocks.questions += 1)}`)}>
+          send
+        </button>
+      )}
+      <ul>
+        {highlights.map(({ id, text }) => (
+          <li key={id}>
+            <button
+              type="button"
+              aria-label={`leave out ${text}`}
+              onClick={() => onLeaveOutHighlight(id)}
+            >
+              {text}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {highlights.length > 0 && (
+        <button type="button" onClick={onDismissHighlights}>
+          take the highlights off
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => onImages([new File(["x"], "shot.png", { type: "image/png" })])}
+      >
+        attach
       </button>
-    ) : (
-      <button type="button" onClick={() => onSend(`Question ${(mocks.questions += 1)}`)}>
-        send
-      </button>
-    ),
+      <output aria-label="images">{images.images.map(({ state }) => state).join(",")}</output>
+    </>
+  ),
 }))
 vi.mock("../chat-history", () => ({ ChatHistory: () => null }))
+// The review summary above the suggestions, tested on its own.
+vi.mock("../review-summary", () => ({ ChatReviewSummary: () => null }))
 vi.mock("../../components/tool-header", () => ({ SidePanelToolHeader: () => null }))
 
 const RETRY = "sidePanel.chat.retry"
@@ -152,12 +248,208 @@ function goesOnWith(...streams: ReadableStream<UIMessageChunk>[]) {
 }
 
 beforeEach(() => {
+  mocks.saveChatImages.mockClear()
+  URL.createObjectURL = vi.fn<(blob: Blob) => string>(() => "blob:image")
+  URL.revokeObjectURL = vi.fn<(url: string) => void>()
   mocks.sendMessage.mockReset().mockResolvedValue(undefined)
   mocks.reconnect.mockReset().mockResolvedValue(null)
   mocks.sendTurn.mockReset()
   mocks.startNew.mockReset()
   mocks.snapshot = conversation(question)
   mocks.questions = 0
+  mocks.writeChat.mockClear()
+  mocks.page = null
+  mocks.pageState = { readable: true, selection: "", highlights: [] }
+  mocks.session = null
+})
+
+describe("what an empty conversation offers to ask", () => {
+  const video = {
+    tabId: 7,
+    title: "Goliath frogs",
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  }
+  const suggestion = (key: string) => `sidePanel.chat.suggestions.${key}`
+  const offered = () =>
+    screen
+      .queryAllByRole("button")
+      .map((button) => button.textContent)
+      .filter((text) => text?.startsWith("sidePanel.chat.suggestions."))
+
+  beforeEach(() => {
+    mocks.snapshot = conversation()
+  })
+
+  it("asks about the video on a video page, and sends what is picked with the page", async () => {
+    mocks.page = video
+    mocks.session = { user: { id: "u" } }
+    mocks.sendTurn.mockImplementationOnce(async () => turnStream("a1", "A frog video."))
+    render(<ChatTool target={target} shown />)
+
+    await waitFor(() =>
+      expect(offered()).toEqual([
+        suggestion("summarizeVideo"),
+        suggestion("videoWords"),
+        suggestion("quizVideo"),
+        suggestion("reviewNotes"),
+      ]),
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: suggestion("summarizeVideo") }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalled())
+    expect(mocks.sendTurn.mock.calls[0]![0].messages.at(-1)!.parts).toEqual([
+      { type: "text", text: suggestion("summarizeVideo") },
+      { type: "data-page", data: { title: video.title, url: video.url } },
+    ])
+  })
+
+  it("offers to save the words annotated on the page, and sends them with what is picked", async () => {
+    mocks.page = { tabId: 7, title: "Frog song", url: "https://example.com/frogs" }
+    mocks.pageState = {
+      readable: true,
+      selection: "",
+      highlights: [
+        { id: "h1", text: "croak", sentence: "Males croak at dusk." },
+        { id: "h2", text: "chorus", sentence: "A chorus fills the pond." },
+      ],
+    }
+    mocks.session = { user: { id: "u" } }
+    mocks.sendTurn.mockImplementationOnce(async () => turnStream("a1", "Saved."))
+    render(<ChatTool target={target} shown />)
+
+    await waitFor(() =>
+      expect(offered()).toEqual([
+        suggestion("saveHighlightsOther"),
+        suggestion("explainHighlightsOther"),
+        suggestion("quizHighlightsOther"),
+        suggestion("summarize"),
+      ]),
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: suggestion("saveHighlightsOther") }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalled())
+    expect(mocks.sendTurn.mock.calls[0]![0].messages.at(-1)!.parts).toEqual([
+      { type: "text", text: suggestion("saveHighlightsOther") },
+      { type: "data-page", data: { title: "Frog song", url: "https://example.com/frogs" } },
+      {
+        type: "data-highlights",
+        data: {
+          items: [
+            { text: "croak", sentence: "Males croak at dusk." },
+            { text: "chorus", sentence: "A chorus fills the pond." },
+          ],
+        },
+      },
+    ])
+  })
+
+  it("offers nothing about a page Chat cannot read, nor the user's notebooks signed out", async () => {
+    mocks.page = { tabId: 7, title: "Read Frog", url: "https://chromewebstore.google.com/detail/x" }
+    mocks.pageState = { readable: false, selection: "", highlights: [] }
+    render(<ChatTool target={target} shown />)
+
+    expect(await screen.findByText("sidePanel.chat.empty.title")).toBeInTheDocument()
+    expect(offered()).toEqual([])
+  })
+})
+
+describe("the words annotated on the page", () => {
+  const croak: PageHighlight = {
+    id: "h1",
+    text: "croak",
+    shown: "a deep, rough call",
+    sentence: "Males croak to call a mate.",
+  }
+  const tadpole: PageHighlight = {
+    id: "h2",
+    text: "tadpole",
+    sentence: "Each tadpole grows legs in spring.",
+  }
+  const spawn: PageHighlight = { id: "h3", text: "spawn", sentence: "The spawn floats in clumps." }
+  /** The words the message box would send. */
+  const attached = () => screen.queryAllByRole("listitem").map((item) => item.textContent)
+  /** The highlights the `call`th message went with. */
+  const sentWith = (call: number) =>
+    mocks.sendTurn.mock.calls[call]![0].messages.at(-1)!.parts.flatMap((part) =>
+      part.type === "data-highlights" ? part.data.items.map(({ text }) => text) : [],
+    )
+  const annotated = (...highlights: PageHighlight[]) => {
+    mocks.pageState = { readable: true, selection: "", highlights }
+  }
+
+  beforeEach(() => {
+    annotated(croak, tadpole)
+    let answers = 0
+    mocks.sendTurn.mockImplementation(async () =>
+      turnStream(`a${(answers += 1)}`, "Noted.", { status: "done" }),
+    )
+  })
+
+  it("go with the next message as they are kept, without their ids on the page", async () => {
+    render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByRole("button", { name: "send" }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledOnce())
+    expect(mocks.sendTurn.mock.calls[0]![0].messages.at(-1)!.parts).toEqual([
+      { type: "text", text: "Question 1" },
+      {
+        type: "data-highlights",
+        data: {
+          items: [
+            { text: "croak", shown: "a deep, rough call", sentence: "Males croak to call a mate." },
+            { text: "tadpole", sentence: "Each tadpole grows legs in spring." },
+          ],
+        },
+      },
+    ])
+  })
+
+  it("stay off once sent, until the user annotates or removes a word", async () => {
+    const { rerender } = render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByRole("button", { name: "send" }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledOnce())
+    expect(attached()).toEqual([])
+
+    rerender(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByRole("button", { name: "send" }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledTimes(2))
+    expect(sentWith(1)).toEqual([])
+
+    annotated(croak, tadpole, spawn)
+    rerender(<ChatTool target={target} shown />)
+    expect(attached()).toEqual(["croak", "tadpole", "spawn"])
+  })
+
+  it("leave out a word the user takes off, until a message is sent", async () => {
+    const { rerender } = render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByRole("button", { name: "leave out croak" }))
+    expect(attached()).toEqual(["tadpole"])
+
+    annotated(croak, tadpole, spawn)
+    rerender(<ChatTool target={target} shown />)
+    expect(attached()).toEqual(["tadpole", "spawn"])
+
+    fireEvent.click(await screen.findByRole("button", { name: "send" }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledOnce())
+    expect(sentWith(0)).toEqual(["tadpole", "spawn"])
+
+    annotated(croak, tadpole)
+    rerender(<ChatTool target={target} shown />)
+    expect(attached()).toEqual(["croak", "tadpole"])
+  })
+
+  it("are all taken off until the user annotates or removes a word", async () => {
+    const { rerender } = render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByRole("button", { name: "take the highlights off" }))
+    expect(attached()).toEqual([])
+
+    fireEvent.click(await screen.findByRole("button", { name: "send" }))
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledOnce())
+    expect(sentWith(0)).toEqual([])
+
+    annotated(tadpole)
+    rerender(<ChatTool target={target} shown />)
+    expect(attached()).toEqual(["tadpole"])
+  })
 })
 
 describe("a turn that failed", () => {
@@ -165,7 +457,7 @@ describe("a turn that failed", () => {
 
   it("says how under what it kept, and asks the background for nothing while no turn runs", async () => {
     mocks.snapshot = conversation(question, rateLimited)
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     expect(await screen.findByText("The goliath")).toBeInTheDocument()
     expect(screen.getByText("Rate limit reached")).toBeInTheDocument()
@@ -179,7 +471,7 @@ describe("a turn that failed", () => {
     const kept = conversation(question, rateLimited, answer("a2", "frog is the largest."))
     keeps(kept)
     goesOnWith(turnStream("a2", "frog is the largest.", { status: "done" }))
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: RETRY }))
 
@@ -196,7 +488,7 @@ describe("a turn that failed", () => {
       turnStream("a2", "frog", failed("Rate limit reached again")),
       turnStream("a3", "is the largest.", { status: "done" }),
     )
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: RETRY }))
     expect(await screen.findByText("Rate limit reached again")).toBeInTheDocument()
@@ -210,7 +502,7 @@ describe("a turn that failed", () => {
   // Trying again would be refused the same way: the conversation is as full as it was.
   it("offers a new conversation in place of another try once the conversation is full", async () => {
     mocks.snapshot = conversation(question, answer("a1", "", failed("Too long", "full")))
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     expect(await screen.findByText("Too long")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: RETRY })).not.toBeInTheDocument()
@@ -227,7 +519,7 @@ describe("a turn that failed", () => {
           },
         }),
     )
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: "send" }))
 
@@ -250,7 +542,7 @@ describe("the conversation once a turn is over", () => {
     mocks.sendTurn.mockImplementationOnce(async () =>
       turnStream("a1", "Up to 3.3 kilograms, which", failed("Rate limit reached")),
     )
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: "send" }))
     expect(await screen.findByText(/Up to 3\.3 kilograms/)).toBeInTheDocument()
@@ -281,7 +573,7 @@ describe("the conversation once a turn is over", () => {
     mocks.sendTurn.mockImplementationOnce(async () =>
       turnStream("a1", "Up to 3.3 kilograms, which"),
     )
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: "send" }))
     expect(await screen.findByText(/Up to 3\.3 kilograms/)).toBeInTheDocument()
@@ -303,7 +595,7 @@ describe("the conversation once a turn is over", () => {
     mocks.sendTurn
       .mockImplementationOnce(async () => turnStream("a1", "First answer.", { status: "done" }))
       .mockImplementationOnce(async () => turnStream("a2", "Second answer"))
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     fireEvent.click(await screen.findByRole("button", { name: "send" }))
     await waitFor(() => expect(loads).toHaveLength(1))
@@ -318,7 +610,7 @@ describe("the conversation once a turn is over", () => {
 })
 
 describe("an answer written again after earlier messages were summarized", () => {
-  const SUMMARIZED = "sidePanel.chat.compaction.summarized"
+  const SUMMARIZED = "sidePanel.chat.compaction.done"
   const line = {
     type: "data-compaction",
     id: "compaction-0",
@@ -351,7 +643,7 @@ describe("an answer written again after earlier messages were summarized", () =>
       parts: [line, { type: "step-start" }, { type: "text", text: "Probably a toad." }],
     })
     mocks.sendTurn.mockImplementationOnce(async () => streamOf(newAnswer))
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
     expect(await screen.findByText(SUMMARIZED)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "action.regenerate" }))
@@ -367,9 +659,168 @@ describe("an answer written again after earlier messages were summarized", () =>
   it("shows the line once in a panel that was loaded anew while the answer was written", async () => {
     mocks.snapshot = conversation(question, { id: "a2", role: "assistant", parts: [line] })
     mocks.reconnect.mockImplementationOnce(async () => streamOf(newAnswer))
-    render(<ChatTool windowId={1} shown />)
+    render(<ChatTool target={target} shown />)
 
     expect(await screen.findByText("It is the goliath frog.")).toBeInTheDocument()
     expect(screen.getAllByText(SUMMARIZED)).toHaveLength(1)
+  })
+})
+
+describe("images", () => {
+  const imagesShown = () => screen.getByRole("status", { name: "images" })
+
+  it("keeps the images attached before it sends the message that names them", async () => {
+    mocks.snapshot = conversation()
+    mocks.sendTurn.mockImplementationOnce(async () => turnStream("a1", "A goliath frog."))
+    render(<ChatTool target={target} shown />)
+
+    fireEvent.click(await screen.findByRole("button", { name: "attach" }))
+    await waitFor(() => expect(imagesShown()).toHaveTextContent("done"))
+    fireEvent.click(screen.getByRole("button", { name: "send" }))
+
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalledOnce())
+    const [chatId, kept] = mocks.saveChatImages.mock.calls[0]!
+    expect(chatId).toBe("chat-1")
+    const [image] = kept as { id: string; mediaType: string; data: Uint8Array }[]
+    expect(image).toEqual({
+      id: expect.any(String),
+      mediaType: "image/webp",
+      data: new Uint8Array([1, 2, 3]),
+    })
+    expect(mocks.saveChatImages.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.sendTurn.mock.invocationCallOrder[0]!,
+    )
+    expect(mocks.sendTurn.mock.calls[0]![0].messages.at(-1)!.parts).toEqual([
+      {
+        type: "data-image",
+        data: { id: image!.id, mediaType: "image/webp", width: 800, height: 600, bytes: 3 },
+      },
+      { type: "text", text: "Question 1" },
+    ])
+    // The message took the images with it.
+    expect(imagesShown()).toHaveTextContent("")
+  })
+
+  it("sends a suggestion clicked twice once, with the images, while they are kept", async () => {
+    mocks.snapshot = conversation()
+    mocks.page = { tabId: 7, title: "Goliath frogs", url: "https://www.youtube.com/watch?v=x" }
+    mocks.session = { user: { id: "u" } }
+    let kept = () => {}
+    mocks.saveChatImages.mockImplementationOnce(
+      async () => await new Promise<void>((resolve) => (kept = resolve)),
+    )
+    mocks.sendTurn.mockImplementation(async () => turnStream("a1", "A goliath frog."))
+    render(<ChatTool target={target} shown />)
+
+    fireEvent.click(await screen.findByRole("button", { name: "attach" }))
+    await waitFor(() => expect(imagesShown()).toHaveTextContent("done"))
+    const summarize = screen.getByRole("button", {
+      name: "sidePanel.chat.suggestions.summarizeVideo",
+    })
+    fireEvent.click(summarize)
+    fireEvent.click(summarize)
+    await waitFor(() => expect(mocks.saveChatImages).toHaveBeenCalledOnce())
+    kept()
+
+    await waitFor(() => expect(mocks.sendTurn).toHaveBeenCalled())
+    await act(async () => {})
+    expect(mocks.sendTurn).toHaveBeenCalledOnce()
+    expect(
+      mocks.sendTurn.mock.calls[0]![0].messages.map(({ parts }) => parts.map(({ type }) => type)),
+    ).toEqual([["data-image", "text", "data-page"]])
+  })
+
+  it("takes images dropped on the conversation, and shows where to drop them", async () => {
+    mocks.snapshot = conversation()
+    render(<ChatTool target={target} shown />)
+    const area = (await screen.findByRole("button", { name: "attach" })).parentElement!
+    const files = [new File(["x"], "shot.png", { type: "image/png" })]
+
+    fireEvent.dragEnter(area, { dataTransfer: { types: ["Files"], files } })
+    expect(screen.getByText("sidePanel.chat.images.dropHere")).toBeInTheDocument()
+    fireEvent.drop(area, { dataTransfer: { types: ["Files"], files } })
+
+    expect(screen.queryByText("sidePanel.chat.images.dropHere")).not.toBeInTheDocument()
+    await waitFor(() => expect(imagesShown()).toHaveTextContent("done"))
+  })
+
+  it("goes on without the images when the model could not take them", async () => {
+    const refused: ChatTurnState = {
+      status: "failed",
+      kind: "error",
+      error: { message: "No images", imagesRefused: true },
+    }
+    mocks.snapshot = conversation(question, answer("a1", "", refused))
+    render(<ChatTool target={target} shown />)
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "sidePanel.chat.images.retryWithout" }),
+    )
+    await waitFor(() =>
+      expect(continued().at(-1)![0].metadata).toEqual({ continueTurn: true, dropImages: true }),
+    )
+  })
+})
+
+describe("a turn that waits for the user", () => {
+  const waiting: ChatUIMessage = {
+    id: "a1",
+    role: "assistant",
+    metadata: { turn: { status: "waiting" } },
+    parts: [
+      { type: "step-start" },
+      {
+        type: "dynamic-tool",
+        toolName: "delete_notes",
+        toolCallId: "call_1",
+        state: "approval-requested",
+        input: { ids: ["n1"] },
+        approval: { id: "ap_1", descriptor: { notebase: "Words", notes: [{ term: "frog" }] } },
+      },
+    ],
+  }
+
+  /** The decisions the background was asked to go on with. */
+  const decided = () =>
+    mocks.reconnect.mock.calls.flatMap(([options]) => {
+      const { decisions } = (options.metadata ?? {}) as { decisions?: unknown }
+      return decisions ? [decisions] : []
+    })
+
+  beforeEach(() => {
+    mocks.snapshot = conversation(question, waiting)
+  })
+
+  it("shows what the call would do, and goes on with the turn as the user answered", async () => {
+    render(<ChatTool target={target} shown />)
+    expect(await screen.findByText("frog")).toBeInTheDocument()
+    expect(screen.getByText("sidePanel.chat.approval.irreversible")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText("sidePanel.chat.approval.allowOnce"))
+    await waitFor(() => expect(decided()).toEqual([[{ approvalId: "ap_1", approved: true }]]))
+    expect(mocks.writeChat).not.toHaveBeenCalled()
+  })
+
+  it("goes on with the calls not run when the user does not allow them", async () => {
+    render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByText("sidePanel.chat.approval.deny"))
+    await waitFor(() => expect(decided()).toEqual([[{ approvalId: "ap_1", approved: false }]]))
+  })
+
+  it("lets the tool run without asking from then on, saved before the turn goes on", async () => {
+    render(<ChatTool target={target} shown />)
+    fireEvent.click(await screen.findByText("sidePanel.chat.approval.allowAlways"))
+    await waitFor(() => expect(decided()).toEqual([[{ approvalId: "ap_1", approved: true }]]))
+
+    const update = mocks.writeChat.mock.calls[0]![0] as (chat: unknown) => unknown
+    expect(update({ providerId: "p1", toolPermissions: { update_notes: "off" } })).toEqual({
+      toolPermissions: { update_notes: "off", delete_notes: "allow" },
+    })
+    const resumed = mocks.reconnect.mock.calls.findIndex(
+      ([options]) => (options.metadata as { decisions?: unknown } | undefined)?.decisions,
+    )
+    expect(mocks.writeChat.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.reconnect.mock.invocationCallOrder[resumed]!,
+    )
   })
 })

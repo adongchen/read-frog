@@ -31,18 +31,15 @@ export interface PlatformConfig {
 
   controls?: ControlsConfig
 
-  /**
-   * Whether this player's subtitles take part in the subtitle-position experiment
-   * (utils/experiments/subtitle-position.ts): only the YouTube watch page's do.
-   */
-  subtitlePositionExperiment?: boolean
-
   /** Height of the translate button's box, for a controls row taller than the buttons it holds. */
   translateButtonHeight?: number
 
   supportsSidebar?: boolean
 
   getVideoId?: () => string | null
+
+  /** The id a downloaded subtitles file is named with, where `getVideoId` adds more than the page names. */
+  getDownloadVideoId?: () => string | null
 
   /**
    * A link to the video playing now, for a note saved from its subtitles.
@@ -57,6 +54,13 @@ export interface PlatformConfig {
 
   /** What a refused live request tells the reader, when it is not "live streams and their replays". */
   liveContentMessage?: () => string
+
+  /**
+   * Whether the video is private. The server fetches a video's audio without signing in, so it
+   * can't open one, and the request is refused before it is sent. Only YouTube reports it; the
+   * refusal's message says how to fix it in YouTube Studio.
+   */
+  isPrivateVideo?: () => Promise<boolean>
 
   /**
    * When true, the host player is showing an ad. Overlay captions for the main

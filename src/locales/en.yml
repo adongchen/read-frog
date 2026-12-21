@@ -19,24 +19,63 @@ contextMenu:
   readAloudSelection: Read aloud "%s"
   showOriginal: Show Original
 sidePanel:
-  firefoxUserActionHint: In Firefox, open Read Frog from the browser sidebar.
-  firefoxUserActionShortcutHint: "In Firefox, open Read Frog from the browser sidebar, or press $1."
-  commands:
-    panel: "Open or close the side panel"
-    translate: "Open Translate in the side panel"
-  firefoxUserActionHelpText: Learn how to open the Firefox sidebar
-  firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
   tools:
     label: "Tools"
     chat: "Chat"
     translate: "Translate"
     review: "Review"
-  close: "Close"
   settings: "Settings"
+  close: "Close side panel"
   openFullPage: "Open as a full page"
   followSelection: "Translate what I select on the page"
-  comingSoon: "Coming soon"
   chatDescription: "Ask AI about the page you're reading, and save words as you go."
+  review:
+    dueLabel: "To review today"
+    cardUnitOne: "card"
+    cardUnitOther: "cards"
+    breakdown:
+      new: "New $1"
+      learning: "Learning $1"
+      review: "Due $1"
+    start: "Start review"
+    backlog: "About $1 days of reviews have piled up. The website's review can spread them over the coming days."
+    answersToday: "Reviewed today"
+    answerUnitOne: "time"
+    answerUnitOther: "times"
+    minutesToday: "Time today"
+    minuteUnit: "min"
+    masteredOne: "$1 mastered card"
+    masteredOther: "$1 mastered cards"
+    masteredHelp: "A card counts as mastered once you're predicted to still recall it with 90% probability 21 days later."
+    thisWeek: "$1 this week"
+    goal: "Goal $1"
+    chartLabel: "Mastered cards at the end of each day since you joined."
+    chartToday: "Today"
+    streakOne: "$1 day streak"
+    streakOther: "$1 day streak"
+    streakNext: "Review today to make it $1 days"
+    week: "This week"
+    dayReviewed: "reviewed"
+    dayNotReviewed: "no reviews"
+    weekdayLetters: "M T W T F S S"
+    weekdayNames: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
+    doneTitle: "Done for today"
+    nothingDueTitle: "Nothing to review today"
+    signedOut:
+      title: "Log in to see your reviews"
+      description: "Your saved words and reviews live in your Read Frog account. Log in to see how many cards are due today."
+      logIn: "Log in"
+    noNotebase:
+      title: "No cards to review yet"
+      description: "Select a word on a page, look it up and save it to a notebase. That makes your first card."
+      create: "Create a notebase on the website"
+    asleep:
+      title: "All notebases are asleep"
+      description: "Wake a notebase on the website's Home to review it."
+      wake: "Open Home on the website"
+    error:
+      title: "Couldn't load your reviews"
+      retry: "Try again"
   chat:
     newChat: "New chat"
     history: "History"
@@ -47,25 +86,97 @@ sidePanel:
     send: "Send"
     stop: "Stop"
     retry: "Try again"
+    stopped: "You stopped this answer"
+    scrollRight: "Scroll right"
+    plusMenu: "Images and web access"
     model: "Model"
+    reasoning: "Reasoning · $1"
     scrollToEnd: "Scroll to the latest message"
     empty:
       title: "What are you reading?"
+    reviewSummary:
+      dueOne: "$1 card to review"
+      dueOther: "$1 cards to review"
+      answersOne: "reviewed $1 time today"
+      answersOther: "reviewed $1 times today"
+      review: "Review"
     suggestions:
       summarize: "Summarize this page"
       explainSelection: "Explain the text I selected"
       keyWords: "Pick out the words worth learning on this page"
       reviewNotes: "Quiz me on words I saved recently"
+      defineTerm: "What does “$1” mean here?"
+      saveTerm: "Save “$1” to my Notebase"
+      simplifySelection: "Say the text I selected in simpler words"
+      quizPage: "Quiz me on this page"
+      summarizeVideo: "Summarize this video"
+      videoWords: "Pick out the words worth learning in this video"
+      quizVideo: "Quiz me on what this video says"
+      saveHighlightsOne: "Save the word I highlighted to my Notebase"
+      saveHighlightsOther: "Save the $1 words I highlighted to my Notebase"
+      explainHighlightsOne: "What does the word I highlighted mean here?"
+      explainHighlightsOther: "What do the $1 words I highlighted mean here?"
+      quizHighlightsOne: "Quiz me on the word I highlighted"
+      quizHighlightsOther: "Quiz me on the $1 words I highlighted"
     context:
       attachPage: "Attach this page"
       detachPage: "Don't attach this page"
       detachSelection: "Don't attach the selection"
+      highlightsOne: "$1 highlighted word"
+      highlightsOther: "$1 highlighted words"
+      wordsOne: "$1 word"
+      wordsOther: "$1 words"
+      goesWithMessage: "Goes with your message"
+      detachHighlights: "Don't attach the highlighted words"
+      detachHighlight: "Don't attach “$1”"
+    webAccess:
+      label: "Web access"
+    steps:
+      countOne: "$1 step"
+      countOther: "$1 steps"
+      sourcesOne: "$1 source"
+      sourcesOther: "$1 sources"
+      failedOne: "$1 failed"
+      failedOther: "$1 failed"
+      needYouOne: "$1 needs you"
+      needYouOther: "$1 need you"
+      parts: "parts $1–$2"
+      empty: "nothing found"
     tools:
       readPage: "Read the page"
       readPagePart: "Read part $1 of the page"
       readingPage: "Reading the page"
       searchedPage: "Searched the page for “$1”"
       searchingPage: "Searching the page for “$1”"
+      readSite: "Read $1"
+      readSitePart: "Read part $2 of $1"
+      readingSite: "Reading $1"
+      searchedSite: "Searched $1 for “$2”"
+      searchingSite: "Searching $1 for “$2”"
+      readWebPage: "Read a web page"
+      readingWebPage: "Reading a web page"
+      allowSite: "Allow access to $1"
+      siteAllowed: "Access allowed. Ask again to read the page."
+      allowSiteInBrowser: "To let Read Frog read $1, allow it on that site in your browser's extension settings, then ask again."
+      searchedWeb: "Searched the web"
+      searchingWeb: "Searching the web"
+      searchedWebFor: "Searched the web for “$1”"
+      searchingWebFor: "Searching the web for “$1”"
+      searchedWebForMore: "Searched the web for “$1” and $2 more"
+      searchingWebForMore: "Searching the web for “$1” and $2 more"
+      readTranscript: "Read the video's transcript"
+      readTranscriptPart: "Read part $1 of the video's transcript"
+      readTranscriptRange: "Read the transcript from $1 to $2"
+      readTranscriptFrom: "Read the transcript from $1"
+      readingTranscript: "Reading the video's transcript"
+      searchedTranscript: "Searched the transcript for “$1”"
+      searchingTranscript: "Searching the transcript for “$1”"
+      page:
+        readPage: "Read the page"
+        readTranscript: "Read the video's transcript"
+      web:
+        readUrl: "Read a web page by its address"
+        webSearch: "Search the web"
       notebook:
         listNotebases: "List Notebases"
         getNotebaseSchema: "Look up a Notebase's fields"
@@ -84,20 +195,60 @@ sidePanel:
         setCardSuspended: "Suspend or resume a card"
         recordReview: "Record a review"
         undoReview: "Undo a review"
+    imageTitle: "Image"
+    images:
+      choose: "Choose images"
+      countOne: "$1 image"
+      countOther: "$1 images"
+      unsupported: "The model you chose can't read images. Choose one that can."
+      unsupportedOwn: "If it can, turn on “$1” in its settings."
+      openSettings: "Open model settings"
+      dropHere: "Drop images here"
+      preparing: "Preparing image"
+      remove: "Remove image"
+      removeAll: "Remove all images"
+      tooLarge: "Too large to read"
+      unreadable: "Can't read this image"
+      tooMany: "These images are too much for one message. Remove some to send."
+      view: "View image"
+      missing: "This image is no longer on this device"
+      retryWithout: "Try again without images"
+      close: "Close"
+    approval:
+      deleteNotesOne: "Delete $1 note"
+      deleteNotesOther: "Delete $1 notes"
+      updateNotesOne: "Edit $1 note"
+      updateNotesOther: "Edit $1 notes"
+      createNotesOne: "Save $1 note"
+      createNotesOther: "Save $1 notes"
+      suspendCard: "Suspend a card"
+      resumeCard: "Resume a card"
+      inNotebase: "In $1"
+      moreOne: "And $1 more"
+      moreOther: "And $1 more"
+      irreversible: "Deleted notes can't be restored. Their cards and review history are deleted with them."
+      allowOnce: "Allow once"
+      allowAlways: "Always allow"
+      deny: "Deny"
+      declined: "Not allowed: $1"
+      alwaysAllowed: "Runs without asking from now on: $1"
+      changeSetting: "Change"
+      waiting: "Needs you"
     compaction:
-      running: "Summarizing earlier messages"
-      summarized: "Earlier messages were summarized"
-      trimmed: "Earlier messages were shortened to fit the model"
+      running: "Compacting context"
+      done: "Context compacted"
+      images: "The images above are no longer sent to the model"
     errors:
       noModel: "Choose a model for Chat first."
       tooLong: "This conversation is too long for the model. Start a new chat."
       cutOff: "The model's answer was cut off before it finished. Try again, or ask for less at a time."
       tooManySteps: "The answer took too many steps and was stopped. Try again to let it go on, or ask for less at a time."
       disconnected: "The connection to Read Frog was lost. Try again."
-  reviewDescription: "See which words are due and how many you've mastered."
+      imagesDropped: "The model wasn't sent the images. Try again without them, or choose a model that can read images."
   tooNarrow:
     title: "The panel is too narrow"
     description: "Drag its edge to make it wider."
+    widenWindow: "Make the window wider to use it."
 popup:
   theme: Theme
   autoLang: Auto
@@ -125,6 +276,8 @@ popup:
       translationOnly:
         current: Currently translation only
         action: Click to switch to bilingual
+  hub:
+    tooltip: Translate text with multiple models simultaneously
   usage:
     builtInAi: Built-in AI
     aiSubtitles: AI subtitles
@@ -135,6 +288,19 @@ popup:
     notification: What's new in Read Frog
   aiSmartContext: AI Smart Context
   aiSmartContextDescription: Uses webpage context to improve translation quality. Requires an LLM provider.
+  aiSmartContextNotice:
+    upgrade: "AI Smart Context needs a paid plan or an LLM you set up yourself"
+    noLlm:
+      title: "Not working everywhere"
+      description: "No LLM is selected for $1, so AI Smart Context doesn't work there."
+      action: "Open settings"
+  tiles:
+    difficultWords:
+      signedOut: "Log in to highlight the words you may not know"
+  translationSettings:
+    title: "Translation settings"
+    tooltip: "Switches for this site and for Page Translation"
+    thisSite: "This site"
   storeReview:
     title: Enjoying Read Frog?
     description: A quick store review helps other readers find it.
@@ -198,35 +364,31 @@ options:
     learn: "Learn"
     settings: Settings
     product: Product
+  fileTranslation:
+    title: "File Translation"
+    pageDescription: "Translate and read PDFs and EPUB ebooks on the Read Frog website."
+    settings: "Settings"
   pdf:
     title: "PDFs"
-    pageDescription: "Translate PDFs, or read them with Read Frog's tools, on the Read Frog website."
+    description: "Translate a whole PDF with formulas, tables and images kept in place, and read it side by side. Or open a PDF from your computer and select text to translate it."
     demoImageAlt: "A PDF and its translation side by side on the Read Frog website, with a word looked up in the Dictionary"
-    open: "Open"
     translate:
       title: "Translate PDF"
-      description: "Translate a whole PDF with formulas, tables and images kept in place, then read it side by side online."
     read:
       title: "Read PDF"
-      description: "Open a PDF from your computer in Read Frog's PDF reader, where selecting text translates it. The PDF stays in your browser and is never uploaded."
       viewerButton:
         title: 'Show "Open in Read Frog" in the browser''s PDF viewer'
         description: "The extension can't work inside the PDF viewer built into your browser. This button opens the same PDF in Read Frog's PDF reader instead."
   ebooks:
     title: "Ebooks"
-    pageDescription: "Read EPUB books in Read Frog's reader on the website, every paragraph beside its translation."
+    description: "Read EPUB books with every paragraph beside its translation. Your place is saved as you read."
     demoImageAlt: "An ebook open in Read Frog's reader, each paragraph with its translation under it"
     library:
-      title: "Your library"
       progress: "$1% read"
       continue: "Continue reading"
       start: "Start reading"
       open: "Open library"
-      openDescription: "Read another book, or upload a new one."
-      empty:
-        title: "No books yet"
-        description: "Upload an EPUB and read it with every paragraph beside its translation. Your place is saved as you read."
-        action: "Upload a book"
+      upload: "Upload a book"
     translation:
       title: "Translation in the book"
       description: "Paragraph translation and selection translation in the reader use the same settings as web pages."
@@ -360,7 +522,6 @@ options:
     builtInProvider: Built-in models
     thirdPartyProviders: Third-party providers
     builtInModel:
-      reasoningDescription: "How much $1 thinks before it answers. Higher levels handle hard text better, but answer more slowly and use more of your quota."
       reasoningDefault: "Default"
       reasoningLevels:
         none: "Off"
@@ -383,6 +544,7 @@ options:
       daily: Daily quota
       weekly: Weekly quota
       oneTime: Bonus quota
+      creditPack: "Credit pack"
       expiresAt: "Expires at $1"
       features:
         pageTranslation: Page translation
@@ -465,6 +627,9 @@ options:
       temperatureHint: Controls randomness in responses. Lower values (0) are more deterministic, higher values are more creative. Range varies by provider. Leave empty to use provider default.
       reasoning:
         title: Reasoning
+      chatImages:
+        title: "Reads images in Chat"
+        hint: "Send the images you attach in Chat to this model. Turn this on only if the model can read images."
       headers: Headers
       headersHint: Custom HTTP headers sent when creating the AI provider client. Leave empty to use provider defaults; use {} to disable defaults.
       providerOptions: Provider options
@@ -776,15 +941,9 @@ options:
       title: Beta experience
       description: Turn on experimental features that may still be unstable
       features:
-        sidePanel:
-          title: Side panel
-          description: Open Read Frog in the browser side panel from the floating button
         cloudSync:
           title: "Automatic cloud sync"
           description: "Keeps your settings, AI actions and API providers in step across the browsers you're signed in on. API keys stay on this device and are never uploaded."
-        toolkit:
-          title: "Toolkit"
-          description: "Adds a toolkit button above the floating button. Open any tool from its panel, and choose which tools stay on the page and in what order."
   shortcuts:
     title: Shortcuts
     pageDescription: Set the keys that translate, read aloud and run AI actions while you read.
@@ -844,15 +1003,12 @@ options:
       doubleClickTrigger: "Run on double-click selection"
     sidePanel:
       title: "Side panel"
-      description: "These are your browser's shortcuts, so you change them in its shortcut settings."
       panel:
         title: "Open side panel"
         description: "Opens the side panel on Chat. Press again to close it."
       translate:
         title: "Translate in side panel"
         description: "Opens the side panel on Translate."
-      change: "Change"
-      notSet: "Not set"
     turnedOff: "Turned off, so this key does nothing until you turn it back on."
     turnOn: "Turn on"
     clash: "Same key as “$1”. Change one of them."
@@ -911,6 +1067,7 @@ options:
     closeMenu:
       title: Hide floating button
     pageTranslationOff: "Page Translation is turned off in Simple mode"
+    sidePanelCannotOpen: "The side panel can't open here"
     tooltips:
       togglePageTranslation: Toggle page translation
       toggleSidePanel: "Toggle side panel"
@@ -1661,9 +1818,7 @@ options:
   difficultWords:
     title: Difficult words
     pageDescription: Highlights the words on a page you probably don't know. Click one to look it up, and mark the ones you know so they aren't highlighted again.
-    enable:
-      title: Enable difficult words
-      description: Shows the scan button in the popup and on the floating button, and turns on its shortcut
+    demoImageAlt: A web page with the words you may not know highlighted, and one of them being marked as known
     usage:
       title: Using it
     lookupAction:
@@ -1890,6 +2045,24 @@ options:
       searchPlaceholder: Search by id, description, or URL pattern
       showMore: Show more
       count: Showing $1 of $2 rules
+  chat:
+    title: "Chat"
+    description: "The AI chat in the side panel."
+    tools:
+      title: "Tool permissions"
+      description: "Whether the AI asks you before it uses each tool. Tools that edit or delete notes ask every time unless you change them."
+      loading: "Listing the tools…"
+      unreachable: "Read Frog can't be reached right now, so the Notebase tools aren't listed."
+      signedOut: "Sign in to set the Notebase tools here too."
+      defaultIs: "Default: $1"
+      permission:
+        allow: "Run without asking"
+        ask: "Ask every time"
+        off: "Don't let AI use it"
+      effect:
+        change: "Edit and delete"
+        create: "Create"
+        read: "Read only"
   tts:
     title: Text to Speech
     pageDescription: Read any selection aloud with a natural voice.
@@ -1948,6 +2121,7 @@ options:
       pools:
         subscription: Monthly quota
         launchBonus: Launch gift
+        creditPack: "Minute pack"
       resetsOn: Resets on $1
       expiresOn: Expires on $1
       loadError: Unable to load your quota. Please try again later.
@@ -1967,6 +2141,7 @@ options:
         above: Above
         below: Below
       blurTranslation: Blur translation
+      keepStillWhenControlsAppear: Keep still when controls appear
       generalSettings: General
       mainSubtitle: Main subtitle
       translationSubtitle: Translation subtitle
@@ -2100,9 +2275,21 @@ options:
       translationHub:
         title: "Translation Hub"
         description: "Translate text with multiple models simultaneously"
+        noteSuggestion:
+          title: "Note suggestions"
+          description: "After each translation in the hub, suggest words to save to your Notebase"
       glossary:
         title: "Glossary"
         description: "Translate the words you care about the way you decided"
+      fileTranslation:
+        title: "File Translation"
+        description: "Translate PDFs and read ebooks on the Read Frog website"
+      sidePanel:
+        title: "Side panel"
+        description: "Chat and translate in a panel beside the page"
+      difficultWords:
+        title: "Difficult words"
+        description: "Highlight the words on a page you may not know"
   gift:
     title: "Gift Pro"
     pageDescription: "Gift friends a month of Pro to try. When a friend pays after the trial, you get 10 million tokens."
@@ -2177,7 +2364,6 @@ translateService:
   configureAPI: Configure API
 translatePrompt:
   title: AI Translation Style
-  description: Select a Prompt to use during translation. Add or modify custom Prompts on the options page.
 languageLevel: Your Source Lang Level
 languageLevels:
   beginner: Beginner
@@ -2235,6 +2421,10 @@ annotation:
   markOnly: "Marked. There is no room between these lines for its meaning."
   failed: "Couldn't get the meaning"
   remove: "Remove annotation"
+  askChat: "Ask Chat"
+  chatWaiting: "To chat about your highlights, open the Read Frog side panel."
+  chatWaitingShortcut: "To chat about your highlights, open the Read Frog side panel or press $1."
+  chatFailed: "Couldn't open Chat. Try again."
 speak:
   readAloudIn: Read aloud in
   auto: Auto
@@ -2328,6 +2518,9 @@ action:
   saveToNotebasePendingConnectedLoginDescription: After login, Read Frog will save to the connected Notebase when possible. If this account cannot use it, Read Frog will create a new Notebase and save this result.
   upgrade: Upgrade
   updatePayment: Update payment
+  buyAiCreditPack: "Buy AI credit pack"
+  buySubtitleMinutePack: "Buy minute pack"
+  upgradeToUltra: "Upgrade to Ultra"
   openCustomActions: Open Custom AI Actions
   openNotebase: Open Notebase
   reviewDueOne: "$1 card to review"
@@ -2342,6 +2535,13 @@ action:
   unpinFromToolbar: Unpin from toolbar
   dragToReorder: Drag to reorder
   addCustomAction: Add custom AI action
+  askFollowUp: Ask follow-up
+  followUpPlaceholder: Ask a follow-up question
+  followUpSend: Ask in Chat
+  followUpBack: Back
+  followUpWaiting: Sent to Chat. To see the answer, open the Read Frog side panel.
+  followUpWaitingShortcut: "Sent to Chat. To see the answer, open the Read Frog side panel or press $1."
+  followUpFailed: Couldn't send your question to Chat. Try again.
 noteEdit:
   edit: Edit before saving
   hintDone: Done
@@ -2384,8 +2584,16 @@ subtitles:
       retry: Try again
       emptyTitle: No subtitles to show
       backToCurrent: Back to current
-  loadingAiSubtitles: Loading AI subtitles… (estimated 3 min)
-  aiSubtitlesHint: Accurate subtitles generated by advanced AI speech recognition — available even when no official subtitles exist.
+  loadingAiSubtitles: "Generating AI subtitles…"
+  aiSubtitlesWait:
+    aboutSeconds: "Generating AI subtitles · about $1 s"
+    aboutMinutes: "Generating AI subtitles · about $1 min"
+    almostReady: "Generating AI subtitles · almost ready"
+    longerThanUsual: "Generating AI subtitles · taking longer than usual"
+  aiSubtitlesEstimate:
+    seconds: "~$1 s"
+    minutes: "~$1 min"
+  aiSubtitlesHint: "Accurate subtitles generated by advanced AI speech recognition — available even when no official subtitles exist. Keep watching while they are made; they appear on their own."
   requestAiSubtitles: Request AI subtitles
   usingAiSubtitles: Using AI subtitles
   settings: Subtitle settings
@@ -2430,6 +2638,7 @@ subtitles:
     aiVideoMismatch: This video doesn't match the post it came from. Open the post's own page and try again
     aiLiveReplayUnsupported: AI subtitles aren't available for live streams or their replays yet
     aiLiveStreamUnsupported: AI subtitles aren't available while a stream is live. Request them once its replay is up
+    aiPrivateVideoUnsupported: AI subtitles can't be made for private videos. Set the video to “Unlisted” in YouTube Studio, then refresh this page and try again
     aiStillProcessing: Transcription is still running — click again in a few minutes to pick it up
     aiRequestFailed: AI subtitle request failed, please try again later
     aiNoResponse: AI service did not respond, using original text
@@ -2440,6 +2649,8 @@ hostedAi:
   planBadge:
     pro: Requires the Pro or Ultra plan · Click the badge to get it
     ultra: Requires the Ultra plan · Click the badge to get it
+  creditRate:
+    tooltip: "Uses credit $1× as fast as $2."
   availability:
     authenticationRequired: Log in to use this provider
     ultraRequired: Ultra plan required
@@ -2472,6 +2683,8 @@ hostedAi:
     upgradeTitle: "You've used this week's Built-in AI"
     upgradeDescription: "Pro translates about 3,000 web pages a month, Ultra about 10,000."
     upgradeDescriptionPro: "Ultra translates about 10,000 web pages a month."
+    creditPackDescription: "Can't wait for it to reset? An AI credit pack adds about $1 tokens and lasts 12 months."
+    creditPackDescriptionPro: "Ultra translates about 10,000 web pages a month. If you only need more for the next few days, an AI credit pack adds about $1 tokens."
     useMachineTranslation: "Use machine translation"
     switched: "$1 now uses $2."
     switchFailed: "Couldn't switch to machine translation. Please try again."
@@ -2528,10 +2741,17 @@ translationHub:
   translationFailed: Translation Failed
   translationFailedFallback: Translation failed
   retryTranslation: Retry translation
+  results: "Results"
+  translationTab: "Translation"
+  selectionActions: "Actions for the selected text"
+  aiModels: "AI models"
+  selectAiModels: "Select AI models"
+  translationOnlyProviders: "Translation only, not shown here: $1"
+  noAiModels: "No AI models selected"
+  noAiModelsDescription: "AI actions run on AI models. Pick one under AI models above."
+  noteSuggestionDescription: "After each translation, pick words from the text worth saving to your Notebase"
 difficultWords:
   name: Difficult words
-  scan: Scan words
-  clear: Clear
   clearCount: Clear $1 difficult words
   scanTooltip: Keep highlighting words you may not know
   clearTooltip: Remove the highlights and stop

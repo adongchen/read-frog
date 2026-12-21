@@ -3,6 +3,8 @@ import type { ChatCompactionData, ChatTurnState, ChatUIMessage } from "../types"
 import { validateModelMessages } from "ai"
 import { describe, expect, it } from "vitest"
 import { CLEARED_RESULT_NOTE } from "../context"
+import { DECLINED_CALL_NOTE } from "../endings"
+import { LEFT_OUT_IMAGE_NOTES } from "../images"
 import { KEPT_TOOL_RESULT_MAX_TOKENS, projectContext } from "../projection"
 import { estimateTokens } from "../tokens"
 
@@ -133,6 +135,56 @@ describe("projectContext", () => {
           },
         ],
       },
+    ])
+  })
+
+  it("gives a conversation that opens with a selection card the card's answer as the first answer", async () => {
+    const card = {
+      source: { kind: "action" as const, actionId: "dictionary" },
+      name: "Dictionary",
+      targetCode: "en" as const,
+    }
+    const messages = await project([
+      {
+        id: "u0",
+        role: "user",
+        metadata: { tabId: 7 },
+        parts: [
+          { type: "data-selection", data: { text: "consolidates" } },
+          { type: "data-cardRun", data: card },
+        ],
+      },
+      answer(
+        "a0",
+        [
+          {
+            type: "data-card",
+            data: {
+              ...card,
+              selection: "consolidates",
+              answer: { Term: "consolidate", Definition: "to make stronger" },
+              provider: "DeepSeek",
+            },
+          },
+        ],
+        { fingerprint: undefined },
+      ),
+      question("u1", "And in a sentence?"),
+    ])
+
+    expect(messages).toEqual([
+      {
+        role: "user",
+        content: [
+          { type: "text", text: 'Run the "Dictionary" action on the selected text.' },
+          { type: "text", text: "<selection>\nconsolidates\n</selection>" },
+        ],
+      },
+      {
+        role: "assistant",
+        content: [{ type: "text", text: "Term: consolidate\nDefinition: to make stronger" }],
+      },
+      { role: "user", content: [{ type: "text", text: "And in a sentence?" }] },
     ])
   })
 
@@ -297,6 +349,78 @@ describe("projectContext", () => {
     expect(messages.slice(1)).toEqual([
       { role: "assistant", content: [{ type: "text", text: "Reading." }] },
     ])
+  })
+
+  describe("calls that waited for the user", () => {
+    const deleteCall = (callId: string, part: Partial<Part>): Part =>
+      ({
+        type: "dynamic-tool",
+        toolCallId: callId,
+        toolName: "delete_notes",
+        input: { ids: ["n1"] },
+        ...part,
+      }) as Part
+
+    it("gives a call the user did not allow as one that failed, with why", async () => {
+      const messages = await project([
+        question("u1", "Delete it"),
+        answer("a1", [
+          { type: "step-start" },
+          deleteCall("call_1", {
+            state: "output-denied",
+            approval: { id: "ap_1", approved: false, reason: DECLINED_CALL_NOTE },
+          }),
+        ]),
+      ])
+      const results = messages.flatMap((message) =>
+        message.role === "tool" ? message.content : [],
+      )
+      expect(results.map((part) => part.type === "tool-result" && part.output)).toEqual([
+        { type: "error-text", value: DECLINED_CALL_NOTE },
+      ])
+    })
+
+    it("sends a call the user allowed as a plain call and result, and nothing of the decision", async () => {
+      const messages = await project([
+        question("u1", "Delete it"),
+        answer("a1", [
+          { type: "step-start" },
+          deleteCall("call_1", {
+            state: "output-available",
+            output: { text: "Deleted 1 note." },
+            approval: { id: "ap_1", approved: true, descriptor: { notebase: "Words" } },
+          }),
+        ]),
+      ])
+      expect(JSON.stringify(messages)).not.toContain("approval")
+      expect(JSON.stringify(messages)).not.toContain("Words")
+      expect(messages.at(-1)).toMatchObject({
+        role: "tool",
+        content: [{ type: "tool-result", toolCallId: "call_1" }],
+      })
+    })
+
+    it("leaves out a call that still waits, or was allowed and has not run", async () => {
+      const messages = await project([
+        question("u1", "Delete it"),
+        answer(
+          "a1",
+          [
+            { type: "step-start" },
+            { type: "text", text: "Deleting.", state: "done" },
+            deleteCall("call_1", { state: "approval-requested", approval: { id: "ap_1" } }),
+            deleteCall("call_2", {
+              state: "approval-responded",
+              approval: { id: "ap_2", approved: true },
+            }),
+          ],
+          { turn: { status: "running" } },
+        ),
+      ])
+      expect(messages.slice(1)).toEqual([
+        { role: "assistant", content: [{ type: "text", text: "Deleting." }] },
+      ])
+    })
   })
 
   describe("what a provider attached to its answers", () => {
@@ -707,5 +831,105 @@ describe("projectContext", () => {
         expect(after.slice(0, before.length), `seed ${seed}`).toEqual(before)
       }
     })
+  })
+})
+
+describe("projectContext of images", () => {
+  const asking = (id: string, imageIds: string[]): ChatUIMessage => ({
+    id,
+    role: "user",
+    metadata: { tabId: 7 },
+    parts: [
+      ...imageIds.map((imageId): Part => ({
+        type: "data-image",
+        data: { id: imageId, mediaType: "image/webp", width: 800, height: 600, bytes: 3 },
+      })),
+      { type: "text", text: `question ${id}` },
+    ],
+  })
+  const kept = new Map(
+    ["a", "b", "c"].map((id) => [id, { mediaType: "image/webp", data: `base64 of ${id}` }]),
+  )
+  /** What stands for each image of the conversation, in order: its data, or the line in its place. */
+  const imagesIn = (messages: ModelMessage[]): string[] =>
+    messages.flatMap((message) =>
+      message.role === "user" && typeof message.content !== "string"
+        ? message.content.flatMap((part) => {
+            if (part.type === "file") return typeof part.data === "string" ? [part.data] : []
+            return part.type === "text" && part.text.startsWith("[An image") ? [part.text] : []
+          })
+        : [],
+    )
+  const projectImages = async (
+    log: ChatUIMessage[],
+    options: { imageInput?: boolean; cutAll?: boolean } = {},
+  ) =>
+    imagesIn(
+      await projectContext(log, {
+        fingerprint: FINGERPRINT,
+        imageInput: true,
+        images: kept,
+        ...options,
+      }),
+    )
+
+  it("gives a model that reads images each kept image, and says so of one no longer kept", async () => {
+    expect(await projectImages([asking("u1", ["a", "gone"])])).toEqual([
+      "base64 of a",
+      LEFT_OUT_IMAGE_NOTES.missing,
+    ])
+  })
+
+  it("gives a model that reads none a line in each image's place", async () => {
+    expect(await projectImages([asking("u1", ["a"])], { imageInput: false })).toEqual([
+      LEFT_OUT_IMAGE_NOTES.model,
+    ])
+  })
+
+  it("leaves out the images before a record that has the conversation go on without them", async () => {
+    const log = [
+      asking("u1", ["a"]),
+      answer("a1", [record({ state: "done", kind: "images" }, "images")], {
+        turn: { status: "failed", kind: "error", error: { message: "No images" } },
+      }),
+      answer("a2", says("I cannot see it.")),
+      asking("u2", ["b"]),
+    ]
+    expect(await projectImages(log)).toEqual([LEFT_OUT_IMAGE_NOTES.dropped, "base64 of b"])
+  })
+
+  it("leaves out the images of the turns before a cut, and keeps the turn's own", async () => {
+    const log = [
+      asking("u1", ["a"]),
+      answer("a1", says("A goliath frog.")),
+      asking("u2", ["b"]),
+      answer("a2", [...says("A cane toad."), record({ state: "done", kind: "trimmed" })]),
+    ]
+    expect(await projectImages(log)).toEqual([LEFT_OUT_IMAGE_NOTES.room, "base64 of b"])
+    expect(await projectImages(log.slice(0, 3), { cutAll: true })).toEqual([
+      LEFT_OUT_IMAGE_NOTES.room,
+      "base64 of b",
+    ])
+  })
+
+  it("gives no image of the messages a summary stands for", async () => {
+    const log = [
+      asking("u1", ["a"]),
+      answer("a1", says("A goliath frog.")),
+      asking("u2", ["b"]),
+      answer("a2", [
+        record({
+          state: "done",
+          kind: "summary",
+          summary: "The user sent a frog.",
+          keptFrom: "u2",
+        }),
+        ...says("A cane toad."),
+      ]),
+      asking("u3", ["c"]),
+    ]
+    // The first image goes with the messages the summary stands for; the
+    // question the summary was written in is given as it was asked.
+    expect(await projectImages(log)).toEqual(["base64 of b", "base64 of c"])
   })
 })

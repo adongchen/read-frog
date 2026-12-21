@@ -1,17 +1,12 @@
 import type { ChatStatus } from "ai"
 import type { ReactNode } from "react"
+import type { AnswerSegment } from "./answer-steps"
+import type { ToolCallPart } from "./call-title"
+import type { ApprovalAnswer } from "./tool-approval"
 import type { ChatErrorPayload, ChatUIMessage } from "@/utils/chat/types"
-import {
-  IconAlertCircle,
-  IconArrowDown,
-  IconCheck,
-  IconCopy,
-  IconRefresh,
-  IconSparkles,
-} from "@tabler/icons-react"
-import { isToolUIPart } from "ai"
+import { IconAlertCircle, IconArrowDown, IconRefresh } from "@tabler/icons-react"
 import { Fragment } from "react"
-import { BuiltInAiRequestId, useCopyFeedback } from "@/components/built-in-ai-request-id"
+import { BuiltInAiRequestId } from "@/components/built-in-ai-request-id"
 import { Alert, AlertDescription } from "@/components/ui/base-ui/alert"
 import { Bubble, BubbleContent } from "@/components/ui/base-ui/bubble"
 import { Button } from "@/components/ui/base-ui/button"
@@ -24,93 +19,51 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/base-ui/message-scroller"
-import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/base-ui/trace"
 import { getMessageText } from "@/utils/chat/page-context"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
+import { answerSegments, stoppedByUser } from "./answer-steps"
+import { CardAnswer, CardRunBubble } from "./card-message"
+import { MessageImages } from "./chat-images"
 import { ChatMarkdown } from "./chat-markdown"
+import { CopyAnswerButton } from "./copy-answer-button"
 import {
   CompactionMarker,
-  PageChip,
-  ReasoningTrace,
-  SelectionQuote,
-  ToolTrace,
+  MessageContext,
+  StepGroup,
+  StoppedNote,
+  ThinkingLine,
 } from "./message-parts"
+import { ToolApprovalCard } from "./tool-approval"
 
+/** Your message: what went with it, above it on the right, then your words in a bubble. */
 function UserMessage({ message }: { message: ChatUIMessage }) {
   const text = getMessageText(message)
+  const images = message.parts.flatMap((part) => (part.type === "data-image" ? [part.data] : []))
+  const find = <Type extends ChatUIMessage["parts"][number]["type"]>(type: Type) =>
+    message.parts.find(
+      (part): part is Extract<ChatUIMessage["parts"][number], { type: Type }> => part.type === type,
+    )
+  const cardRun = find("data-cardRun")
   return (
     <Message align="end">
-      <MessageContent>
-        {message.parts.map((part, index) =>
-          part.type === "data-selection" ? (
-            // oxlint-disable-next-line react/no-array-index-key -- a message's parts never reorder
-            <SelectionQuote key={index} selection={part.data} />
-          ) : null,
-        )}
+      <MessageContent className="gap-1.5">
+        <MessageContext
+          page={find("data-page")?.data}
+          highlights={find("data-highlights")?.data}
+          selection={find("data-selection")?.data}
+        />
+        <MessageImages images={images} />
         {text && (
-          <Bubble variant="muted" align="end">
-            <BubbleContent className="rounded-lg text-base whitespace-pre-wrap">
+          <Bubble variant="muted" align="end" className="max-w-[85%]">
+            <BubbleContent className="rounded-lg px-3 py-2 text-base leading-relaxed whitespace-pre-wrap">
               {text}
             </BubbleContent>
           </Bubble>
         )}
-        {message.parts.map((part, index) =>
-          // oxlint-disable-next-line react/no-array-index-key -- a message's parts never reorder
-          part.type === "data-page" ? <PageChip key={index} page={part.data} /> : null,
-        )}
+        {cardRun && <CardRunBubble run={cardRun.data} />}
       </MessageContent>
     </Message>
-  )
-}
-
-function CopyAnswerButton({ text }: { text: string }) {
-  const { copied, copy } = useCopyFeedback()
-  const label = copied ? i18n.t("action.copied") : i18n.t("action.copy")
-  return (
-    <Button
-      variant="ghost-secondary"
-      size="icon-xs"
-      aria-label={label}
-      title={label}
-      onClick={() => copy(text)}
-    >
-      {copied ? <IconCheck className="text-success" /> : <IconCopy />}
-    </Button>
-  )
-}
-
-type AnswerPart = ChatUIMessage["parts"][number]
-
-/** What an answer's part is drawn with: whether the answer is being written, and the part's place in it. */
-interface AnswerPartProps<Part> {
-  part: Part
-  live: boolean
-  message: ChatUIMessage
-}
-
-/**
- * How each kind of part of an answer is drawn, a tool call apart: its kind is
- * named after its tool. A kind without a row is not drawn: a step's start,
- * and whatever a later version keeps that this one does not know.
- */
-const ANSWER_PART_VIEWS: {
-  [Type in AnswerPart["type"]]?: (
-    props: AnswerPartProps<Extract<AnswerPart, { type: Type }>>,
-  ) => ReactNode
-} = {
-  text: ({ part }) => (part.text.trim() ? <ChatMarkdown text={part.text} /> : null),
-  reasoning: ({ part, live }) => <ReasoningTrace part={part} live={live} />,
-  "data-compaction": ({ part, message }) =>
-    // Every cut is told of in the same words, so an answer says it once.
-    part.data.kind === "trimmed" && part !== firstCutOf(message) ? null : (
-      <CompactionMarker data={part.data} />
-    ),
-}
-
-function firstCutOf(message: ChatUIMessage): AnswerPart | undefined {
-  return message.parts.find(
-    (part) => part.type === "data-compaction" && part.data.kind === "trimmed",
   )
 }
 
@@ -118,34 +71,62 @@ function AssistantMessage({
   message,
   live,
   onRegenerate,
+  onAnswer,
 }: {
   message: ChatUIMessage
   /** Whether this answer is the one being written. */
   live: boolean
   /** Set on the last answer, once it is over. */
   onRegenerate?: () => void
+  /** Set on the last answer while its calls wait for the user and nothing runs. */
+  onAnswer?: (calls: ToolCallPart[], answer: ApprovalAnswer) => void
 }) {
   const text = getMessageText(message)
+  const segments = answerSegments(message, live)
+  const waiting = segments.some((segment) => segment.kind === "approval")
+
+  const view = (segment: AnswerSegment): ReactNode => {
+    switch (segment.kind) {
+      case "steps":
+        return <StepGroup rows={segment.rows} live={segment.live} />
+      case "text":
+        return (
+          <ChatMarkdown
+            text={segment.part.text}
+            writing={live && segment.part.state === "streaming"}
+          />
+        )
+      case "approval":
+        return (
+          <ToolApprovalCard
+            calls={segment.calls}
+            onAnswer={onAnswer && ((answer) => onAnswer(segment.calls, answer))}
+          />
+        )
+      case "card":
+        return <CardAnswer card={segment.part.data} />
+      case "compaction":
+        return <CompactionMarker data={segment.part.data} />
+      default:
+        return null
+    }
+  }
+
   return (
     <Message>
-      <MessageContent>
-        {message.parts.map((part, index) => {
-          if (isToolUIPart(part)) {
-            return <ToolTrace key={part.toolCallId} part={part} live={live} />
-          }
-          const view = ANSWER_PART_VIEWS[part.type] as
-            | ((props: AnswerPartProps<AnswerPart>) => ReactNode)
-            | undefined
-          // oxlint-disable-next-line react/no-array-index-key -- an answer's parts only grow at the end
-          return view ? <Fragment key={index}>{view({ part, live, message })}</Fragment> : null
-        })}
-        {!live && (text || onRegenerate) && (
-          <MessageFooter className="-ml-1 gap-0.5 px-0">
+      <MessageContent className="gap-3">
+        {segments.map((segment) => (
+          <Fragment key={segment.key}>{view(segment)}</Fragment>
+        ))}
+        {stoppedByUser(message) && <StoppedNote />}
+        {!live && !waiting && (text || onRegenerate) && (
+          // Pulled left, so the first icon starts on the text's edge.
+          <MessageFooter className="-ml-1.5 gap-0.5 px-0">
             {text && <CopyAnswerButton text={text} />}
             {onRegenerate && (
               <Button
                 variant="ghost-secondary"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={i18n.t("action.regenerate")}
                 title={i18n.t("action.regenerate")}
                 onClick={onRegenerate}
@@ -154,7 +135,9 @@ function AssistantMessage({
               </Button>
             )}
             {message.metadata?.model && (
-              <span className="ml-1 truncate font-normal">{message.metadata.model}</span>
+              <span className="ml-1 truncate text-sm leading-normal font-normal">
+                {message.metadata.model}
+              </span>
             )}
           </MessageFooter>
         )}
@@ -163,22 +146,31 @@ function AssistantMessage({
   )
 }
 
+/**
+ * How a turn that did not end well says so: red border and icon, the words in
+ * the text's colour, a filled button for the way on and outlined ones for the
+ * rest. 12px inside and 8px after the icon, so the words start where a card's do.
+ */
 function TurnFailure({
   failure,
   onRetry,
+  onRetryWithoutImages,
   onNewChat,
 }: {
   failure: ChatErrorPayload
   /** Missing where trying again would only fail the same way. */
   onRetry?: () => void
+  /** Offered when the model could not take the images it was sent. */
+  onRetryWithoutImages?: () => void
   onNewChat?: () => void
 }) {
   const { action, builtInAiRequestId } = failure
   return (
-    <Alert variant="destructive">
+    <Alert variant="destructive" className="px-3 py-2.5 has-[>svg]:gap-x-2">
       <IconAlertCircle className="size-4" />
-      <AlertDescription className="col-start-2">
-        {failure.message}
+      {/* Lines as long as they come: balanced, two lines leave half the box empty. */}
+      <AlertDescription className="col-start-2 text-pretty">
+        <div className="leading-normal">{failure.message}</div>
         {builtInAiRequestId && (
           <BuiltInAiRequestId requestId={builtInAiRequestId} className="mt-1.5" />
         )}
@@ -189,6 +181,11 @@ function TurnFailure({
               onClick={() => void sendMessage("openPage", { url: action.url, active: true })}
             >
               {action.label}
+            </Button>
+          )}
+          {failure.imagesRefused && onRetryWithoutImages && (
+            <Button size="sm" onClick={onRetryWithoutImages}>
+              {i18n.t("sidePanel.chat.images.retryWithout")}
             </Button>
           )}
           {onRetry && (
@@ -225,7 +222,9 @@ function isBlank(message: ChatUIMessage): boolean {
     !message.parts.some((part) =>
       part.type === "data-compaction"
         ? // As `CompactionMarker` draws them once the answer is over.
-          part.data.kind === "trimmed" || part.data.kind === "summary"
+          part.data.kind === "trimmed" ||
+          part.data.kind === "summary" ||
+          part.data.kind === "images"
         : part.type !== "step-start",
     )
   )
@@ -236,15 +235,19 @@ export function ChatMessages({
   status,
   failure,
   onRetry,
+  onRetryWithoutImages,
   onNewChat,
   onRegenerate,
+  onAnswer,
 }: {
   messages: ChatUIMessage[]
   status: ChatStatus
   failure: ChatErrorPayload | null
   onRetry?: () => void
+  onRetryWithoutImages?: () => void
   onNewChat?: () => void
   onRegenerate: () => void
+  onAnswer: (calls: ToolCallPart[], answer: ApprovalAnswer) => void
 }) {
   const busy = status === "submitted" || status === "streaming"
   const last = messages.at(-1)
@@ -255,7 +258,10 @@ export function ChatMessages({
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
       <MessageScroller className="min-h-0 flex-1">
         <MessageScrollerViewport>
-          <MessageScrollerContent className="mx-auto w-full max-w-[640px] gap-5 px-4 pt-1 pb-4">
+          {/* Each item clips what it paints to its own box (content-visibility:
+              auto), so half of the 16px gutter is inside the items: room for
+              the answer footer, pulled out to the text's edge. */}
+          <MessageScrollerContent className="mx-auto w-full max-w-[640px] gap-6 px-2 pt-2 pb-6 *:px-2">
             {messages.map((message, index) => {
               const isLast = index === messages.length - 1
               const live = busy && isLast
@@ -273,6 +279,7 @@ export function ChatMessages({
                       message={message}
                       live={live}
                       onRegenerate={isLast && !busy && !failure ? onRegenerate : undefined}
+                      onAnswer={isLast && !busy ? onAnswer : undefined}
                     />
                   )}
                 </MessageScrollerItem>
@@ -280,19 +287,17 @@ export function ChatMessages({
             })}
             {waiting && (
               <MessageScrollerItem>
-                <Trace>
-                  <TraceLine status="running">
-                    <TraceIcon>
-                      <IconSparkles />
-                    </TraceIcon>
-                    <TraceTitle>{i18n.t("thinking.label")}</TraceTitle>
-                  </TraceLine>
-                </Trace>
+                <ThinkingLine />
               </MessageScrollerItem>
             )}
             {failure && !busy && (
               <MessageScrollerItem>
-                <TurnFailure failure={failure} onRetry={onRetry} onNewChat={onNewChat} />
+                <TurnFailure
+                  failure={failure}
+                  onRetry={onRetry}
+                  onRetryWithoutImages={onRetryWithoutImages}
+                  onNewChat={onNewChat}
+                />
               </MessageScrollerItem>
             )}
           </MessageScrollerContent>

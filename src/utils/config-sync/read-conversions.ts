@@ -1,5 +1,6 @@
 import type { SyncJson } from "./format"
 import { REPLACEMENTS as V149_REPLACEMENTS } from "@/utils/config/migration-scripts/v148-to-v149"
+import { spreadReasoningLevel } from "@/utils/config/migration-scripts/v152-to-v153"
 
 /**
  * How a value another device wrote in an older way is read now, as upgrading
@@ -8,7 +9,9 @@ import { REPLACEMENTS as V149_REPLACEMENTS } from "@/utils/config/migration-scri
  * one here, so that what the cloud holds reads the way the migrated config
  * does. Both the records a pull brings and the base the device compares its
  * config with go through it first, so a value only the migration changed is
- * never taken for one the user changed, and never pushed.
+ * never taken for one the user changed, and never pushed. A device
+ * migration's conversion (`deviceMigration`) is the exception: it applies only
+ * at the first count of the changes after the update.
  *
  * See `src/utils/config/migration-scripts/SYNC.md` for when a migration needs one.
  */
@@ -24,6 +27,14 @@ export interface ReadConversion {
    * whenever it was written).
    */
   releasedAt?: number
+  /**
+   * For a migration that moved a value by something only the device knows (SYNC.md, rule 3): its
+   * name, unique among the conversions. Such a conversion never applies as the value is read. It
+   * tells what this device's migration made of the cloud's value only in the first count of the
+   * changes on a build that has it (`ConfigSyncState.knownDeviceMigrations`), so the device takes
+   * the cloud's value back rather than sending its own. A value that differs later is the user's.
+   */
+  deviceMigration?: string
   /**
    * The value as this build reads it; undefined for no value. `record` is the
    * record as the cloud has it, every field as written, with this build's
@@ -92,6 +103,24 @@ export const READ_CONVERSIONS: readonly ReadConversion[] = [
     field: "model",
     convert: (value, record) => moveOffRemovedModel(value, record, V149_REPLACEMENTS),
   },
+  // v152-to-v153: a Built-in AI model's one reasoning level became one per use of
+  // the model. No releasedAt: a level an older build writes means that level for
+  // every use whenever it was written.
+  {
+    kind: "builtin_ai_model",
+    field: "reasoning",
+    convert: (value) => (typeof value === "string" ? spreadReasoningLevel(value) : value),
+  },
+  // v154-to-v155: "panel" became "translate" where the side panel's beta was off, a switch each
+  // device keeps to itself. A "panel" in the cloud is a pick the user made, and a device whose
+  // migration replaced it takes it back.
+  {
+    kind: "setting",
+    field: "value",
+    deviceMigration: "v155-frog-click",
+    convert: (value, record) =>
+      record.id === "floatingButton.clickAction" && value === "panel" ? "translate" : value,
+  },
 ]
 
 // A provider's model read the way a migration that moves it off removed models rewrites it:
@@ -141,17 +170,28 @@ interface ConvertibleRecord extends ConvertedRecord {
  * build's migrations made of the value on a device that had it. A value the
  * user chose after a migration's release is still theirs, but a device whose
  * migration replaced it did not choose otherwise, so it takes the user's
- * value back rather than pushing its own.
+ * value back rather than pushing its own. Of the conversions with a
+ * `deviceMigration`, only those named in `deviceMigrations` apply, and only
+ * then.
  */
 export function readRecordData(
   record: ConvertibleRecord,
   conversions: readonly ReadConversion[] = READ_CONVERSIONS,
-  { asMigrated = false }: { asMigrated?: boolean } = {},
+  {
+    asMigrated = false,
+    deviceMigrations,
+  }: { asMigrated?: boolean; deviceMigrations?: ReadonlySet<string> } = {},
 ): Record<string, SyncJson> {
   let data: Record<string, SyncJson> = record.data
   const seen = record.defaults ? { ...record.defaults, ...record.data } : record.data
   for (const conversion of conversions) {
     if (conversion.kind !== record.kind || !Object.hasOwn(data, conversion.field)) continue
+    if (
+      conversion.deviceMigration !== undefined &&
+      !(asMigrated && deviceMigrations?.has(conversion.deviceMigration))
+    ) {
+      continue
+    }
     if (conversion.releasedAt !== undefined && !asMigrated) {
       const changedAt = Date.parse(record.fieldTimes[conversion.field] ?? "")
       // A value with no time of its own counts as from before.
@@ -170,4 +210,9 @@ export function readRecordData(
     }
   }
   return data
+}
+
+/** The names of the conversions' device migrations (`ReadConversion.deviceMigration`). */
+export function deviceMigrationNames(conversions: readonly ReadConversion[]): string[] {
+  return conversions.flatMap((conversion) => conversion.deviceMigration ?? [])
 }

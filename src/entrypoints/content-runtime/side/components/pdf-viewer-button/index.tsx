@@ -11,6 +11,7 @@ import { env } from "@/env"
 import { useIsFullscreen } from "@/hooks/use-is-fullscreen"
 import { configAtom } from "@/utils/atoms/config"
 import { i18n } from "@/utils/i18n"
+import { CLEAR_OF_IN_PAGE_PANEL } from "@/utils/in-page-panel"
 import { cn } from "@/utils/styles/utils"
 import { shadowWrapper } from "../../main"
 import { handOffThisPdf, isBrowserPdfViewer, openInReader } from "./hand-off"
@@ -68,7 +69,8 @@ function FailureMessage({ reason }: { reason: PdfReadFailure }) {
  * "Open in Read Frog", over the browser's own PDF viewer: the extension can't
  * reach into that viewer, so the button hands the PDF to the website's reader,
  * where the selection toolbar works. Its × hides it until the page reloads;
- * the PDF options page turns it off.
+ * the File Translation options page turns it off, and so does simple mode
+ * with File Translation.
  */
 export default function PdfViewerButton() {
   const config = useAtomValue(configAtom)
@@ -77,7 +79,13 @@ export default function PdfViewerButton() {
   const [isOpening, setIsOpening] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  if (!config.pdf.viewerButton || isHidden || isFullscreen || !isBrowserPdfViewer()) {
+  if (
+    !config.fileTranslation.enabled ||
+    !config.pdf.viewerButton ||
+    isHidden ||
+    isFullscreen ||
+    !isBrowserPdfViewer()
+  ) {
     return null
   }
 
@@ -116,7 +124,10 @@ export default function PdfViewerButton() {
         "group fixed right-6 z-2147483647 print:hidden",
         isOpening && "cursor-progress",
       )}
-      style={{ top: getPdfViewerButtonTop(navigator.userAgent) }}
+      style={{
+        top: getPdfViewerButtonTop(navigator.userAgent),
+        marginRight: CLEAR_OF_IN_PAGE_PANEL,
+      }}
     >
       {/* What the reader offers, under the button on hover or focus; not while it opens. */}
       <Tooltip disabled={isOpening}>

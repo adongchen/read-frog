@@ -11,7 +11,6 @@ import { i18n } from "@/utils/i18n"
 import { ensureAiSubtitlesAccess } from "@/utils/subtitles/ai/access-guard"
 import { showAiSubtitlesWallToast } from "@/utils/subtitles/toast"
 import { subtitlesSidebarOpenAtom, subtitlesStore } from "../atoms"
-import { countSubtitleUse } from "../position-experiment/stats"
 import { createOperationGeneration } from "./operation-generation"
 
 type SubtitlesToggleSource = "manual" | "auto" | "shortcut"
@@ -38,7 +37,7 @@ export class SubtitlesStartRequests {
   private readonly getScheduler: SubtitlesStartRequestsDeps["getScheduler"]
   private readonly subtitlesSwitch: SubtitlesStartRequestsDeps["subtitlesSwitch"]
   private firstPlayStartAbortController: AbortController | null = null
-  // AI requests still in their access and live checks, before the switch starts the load.
+  // AI requests still in their access, live and private checks, before the switch starts the load.
   private pendingAiRequestChecks = 0
   // Moves on whenever the reader turns subtitles off, which drops an AI request still in its checks.
   private readonly turnOffGeneration = createOperationGeneration()
@@ -91,11 +90,7 @@ export class SubtitlesStartRequests {
 
   toggleSubtitlesWithSource(enabled: boolean, source: SubtitlesToggleSource) {
     if (source !== "auto") this.cancelFirstPlayStart()
-    if (!enabled) {
-      this.turnOffGeneration.next()
-      // Only the reader turns subtitles off; an automatic start never does.
-      countSubtitleUse("turned_off")
-    }
+    if (!enabled) this.turnOffGeneration.next()
     this.subtitlesSwitch.handleToggleSubtitles(enabled, {
       analyticsContext: enabled
         ? createFeatureUsageContext(
@@ -117,10 +112,20 @@ export class SubtitlesStartRequests {
     this.pendingAiRequestChecks++
     try {
       if (!(await ensureAiSubtitlesAccess())) return
-      if (await this.config.isLiveContent?.()) {
+      // Asked side by side, so a player that never answers costs one wait, not two.
+      const [live, privateVideo] = await Promise.all([
+        this.config.isLiveContent?.(),
+        this.config.isPrivateVideo?.(),
+      ])
+      if (live) {
         showAiSubtitlesWallToast(
           this.config.liveContentMessage?.() ?? i18n.t("subtitles.errors.aiLiveReplayUnsupported"),
         )
+        return
+      }
+      // The server can't open a private video, and the job would fail only after minutes.
+      if (privateVideo) {
+        showAiSubtitlesWallToast(i18n.t("subtitles.errors.aiPrivateVideoUnsupported"))
         return
       }
     } finally {

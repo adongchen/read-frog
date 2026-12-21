@@ -8,7 +8,7 @@ import { configAtom, configFieldsAtomMap } from "@/utils/atoms/config"
 import { difficultWordsTab } from "@/utils/difficult-words/tab-state"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
-import { formatHotkey, formatHotkeyParts } from "@/utils/os"
+import { formatHotkeyParts } from "@/utils/os"
 import FloatingButton from ".."
 
 const toastAddMock = vi.fn<(...args: any[]) => any>()
@@ -33,10 +33,7 @@ vi.mock("@/utils/atoms/config", async () => {
   const { DEFAULT_CONFIG } = await import("@/utils/constants/config")
   const mockConfigAtom = atom<Config>({
     ...DEFAULT_CONFIG,
-    betaExperience: {
-      ...DEFAULT_CONFIG.betaExperience,
-      sidePanel: true,
-    },
+    sidePanel: { ...DEFAULT_CONFIG.sidePanel, enabled: true },
     floatingButton: {
       enabled: true,
       visible: true,
@@ -99,15 +96,14 @@ vi.mock("@/components/ui/base-ui/toast", () => ({
   },
 }))
 
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 beforeAll(() => {
   vi.stubEnv("BROWSER", "chrome")
-
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-
   vi.stubGlobal("ResizeObserver", ResizeObserverMock)
 })
 
@@ -123,9 +119,9 @@ afterEach(() => {
   setViewport(1024, 768)
 })
 
-/** What the button asked the background to do; reading the side panel's keys is not an action. */
+/** What the button asked the background to do. */
 function actionMessages() {
-  return vi.mocked(sendMessage).mock.calls.filter(([type]) => type !== "getSidePanelCommands")
+  return vi.mocked(sendMessage).mock.calls
 }
 
 /** The test setup's `t` returns the bare key; this spells out the place in the hint. */
@@ -153,18 +149,16 @@ function setViewport(width: number, height: number) {
 
 function renderFloatingButton(
   floatingButtonOverrides: Partial<FloatingButtonConfig> = {},
-  options: { sidePanelBetaEnabled?: boolean; toolkitBetaEnabled?: boolean } = {},
+  options: { sidePanelOn?: boolean; sidePanelShortcut?: string } = {},
 ) {
   const store = createStore()
   const currentConfig = store.get(configAtom)
   store.set(configAtom, {
     ...currentConfig,
-    betaExperience: {
-      ...currentConfig.betaExperience,
-      ...(options.sidePanelBetaEnabled !== undefined && {
-        sidePanel: options.sidePanelBetaEnabled,
-      }),
-      ...(options.toolkitBetaEnabled !== undefined && { toolkit: options.toolkitBetaEnabled }),
+    sidePanel: {
+      ...currentConfig.sidePanel,
+      ...(options.sidePanelOn !== undefined && { enabled: options.sidePanelOn }),
+      ...(options.sidePanelShortcut !== undefined && { shortcut: options.sidePanelShortcut }),
     },
   })
   void store.set(configFieldsAtomMap.floatingButton, floatingButtonOverrides)
@@ -464,14 +458,17 @@ describe("floatingButton controls", () => {
       clientY: 500,
     })
 
-    expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel", undefined)
+    expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel")
   })
 
-  // A config brought over from another browser can say "panel".
-  it("translates on a panel click in Safari, which has no side panel", () => {
-    vi.stubEnv("BROWSER", "safari")
+  // A config brought over from another device can say "panel".
+  it("translates on a panel click on a phone, which has no side panel", () => {
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0",
+    })
     onTestFinished(() => {
-      vi.stubEnv("BROWSER", "chrome")
+      vi.unstubAllGlobals()
+      vi.stubGlobal("ResizeObserver", ResizeObserverMock)
     })
     vi.useFakeTimers()
     renderFloatingButton({ clickAction: "panel" })
@@ -498,12 +495,12 @@ describe("floatingButton controls", () => {
       "tryToSetEnablePageTranslationOnContentScript",
       expect.objectContaining({ enabled: true }),
     )
-    expect(sendMessage).not.toHaveBeenCalledWith("toggleSidePanel", undefined)
+    expect(sendMessage).not.toHaveBeenCalledWith("toggleSidePanel")
   })
 
-  it("translates on a panel click while the side panel beta feature is off", () => {
+  it("translates on a panel click while simple mode has the side panel off", () => {
     vi.useFakeTimers()
-    renderFloatingButton({ clickAction: "panel" }, { sidePanelBetaEnabled: false })
+    renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: false })
 
     const mainButton = getMainButton()
 
@@ -527,8 +524,52 @@ describe("floatingButton controls", () => {
       "tryToSetEnablePageTranslationOnContentScript",
       expect.objectContaining({ enabled: true }),
     )
-    expect(sendMessage).not.toHaveBeenCalledWith("toggleSidePanel", undefined)
+    expect(sendMessage).not.toHaveBeenCalledWith("toggleSidePanel")
   })
+
+  function clickFrog() {
+    const mainButton = getMainButton()
+    fireEvent.pointerDown(mainButton, {
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      clientX: 900,
+      clientY: 500,
+    })
+    fireEvent.pointerUp(mainButton, {
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      clientX: 900,
+      clientY: 500,
+    })
+    return mainButton
+  }
+
+  const cannotOpenToast = (anchor: HTMLElement) => ({
+    id: "side-panel-cannot-open",
+    positionerProps: { anchor, side: "left", sideOffset: 8 },
+    type: "info",
+    title: "options.floatingButton.sidePanelCannotOpen",
+  })
+
+  it.each(["toggle-failed", "missing-tab"])(
+    "says the panel can't open where it would not (%s), and does nothing else",
+    async (reason) => {
+      vi.mocked(sendMessage).mockImplementation((async (type: string) =>
+        type === "toggleSidePanel" ? { ok: false, reason } : undefined) as any)
+      renderFloatingButton({ clickAction: "panel" })
+
+      const mainButton = clickFrog()
+
+      expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel")
+      await waitFor(() => expect(toastAddMock).toHaveBeenCalledWith(cannotOpenToast(mainButton)))
+      expect(sendMessage).not.toHaveBeenCalledWith(
+        "tryToSetEnablePageTranslationOnContentScript",
+        expect.anything(),
+      )
+    },
+  )
 
   it("leaves the difficult-words button out for an account it is not open to", () => {
     difficultWordsAccessMock.data = "denied"
@@ -565,133 +606,6 @@ describe("floatingButton controls", () => {
     expect(setEnabled).toHaveBeenCalledWith(false, "floating_button")
   })
 
-  it("shows a Firefox sidebar help link when the browser requires an extension user action", async () => {
-    vi.useFakeTimers()
-    vi.mocked(sendMessage).mockResolvedValue({
-      ok: false,
-      reason: "requires-extension-user-action",
-    })
-    renderFloatingButton({ clickAction: "panel" })
-
-    const mainButton = getMainButton()
-
-    fireEvent.pointerDown(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-    vi.advanceTimersByTime(349)
-    fireEvent.pointerUp(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    expect(toastAddMock).toHaveBeenCalledWith({
-      id: "firefox-sidebar-user-action",
-      positionerProps: {
-        anchor: mainButton,
-        side: "left",
-        sideOffset: 8,
-      },
-      type: "info",
-      title: expect.anything(),
-    })
-
-    const toastContent = toastAddMock.mock.calls[0]?.[0]?.title
-    expect(toastContent).toBeDefined()
-    render(<>{toastContent}</>)
-
-    expect(screen.getByText("sidePanel.firefoxUserActionHint")).toBeInTheDocument()
-    const link = screen.getByRole("link", { name: "sidePanel.firefoxUserActionHelpText" })
-    expect(link).toHaveAttribute("href", "sidePanel.firefoxUserActionHelpUrl")
-    expect(link).toHaveAttribute("target", "_blank")
-    expect(link).toHaveAttribute("rel", "noopener noreferrer")
-  })
-
-  it("names the side panel's keys in the Firefox sidebar help", async () => {
-    const spy = vi
-      .spyOn(i18n, "t")
-      .mockImplementation((key: string, substitutions?: unknown[]) =>
-        substitutions ? `${key}: ${substitutions.join(" | ")}` : key,
-      )
-    onTestFinished(() => spy.mockRestore())
-    vi.mocked(sendMessage).mockImplementation((async (type: string) =>
-      type === "getSidePanelCommands"
-        ? [{ name: "open-side-panel", shortcut: "Alt+Shift+S" }]
-        : { ok: false, reason: "requires-extension-user-action" }) as any)
-    renderFloatingButton({ clickAction: "panel" })
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith("getSidePanelCommands", undefined))
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
-
-    const mainButton = getMainButton()
-    const pointer = { pointerId: 1, pointerType: "mouse", button: 0, clientX: 900, clientY: 500 }
-    fireEvent.pointerDown(mainButton, pointer)
-    fireEvent.pointerUp(mainButton, pointer)
-    await waitFor(() => expect(toastAddMock).toHaveBeenCalled())
-
-    render(<>{toastAddMock.mock.calls[0]?.[0]?.title}</>)
-    expect(
-      screen.getByText(`sidePanel.firefoxUserActionShortcutHint: ${formatHotkey("Alt+Shift+S")}`, {
-        exact: false,
-      }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole("link", { name: "sidePanel.firefoxUserActionHelpText" }),
-    ).toBeInTheDocument()
-  })
-
-  it("places Firefox sidebar help to the right of a left-side floating button", async () => {
-    vi.useFakeTimers()
-    vi.mocked(sendMessage).mockResolvedValue({
-      ok: false,
-      reason: "requires-extension-user-action",
-    })
-    renderFloatingButton({ clickAction: "panel", side: "left" })
-
-    const mainButton = getMainButton()
-
-    fireEvent.pointerDown(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 20,
-      clientY: 500,
-    })
-    vi.advanceTimersByTime(349)
-    fireEvent.pointerUp(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 20,
-      clientY: 500,
-    })
-
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    expect(toastAddMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        positionerProps: {
-          anchor: mainButton,
-          side: "right",
-          sideOffset: 8,
-        },
-      }),
-    )
-  })
-
   it("keeps translate as a normal click action", () => {
     vi.useFakeTimers()
     renderFloatingButton({ clickAction: "translate" })
@@ -723,8 +637,6 @@ describe("floatingButton controls", () => {
   it("says page translation is off, with a way to its switch, when a click is set to translate the page", () => {
     vi.useFakeTimers()
     const { store } = renderFloatingButton({ clickAction: "translate" })
-    const translateLabel = "options.floatingButton.tooltips.togglePageTranslation"
-    expect(screen.getByRole("button", { name: translateLabel })).toBeInTheDocument()
 
     act(() => {
       const config = store.get(configAtom)
@@ -733,8 +645,6 @@ describe("floatingButton controls", () => {
         pageTranslation: { ...config.pageTranslation, enabled: false },
       })
     })
-    // Its own translate control goes with page translation.
-    expect(screen.queryByRole("button", { name: translateLabel })).toBeNull()
 
     const mainButton = getMainButton()
     fireEvent.pointerDown(mainButton, {
@@ -782,8 +692,9 @@ describe("floatingButton controls", () => {
     renderFloatingButton()
 
     const mainButton = getMainButton()
-    // Translate, close, lock and settings; difficult words is not open to this account.
-    expect(screen.getAllByRole("button")).toHaveLength(4)
+    // Translate, the toolkit, close, lock and settings; difficult words is not open to this
+    // account.
+    expect(screen.getAllByRole("button")).toHaveLength(5)
 
     fireEvent.pointerDown(mainButton, {
       pointerId: 1,
@@ -1033,12 +944,6 @@ describe("toolkit", () => {
     return within(panel).getByText(name).closest("li")!
   }
 
-  function answerSidePanelCommands(shortcut: string) {
-    vi.mocked(sendMessage).mockImplementation(async (type: string) =>
-      type === "getSidePanelCommands" ? [{ name: "open-side-panel", shortcut }] : undefined,
-    )
-  }
-
   async function openTooltip(name: string) {
     fireEvent.focus(screen.getByRole("button", { name }))
     let popup: HTMLElement | null = null
@@ -1054,64 +959,39 @@ describe("toolkit", () => {
   }
 
   it("shows the side panel's keys after its label", async () => {
-    answerSidePanelCommands("Alt+Shift+S")
     renderFloatingButton(
       { clickAction: "translate" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
+      { sidePanelOn: true, sidePanelShortcut: "Alt+Shift+K" },
     )
 
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith("getSidePanelCommands", undefined))
     await waitFor(async () =>
-      expect(keyCaps(await openTooltip(SIDE_PANEL))).toEqual(formatHotkeyParts("Alt+Shift+S")),
+      expect(keyCaps(await openTooltip(SIDE_PANEL))).toEqual(formatHotkeyParts("Alt+Shift+K")),
     )
   })
 
-  it("shows the browser's own text for keys it can't read", async () => {
-    answerSidePanelCommands("Alt+Umschalttaste+S")
-    renderFloatingButton(
-      { clickAction: "translate" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+  it("shows no keys after its label once the user cleared them", async () => {
+    renderFloatingButton({ clickAction: "translate" }, { sidePanelOn: true, sidePanelShortcut: "" })
 
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith("getSidePanelCommands", undefined))
-    await waitFor(async () =>
-      expect(keyCaps(await openTooltip(SIDE_PANEL))).toEqual(["Alt+Umschalttaste+S"]),
-    )
+    expect(keyCaps(await openTooltip(SIDE_PANEL))).toEqual([])
   })
 
   it("keeps keys out of the translate button's tooltip", async () => {
-    answerSidePanelCommands("Alt+Shift+S")
-    renderFloatingButton(
-      { clickAction: "panel" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
 
     const popup = await openTooltip(TRANSLATE)
 
     expect(keyCaps(popup)).toEqual([])
   })
 
-  it("does not ask for the side panel's keys while its beta is off", () => {
-    answerSidePanelCommands("Alt+Shift+S")
-    renderFloatingButton({ clickAction: "translate" }, { sidePanelBetaEnabled: false })
+  it("has a toolkit button above the frog with nothing turned on", () => {
+    renderFloatingButton()
 
-    expect(sendMessage).not.toHaveBeenCalledWith("getSidePanelCommands", undefined)
-  })
-
-  it("has no toolkit button while its beta is off, and keeps the buttons from before it", () => {
-    renderFloatingButton({ clickAction: "translate" }, { toolkitBetaEnabled: false })
-
-    expect(screen.queryByRole("button", { name: TOOLKIT })).toBeNull()
-    expect(screen.queryByRole("button", { name: SIDE_PANEL })).toBeNull()
-    expect(screen.getByRole("button", { name: TRANSLATE })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: TOOLKIT })).toBeInTheDocument()
   })
 
   it("puts the side panel first and leaves out what a click on the frog already does", () => {
     difficultWordsAccessMock.data = "allowed"
-    renderFloatingButton(
-      { clickAction: "translate" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    renderFloatingButton({ clickAction: "translate" }, { sidePanelOn: true })
 
     const sidePanelButton = screen.getByRole("button", { name: SIDE_PANEL })
     const difficultWordsButton = screen.getByRole("button", { name: "difficultWords.scanTooltip" })
@@ -1127,14 +1007,11 @@ describe("toolkit", () => {
     ).toBeTruthy()
 
     fireEvent.click(sidePanelButton)
-    expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel", undefined)
+    expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel")
   })
 
   it("leaves the side panel out where the frog opens it, and shows translate instead", () => {
-    renderFloatingButton(
-      { clickAction: "panel" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
 
     expect(screen.queryByRole("button", { name: SIDE_PANEL })).toBeNull()
     expect(screen.getByRole("button", { name: TRANSLATE })).toBeInTheDocument()
@@ -1142,10 +1019,7 @@ describe("toolkit", () => {
 
   it("runs a tool from its row, and its pin takes the button off the page and back", () => {
     difficultWordsAccessMock.data = "allowed"
-    const { store } = renderFloatingButton(
-      { clickAction: "panel" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    const { store } = renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
 
     let panel = openToolkit()
     fireEvent.click(
@@ -1177,10 +1051,7 @@ describe("toolkit", () => {
   })
 
   it("sets what a click on the frog does, and the tools follow", async () => {
-    const { store } = renderFloatingButton(
-      { clickAction: "translate" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    const { store } = renderFloatingButton({ clickAction: "translate" }, { sidePanelOn: true })
 
     const panel = openToolkit()
     fireEvent.click(
@@ -1200,7 +1071,7 @@ describe("toolkit", () => {
   })
 
   it("leaves the frog click out where the frog can only translate", () => {
-    renderFloatingButton({}, { sidePanelBetaEnabled: false, toolkitBetaEnabled: true })
+    renderFloatingButton({}, { sidePanelOn: false })
 
     const panel = openToolkit()
     expect(
@@ -1210,28 +1081,8 @@ describe("toolkit", () => {
     ).toBeNull()
   })
 
-  it("closes the panel and folds the column when the Toolkit beta goes off", () => {
-    const { store } = renderFloatingButton({ locked: false }, { toolkitBetaEnabled: true })
-    const setToolkitBeta = (toolkit: boolean) => {
-      const config = store.get(configAtom)
-      store.set(configAtom, { ...config, betaExperience: { ...config.betaExperience, toolkit } })
-    }
-    fireEvent.mouseEnter(getMainButton())
-    openToolkit()
-    const container = screen.getByTestId("floating-button-container")
-    expect(container).toHaveClass("pointer-events-auto")
-
-    act(() => setToolkitBeta(false))
-    expect(screen.queryByRole("dialog", { name: TOOLKIT })).toBeNull()
-    expect(container).toHaveClass("pointer-events-none")
-    expect(getMainButton()).toHaveClass("opacity-60")
-
-    act(() => setToolkitBeta(true))
-    expect(screen.queryByRole("dialog", { name: TOOLKIT })).toBeNull()
-  })
-
   it("does not open the panel by itself when the floating button comes back", () => {
-    const { store } = renderFloatingButton({}, { toolkitBetaEnabled: true })
+    const { store } = renderFloatingButton()
     openToolkit()
 
     act(() => {
@@ -1266,10 +1117,7 @@ describe("toolkit", () => {
 
   it("cancels a keyboard reorder on Escape and keeps the panel open", async () => {
     difficultWordsAccessMock.data = "allowed"
-    const { store } = renderFloatingButton(
-      { clickAction: "translate" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    const { store } = renderFloatingButton({ clickAction: "translate" }, { sidePanelOn: true })
     const panel = openToolkit()
     const grip = await startKeyboardDrag(
       panel,
@@ -1287,10 +1135,7 @@ describe("toolkit", () => {
 
   it("does not run a tool clicked during a keyboard reorder, and closes once it ends", async () => {
     difficultWordsAccessMock.data = "allowed"
-    renderFloatingButton(
-      { clickAction: "panel" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
     const panel = openToolkit()
     const grip = await startKeyboardDrag(
       panel,
@@ -1308,10 +1153,7 @@ describe("toolkit", () => {
 
   it("still closes and runs tools after a flick of a row's grip", async () => {
     difficultWordsAccessMock.data = "allowed"
-    const { store } = renderFloatingButton(
-      { clickAction: "panel" },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
-    )
+    const { store } = renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
     const panel = openToolkit()
     const grip = within(
       rowOf(panel, "options.floatingButton.toolkit.tools.difficultWords"),
@@ -1340,7 +1182,7 @@ describe("toolkit", () => {
     difficultWordsAccessMock.data = "allowed"
     const { store } = renderFloatingButton(
       { clickAction: "translate", side: "right", position: 0.5 },
-      { sidePanelBetaEnabled: true, toolkitBetaEnabled: true },
+      { sidePanelOn: true },
     )
     const panel = openToolkit()
     await startKeyboardDrag(panel, "options.floatingButton.toolkit.tools.difficultWords")
@@ -1362,7 +1204,7 @@ describe("toolkit", () => {
   })
 
   it("spells out the lock and switches it", () => {
-    const { store } = renderFloatingButton({ locked: false }, { toolkitBetaEnabled: true })
+    const { store } = renderFloatingButton({ locked: false })
 
     const panel = openToolkit()
     const lockSwitch = within(panel).getByRole("switch")

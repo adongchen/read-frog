@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router"
 import { AnimatedIcon } from "@/components/icons/animated/animated-icon"
-import { messageCircle } from "@/components/icons/animated/defs"
+import { lifebuoy } from "@/components/icons/animated/defs"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/base-ui/sidebar"
 import { i18n } from "@/utils/i18n"
 import { GiftNavItem } from "./gift-nav-item"
+import { getPageTitleKey } from "./nav-items"
 import { SurveyNavItem } from "./survey-nav-item"
 
 export function ProductNav() {
@@ -27,10 +28,10 @@ export function ProductNav() {
             <SidebarMenuButton
               render={<Link to="/help-and-community" />}
               isActive={pathname === "/help-and-community"}
-              tooltip={i18n.t("options.helpAndCommunity.title")}
+              tooltip={i18n.t(getPageTitleKey("/help-and-community"))}
             >
-              <AnimatedIcon icon={messageCircle} />
-              <span>{i18n.t("options.helpAndCommunity.title")}</span>
+              <AnimatedIcon icon={lifebuoy} />
+              <span>{i18n.t(getPageTitleKey("/help-and-community"))}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
 

@@ -12,6 +12,7 @@ import { SubtitlesSettingsPanel } from "./subtitles-settings-panel"
 import { isMenuInControls } from "./subtitles-settings-panel/menu-placement"
 import { useSubtitlesUI } from "./subtitles-ui-context"
 import { SubtitlesView } from "./subtitles-view"
+import { useAiSubtitlesWaitMessage } from "./use-ai-subtitles-wait-message"
 import { useSubtitlesCustomCSS } from "./use-subtitles-custom-css"
 
 export function SubtitlesContainer() {
@@ -19,6 +20,7 @@ export function SubtitlesContainer() {
   const showState = useAtomValue(subtitlesShowStateAtom)
   const showContent = useAtomValue(subtitlesShowContentAtom)
   const { embedded } = useSubtitlesUI()
+  const aiWaitMessage = useAiSubtitlesWaitMessage(showState === "loading")
   // Portals into this host rather than the docked toast host, which hangs off
   // document.body: this one lives inside the player, so an anchored toast can
   // reach its trigger and survives the player going fullscreen.
@@ -37,7 +39,7 @@ export function SubtitlesContainer() {
             </StaticSubtitleOverlayProvider>
             <StateMessage
               state={showState}
-              message={stateData?.message}
+              message={aiWaitMessage ?? stateData?.message}
               requestId={stateData?.requestId}
             />
           </>

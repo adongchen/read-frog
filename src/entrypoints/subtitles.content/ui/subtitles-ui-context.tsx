@@ -13,6 +13,8 @@ interface SubtitlesUIContextValue {
   platform: SubtitlesPlatform
   toggleSubtitles: (enabled: boolean) => void
   requestAiSubtitles: () => Promise<void>
+  isLiveContent: () => Promise<boolean>
+  isPrivateVideo: () => Promise<boolean>
   supportsAiSubtitles: boolean
   supportsSidebar: boolean
   generateVideoSummary: (config: Config, videoId?: string | null) => Promise<string | null>
@@ -25,8 +27,6 @@ interface SubtitlesUIContextValue {
   downloadTranslatedSubtitles: () => Promise<void>
   resegmentCurrentSubtitles: () => Promise<void>
   controlsConfig?: ControlsConfig
-  /** Whether the subtitle-position experiment covers these subtitles. */
-  subtitlePositionExperiment?: boolean
   embedded?: boolean
   openBelow?: boolean
   containerShrinkRatio?: (container: HTMLElement) => number | null
@@ -56,6 +56,8 @@ export function SubtitlesProviders({
       platform: adapter.platform,
       toggleSubtitles: adapter.toggleSubtitlesManually,
       requestAiSubtitles: adapter.requestAiSubtitles,
+      isLiveContent: adapter.isLiveContent,
+      isPrivateVideo: adapter.isPrivateVideo,
       supportsAiSubtitles: adapter.supportsAiSubtitles,
       supportsSidebar: adapter.supportsSidebar,
       generateVideoSummary: adapter.generateVideoSummary,
@@ -68,7 +70,6 @@ export function SubtitlesProviders({
       downloadTranslatedSubtitles: adapter.downloadTranslatedSubtitles,
       resegmentCurrentSubtitles: adapter.resegmentCurrentSubtitles,
       controlsConfig: adapter.getControlsConfig(),
-      subtitlePositionExperiment: adapter.subtitlePositionExperiment,
       embedded: adapter.embedded,
       openBelow,
       containerShrinkRatio: adapter.containerShrinkRatio,
