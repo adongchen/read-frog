@@ -15,6 +15,8 @@ describe("StaticSubtitleOverlayProvider", () => {
     platform: "youtube" as const,
     toggleSubtitles: () => {},
     requestAiSubtitles: async () => {},
+    isLiveContent: async () => false,
+    isPrivateVideo: async () => false,
     supportsAiSubtitles: false,
     supportsSidebar: false,
     generateVideoSummary: async () => null,

@@ -13,14 +13,10 @@ vi.mock("../../atoms", async () => {
     }),
     subtitlesShowContentAtom: atom(true),
     subtitlesShowStateAtom: atom("error"),
+    aiSubtitlesWaitAtom: atom(null),
   }
 })
 vi.mock("../../learning/word-lookup-card", () => ({ WordLookupCard: () => null }))
-// Upstream runs its position experiment in the container; it reads atoms this
-// file's mock does not carry, and it is not what this seam guards.
-vi.mock("../../position-experiment/use-subtitle-position-experiment", () => ({
-  useSubtitlePositionExperiment: () => {},
-}))
 vi.mock("../custom-subtitles-provider", () => ({
   StaticSubtitleOverlayProvider: ({ children }: { children?: ReactNode }) => (
     <div data-testid="static-subtitle-overlay-provider">{children}</div>
@@ -32,7 +28,9 @@ vi.mock("../state-message", () => ({
   ),
 }))
 vi.mock("../subtitles-settings-panel", () => ({ SubtitlesSettingsPanel: () => null }))
-vi.mock("../subtitles-ui-context", () => ({ useSubtitlesUI: () => ({ embedded: false }) }))
+vi.mock("../subtitles-ui-context", () => ({
+  useSubtitlesUI: () => ({ embedded: false, getVideoElement: () => null }),
+}))
 vi.mock("../subtitles-view", () => ({
   SubtitlesView: () => <div data-testid="subtitles-view" />,
 }))
