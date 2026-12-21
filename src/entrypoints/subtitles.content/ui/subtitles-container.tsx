@@ -5,7 +5,6 @@ import { ShadowWrapperContext } from "@/utils/react-shadow-host/create-shadow-ho
 import { subtitlesAnchoredToastManager } from "@/utils/subtitles/toast"
 import { subtitlesDisplayAtom, subtitlesShowContentAtom, subtitlesShowStateAtom } from "../atoms"
 import { WordLookupCard } from "../learning/word-lookup-card"
-import { StaticSubtitleOverlayProvider } from "./custom-subtitles-provider"
 import { StateMessage } from "./state-message"
 import { SubtitlesSettingsPanel } from "./subtitles-settings-panel"
 import { isMenuInControls } from "./subtitles-settings-panel/menu-placement"
@@ -32,9 +31,7 @@ export function SubtitlesContainer() {
       <div className="absolute inset-0 z-10 overflow-visible">
         {isVisible && (
           <>
-            <StaticSubtitleOverlayProvider>
-              <SubtitlesView showContent={showContent} />
-            </StaticSubtitleOverlayProvider>
+            <SubtitlesView showContent={showContent} />
             <StateMessage
               state={showState}
               message={aiWaitMessage ?? stateData?.message}
