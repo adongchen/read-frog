@@ -42,6 +42,8 @@ Keep personal customizations isolated to reduce conflicts when syncing upstream 
    - Keep upstream source files as close to original as possible.
    - When overriding upstream behavior, use the upstream file as a lightweight mount point/adapter (e.g., `optimizer.ts` delegates to `pipeline-optimizer.ts` while preserving original author implementations).
    - Keep custom constants, patterns, and types inside custom files rather than polluting upstream shared tables (e.g., keep `src/utils/constants/subtitles.ts` untouched).
+   - This is a **single-user personal fork**: when upstream adds a native setting or switch that covers a fork feature, retire the duplicate fork code rather than overriding upstream defaults across upstream files (toggle the setting once in the UI instead).
+   - **Never bump `CONFIG_SCHEMA_VERSION`, add `src/utils/config/migration-scripts/v*-to-v*.ts`, or modify `src/utils/config-sync/setting-defaults.ts`** on `custom`. Sequential schema versions belong to upstream; claiming one collides on the next sync, causes installed browsers to skip upstream's real migration permanently, and breaks config export/rollback (`ConfigVersionTooNewError`). Store fork-only state in isolated storage keys per `docs/adr/0001-decoupled-storage-for-fork-customizations.md`. When upstream skills (such as `migration-scripts`) conflict with fork isolation rules, `AGENTS.md`, `docs/adr/`, and `.agents/skills/sync-upstream/SKILL.md` take precedence.
 
 2. **Upstream Sync Protocol**:
    - Start with a clean working tree. If there are uncommitted changes, preserve them and defer branch switching until they are handled.

@@ -21,11 +21,13 @@ This skill defines the exact procedure for syncing `main` (pure upstream mirror)
 3. **Never use shallow clones (`--depth=1`)** — always work in a full clone (e.g., `/home/trae/repos/read-frog`) so `git merge` has complete history and `node_modules` stays warm.
 4. **Strict serial validation & explicit timeouts**:
    - `pnpm type-check` (`oxlint --type-aware`) peaks around **4.2 GB RAM**; never run it concurrently with `pnpm test` or other heavy builds on 10 GB no-swap cloud VMs.
-   - `SKIP_FREE_API=true pnpm test` takes ~5 minutes (~300s) on 5-vCPU cloud VMs — always set command timeout to **>= 600 seconds (10 minutes)**.
-   - After `pnpm type-check` and `SKIP_FREE_API=true pnpm test` have **both explicitly passed**, use `HUSKY=0 git push ...` so Husky's pre-push hook does not redundantly re-run the 5-minute test suite.
+   - Run `SKIP_FREE_API=true pnpm test -- --maxWorkers=4` (bounding workers avoids the 5s timeout flake in `search-items-coverage.test.tsx` under full parallelism) and set command timeout to **>= 600 seconds (10 minutes)**.
+   - After `pnpm type-check` and `SKIP_FREE_API=true pnpm test -- --maxWorkers=4` have **both explicitly passed**, use `HUSKY=0 git push ...` so Husky's pre-push hook does not redundantly re-run the test suite.
    - Ignore pnpm 12's non-blocking `Packages awaiting approval (... skills)` notice; it does not affect build outputs.
 5. **Never pollute `custom` with broken or unapproved merges** — always work on an isolated branch `sync/<tag>`.
-6. **File cleanliness** — remove any temporary scratch files before committing or finishing.
+6. **Never claim upstream schema versions or override upstream defaults** — this is a **single-user personal fork**. Never bump `CONFIG_SCHEMA_VERSION`, add `src/utils/config/migration-scripts/v*-to-v*.ts`, or alter `src/utils/config-sync/setting-defaults.ts` (upstream skills like `migration-scripts` apply to upstream development, not fork customizations; use isolated storage keys per `docs/adr/0001-decoupled-storage-for-fork-customizations.md`).
+7. **Keep sync PRs scoped to syncing** — if an upstream release introduces a native switch/feature that supersedes a fork customization, finish the sync cleanly first and propose retiring the duplicate fork code in the PR summary/message rather than bundling invasive default/schema changes. When retiring fork code, prefer deleting fork files without modifying upstream defaults.
+8. **File cleanliness** — remove any temporary scratch files before committing or finishing.
 
 ---
 
@@ -93,7 +95,7 @@ Inspect `git status --short` and conflicted hunks (`git diff --name-only --diff-
 2. Audit the **Custom Seams Checklist** below against `git diff --name-only origin/custom..HEAD`.
 3. Run validation **strictly serially**:
    - `pnpm type-check`
-   - `SKIP_FREE_API=true pnpm test` (timeout `>= 600s`)
+   - `SKIP_FREE_API=true pnpm test -- --maxWorkers=4` (timeout `>= 600s`)
 4. **If checks pass with 0 manual code fixes needed**:
    - Commit: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
    - Fast-forward `custom` and push (triggers `build-custom-release.yml` automatically):
@@ -116,7 +118,7 @@ Qualifies as **minor** ONLY when conflicts are mechanical and preserve existing 
 1. Resolve conflicts preserving **both** upstream improvements and all personal customizations (check the Custom Seams Checklist).
 2. Run `pnpm install`, `WXT_SKIP_ENV_VALIDATION=true pnpm wxt prepare`, then **serially**:
    - `pnpm type-check`
-   - `SKIP_FREE_API=true pnpm test` (timeout `>= 600s`)
+   - `SKIP_FREE_API=true pnpm test -- --maxWorkers=4` (timeout `>= 600s`)
 3. **Stop-loss rule**: maximum **2 fix rounds**. If `type-check` or `test` still fails after 2 rounds, escalate immediately to **Tier 3**.
 4. **When all checks pass**:
    - Commit on `sync/${LATEST_TAG}`: `git commit -m "chore(upstream): merge upstream ${LATEST_TAG}"`
