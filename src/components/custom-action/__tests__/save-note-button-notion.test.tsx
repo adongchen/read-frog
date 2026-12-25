@@ -2,6 +2,7 @@
 import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { createStore, Provider } from "jotai"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
@@ -44,13 +45,15 @@ function renderButton(panelAction: SelectionToolbarCustomAction = action) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <SaveNoteButton
-        action={panelAction}
-        failed={false}
-        isRunning={false}
-        result={{ term: "ephemeral" }}
-        surface="selection_toolbar"
-      />
+      <Provider store={createStore()}>
+        <SaveNoteButton
+          action={panelAction}
+          failed={false}
+          isRunning={false}
+          result={{ term: "ephemeral" }}
+          surface="selection_toolbar"
+        />
+      </Provider>
     </QueryClientProvider>,
   )
 }

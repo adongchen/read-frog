@@ -2755,6 +2755,8 @@ connectedApps:
       savedMany: "已保存 $1 条到 Notion"
       openNote: "打开笔记"
       failed: "保存到 Notion 失败"
+      partlySaved: "已存 $1 条到 Notion，$2 条未保存"
+      retryUnsaved: "补存未存（$1 条）"
       setupRequired: "先连接 Notion"
       goConnect: "去连接 Notion"
       noResponse: "扩展后台没有响应。"

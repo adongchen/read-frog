@@ -2892,6 +2892,8 @@ connectedApps:
       savedMany: "Saved $1 notes to Notion"
       openNote: "Open note"
       failed: "Couldn't save to Notion"
+      partlySaved: "$1 saved to Notion, $2 not saved"
+      retryUnsaved: "Retry unsaved ($1)"
       setupRequired: "Connect Notion first"
       goConnect: "Connect Notion"
       noResponse: "The extension's background didn't answer."

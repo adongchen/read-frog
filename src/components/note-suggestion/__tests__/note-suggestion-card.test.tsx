@@ -373,6 +373,59 @@ describe("NoteSuggestionCard", () => {
     ).toBeDisabled()
   })
 
+  it("does not lock the card on a partial Notion save and marks saved after retrying only the rest", async () => {
+    mocks.sendMessage.mockReset()
+    let attempt = 0
+    mocks.sendMessage.mockImplementation(async (type: string) => {
+      if (type === "getNotionConnectionState") {
+        return { connected: true, databaseName: "Read-Frog-Notes" }
+      }
+      if (type !== "saveNotionNote") return undefined
+      attempt++
+      return attempt === 2
+        ? { ok: false, message: "rate limited" }
+        : { ok: true, url: `https://www.notion.so/page-${attempt}` }
+    })
+    const action = createAction({ saveDestination: "notion" })
+    const store = createStoreWithAction(action)
+    renderCard(store, action, [
+      { Term: "ephemeral", Definition: "lasting a very short time" },
+      { Term: "transient", Definition: "not permanent" },
+    ])
+
+    clickSave()
+
+    await waitFor(() =>
+      expect(mocks.toastAdd).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "warning",
+          title: "connectedApps.toast.notion.partlySaved",
+        }),
+      ),
+    )
+    // Partial failure must not report the card as saved or lock it.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: i18n.t("noteSuggestion.save") })).toBeEnabled(),
+    )
+    expect(
+      screen.queryByRole("button", { name: i18n.t("noteSuggestion.savedTo.notion") }),
+    ).not.toBeInTheDocument()
+
+    const partial = mocks.toastAdd.mock.calls.at(-1)?.[0] as {
+      actionProps: { children: string; onClick: () => void }
+    }
+    expect(partial.actionProps.children).toBe("connectedApps.toast.notion.retryUnsaved")
+    partial.actionProps.onClick()
+
+    expect(
+      await screen.findByRole("button", { name: i18n.t("noteSuggestion.savedTo.notion") }),
+    ).toBeDisabled()
+    const sentTerms = mocks.sendMessage.mock.calls
+      .filter(([type]) => type === "saveNotionNote")
+      .map(([, payload]) => (payload as { result: { Term: string } }).result.Term)
+    expect(sentTerms).toEqual(["ephemeral", "transient", "transient"])
+  })
+
   // The hub passes one that says no while the card is out of sight, and a new one once it is in
   // sight.
   it("counts itself shown when markShownOnce agrees, asking again when it changes", () => {

@@ -119,9 +119,14 @@ export function useSaveNote() {
 
   const save = async (request: SaveNoteRequest): Promise<SaveToNotebaseOutcome> => {
     const { destination: requested, onRetried: _onRetried, ...notebaseRequest } = request
-    const destination = requested ?? getEffectiveSaveDestination(readConnected(), request.action)
-    // Notion keeps its connection outside the config, so its requests never
-    // fall back here: the caller names it, or the action's own default does.
+    // getEffectiveSaveDestination cannot read Notion's out-of-config connection
+    // and maps a Notion default to notebase; keep Notion here and let notion.save
+    // report setup_required rather than writing to Notebase.
+    const destination =
+      requested ??
+      (request.action.saveDestination === "notion"
+        ? "notion"
+        : getEffectiveSaveDestination(readConnected(), request.action))
     if (destination === "notion") return notion.save(request)
     return destination === "notebase"
       ? notebase.save(notebaseRequest)

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { atom, useAtomValue, useSetAtom } from "jotai"
+import { useCallback, useEffect } from "react"
 import { sendMessage } from "@/utils/message"
 
 export interface NotionConnectionState {
@@ -6,7 +7,19 @@ export interface NotionConnectionState {
   databaseName: string | null
 }
 
+interface NotionConnectionCache {
+  state: NotionConnectionState | null
+  inFlight: boolean
+  seq: number
+}
+
 const DISCONNECTED: NotionConnectionState = { connected: false, databaseName: null }
+
+const notionConnectionCacheAtom = atom<NotionConnectionCache>({
+  state: null,
+  inFlight: false,
+  seq: 0,
+})
 
 async function readConnectionState(): Promise<NotionConnectionState> {
   try {
@@ -16,29 +29,37 @@ async function readConnectionState(): Promise<NotionConnectionState> {
   }
 }
 
+const loadNotionConnectionAtom = atom(null, (get, set, force: boolean) => {
+  const cache = get(notionConnectionCacheAtom)
+  if (cache.inFlight && !force) return
+  const seq = cache.seq + 1
+  set(notionConnectionCacheAtom, { ...cache, inFlight: true, seq })
+  void readConnectionState().then((state) => {
+    // A forced refresh after connecting supersedes any read still in flight.
+    if (get(notionConnectionCacheAtom).seq !== seq) return
+    set(notionConnectionCacheAtom, { state, inFlight: false, seq })
+  })
+})
+
 /**
  * Whether Notion is connected, asked of the background so the token stays
- * there. `connected` is undefined until the first answer.
+ * there, shared per Jotai store. `connected` is undefined until the first
+ * answer; `refresh()` updates every subscriber at once.
  */
 export function useNotionConnection() {
-  const [state, setState] = useState<NotionConnectionState | null>(null)
+  const { state } = useAtomValue(notionConnectionCacheAtom)
+  const load = useSetAtom(loadNotionConnectionAtom)
 
   useEffect(() => {
-    let active = true
-    void readConnectionState().then((next) => {
-      if (active) setState(next)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
+    load(false)
+  }, [load])
 
   return {
     connected: state === null ? undefined : state.connected,
     databaseName: state?.databaseName ?? null,
     loaded: state !== null,
-    refresh: () => {
-      void readConnectionState().then(setState)
-    },
+    refresh: useCallback(() => {
+      load(true)
+    }, [load]),
   }
 }
