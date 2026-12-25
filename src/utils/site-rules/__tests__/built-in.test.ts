@@ -202,15 +202,21 @@ describe("built-in site rules", () => {
       // +1 selector each: the linkedin rule forces `.update-components-actor__meta-link`
       // (an inline <a> wrapping name + degree + headline) to a block node, so the post
       // actor block stops collapsing into one 16px paragraph. See the dedicated test below.
-      forceBlockNodeSelectors: { rules: 48, selectorStrings: 76 },
+      // zendesk's one selector is node-only, so the style family stays one rule behind.
+      forceBlockNodeSelectors: { rules: 49, selectorStrings: 77 },
       forceBlockStyleSelectors: { rules: 48, selectorStrings: 76 },
       forceInlineStyleSelectors: { rules: 26, selectorStrings: 45 },
-      forceInlineNodeSelectors: { rules: 0, selectorStrings: 0 },
+      // The arxiv and ar5iv rules keep a table header broken over lines in one paragraph,
+      // and the gimp rule the product name in the front page banner.
+      forceInlineNodeSelectors: { rules: 3, selectorStrings: 3 },
     })
   })
 
   it("duplicates every migrated force-block selector into node and style channels", () => {
     for (const rule of RAW_BUILT_IN_SITE_RULES) {
+      // Never migrated: the style half would put the translation of a one-line
+      // message on a line of its own.
+      if (rule.id === "zendesk") continue
       for (const suffix of FORCE_SELECTOR_SUFFIXES) {
         const nodeKey = `forceBlockNodeSelectors${suffix}`
         const styleKey = `forceBlockStyleSelectors${suffix}`
