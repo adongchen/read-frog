@@ -1,13 +1,14 @@
 import type { ReactNode } from "react"
 // @vitest-environment jsdom
 import type { SidePanelToolRequest } from "../../tools"
-import type { ShellConnection } from "../page"
 import type { PanelTarget } from "../types"
+import type { SelectionMenuAction } from "@/utils/context-menu"
+import type { ShellConnection } from "@/utils/in-page-frame"
 import type { InPagePanelHostInfo, InPagePanelPush } from "@/utils/in-page-panel"
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { NO_HIGHLIGHTS } from "@/utils/chat/page-state"
-import { IN_PAGE_PANEL_HELLO } from "@/utils/in-page-panel"
+import { connectToShell, IN_PAGE_FRAME_HELLO } from "@/utils/in-page-frame"
 import { sendMessage } from "@/utils/message"
 import { PanelHostContext } from "../context"
 import {
@@ -17,7 +18,7 @@ import {
   usePanelTarget,
   useRequestedTool,
 } from "../hooks"
-import { connectToShell, createPagePanelHost } from "../page"
+import { createPagePanelHost } from "../page"
 
 vi.mock("@/utils/message", () => ({
   sendMessage: vi.fn<(...args: any[]) => any>(),
@@ -46,7 +47,7 @@ function fakePort(): FakePort {
 }
 
 function sayHello(token: string, port: FakePort, source: Window | null = window.parent) {
-  const event = new MessageEvent("message", { data: { type: IN_PAGE_PANEL_HELLO, token }, source })
+  const event = new MessageEvent("message", { data: { type: IN_PAGE_FRAME_HELLO, token }, source })
   // jsdom has no MessagePort to put in the event's init.
   Object.defineProperty(event, "ports", { value: [port] })
   window.dispatchEvent(event)
@@ -77,7 +78,7 @@ describe("connectToShell", () => {
     const notTheParent = fakePort()
     const shell = fakePort()
 
-    const connection = settled(connectToShell())
+    const connection = settled(connectToShell(() => sendMessage("getInPagePanelHost")))
     sayHello("a-page-guessing", page)
     sayHello("the-token", notTheParent, null)
     await flush()
@@ -97,7 +98,7 @@ describe("connectToShell", () => {
     vi.mocked(sendMessage).mockReturnValue(new Promise((resolve) => (answer = resolve)) as never)
     const shell = fakePort()
 
-    const connection = settled(connectToShell())
+    const connection = settled(connectToShell(() => sendMessage("getInPagePanelHost")))
     sayHello("the-token", shell)
     await flush()
     expect(connection()).toBeUndefined()
@@ -119,7 +120,7 @@ describe("connectToShell", () => {
       vi.mocked(sendMessage).mockReturnValue(new Promise((resolve) => (answer = resolve)) as never)
       const shell = fakePort()
 
-      const connection = settled(connectToShell())
+      const connection = settled(connectToShell(() => sendMessage("getInPagePanelHost")))
       if (helloFirst) sayHello("the-token", shell)
       answer(null)
       await flush()
@@ -138,7 +139,10 @@ describe("the panel in a page", () => {
 
   function host() {
     const port = fakePort()
-    const panelHost = createPagePanelHost({ info, port } as unknown as ShellConnection)
+    const panelHost = createPagePanelHost({
+      info,
+      port,
+    } as unknown as ShellConnection<InPagePanelHostInfo>)
     const push = (pushed: InPagePanelPush) =>
       act(() =>
         port.onmessage?.(new MessageEvent("message", { data: { type: "push", push: pushed } })),
@@ -156,9 +160,10 @@ describe("the panel in a page", () => {
   })
 
   it("hands each hook what the shell pushes for it", () => {
-    const { push, wrapper } = host()
+    const { panelHost, push, wrapper } = host()
     const follow = vi.fn<(text: string) => void>()
     const show = vi.fn<(request: SidePanelToolRequest) => void>()
+    const handle = vi.fn<(action: SelectionMenuAction) => void>()
     renderHook(
       () => {
         usePageSelection(tab, follow)
@@ -166,12 +171,15 @@ describe("the panel in a page", () => {
       },
       { wrapper },
     )
+    panelHost.watchMenuAction(tab, handle)
 
     push({ kind: "selection", text: "aplomb" })
     push({ kind: "tool", request: { tool: "chat", via: "follow_up" } })
+    push({ kind: "menuAction", action: { kind: "readAloud", selectionText: "panache" } })
 
     expect(follow).toHaveBeenCalledExactlyOnceWith("aplomb")
     expect(show).toHaveBeenCalledExactlyOnceWith({ tool: "chat", via: "follow_up" })
+    expect(handle).toHaveBeenCalledExactlyOnceWith({ kind: "readAloud", selectionText: "panache" })
   })
 
   it("starts from the tab's page and follows it as the tab navigates, for Chat mounted later too", () => {

@@ -377,8 +377,8 @@ options:
     read:
       title: "PDF oku"
       viewerButton:
-        title: 'Tarayıcının PDF görüntüleyicisinde "Read Frog''da aç" düğmesini göster'
-        description: "Uzantı, tarayıcının yerleşik PDF görüntüleyicisinde çalışamaz. Bu düğme aynı PDF'yi Read Frog PDF okuyucuda açar."
+        title: 'Tarayıcının PDF görüntüleyicisinde "Çevir | Oku" düğmesini göster'
+        description: 'Uzantı, tarayıcının yerleşik PDF görüntüleyicisinde çalışamaz. "Çevir" aynı PDF''yi Read Frog PDF çeviriye gönderir, "Oku" ise Read Frog PDF okuyucuda açar.'
   ebooks:
     title: "E-kitaplar"
     description: "EPUB kitapları her paragrafın altında çevirisiyle okuyun. Kaldığınız yer okurken kaydedilir."
@@ -557,14 +557,12 @@ options:
         pdfTranslation: PDF çevirisi
         chat: Sohbet
     sponsorCta: Hızlı ve uygun maliyetli yapay zekâ al
-    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash %50 indirimli"
     sponsorCtaIfapi: READFROG koduyla +%10 bakiye
     setApiKeyWarning:
       message: API anahtarınızı $1 sayfasında ayarlayın
     badges:
       featureCount: $1 özellik
       sponsor: Sponsor
-      sponsorJalapenoCloud: "1$$ + %60 ek"
       sponsorIfapi: Modeller -%90
     dialog:
       title: Yeni sağlayıcı ekle
@@ -657,7 +655,7 @@ options:
         anthropic: Güvenlik ve akıl yürütme mükemmelliğiyle tanınan Claude modelleri
         xai: Gerçek zamanlı veri erişimli Grok modelleri sunan Elon Musk'ın AI şirketi
         atlascloud: DeepSeek, Kimi, Qwen, Doubao ve GLM gibi yeni modellere OpenAI uyumlu birleşik erişim platformu
-        jalapenocloud: "GLM-5.3 %40 indirimli"
+        jalapenocloud: GLM, DeepSeek, Kimi, Qwen ve MiniMax gibi modellere OpenAI uyumlu erişim platformu
         ifapi: GPT, Claude, Gemini ve daha fazlası, resmi fiyatın %10'undan başlayan fiyatlarla
         siliconflow: Çin ve uluslararası modeller için yüksek performanslı çıkarım platformu
         tensdaq: Yüksek maliyetli sabit fiyatlandırmayı ortadan kaldıran pazar odaklı fiyatlandırma ile devrimci açık artırma AI MaaS platformu
@@ -774,7 +772,7 @@ options:
       title: Yapılandırma
       cloudSync:
         title: "Otomatik bulut eşitleme"
-        description: "Ayarlarınızı, yapay zekâ eylemlerinizi ve API sağlayıcılarınızı oturum açtığınız tarayıcılar arasında eşitler. API anahtarları bu cihazda kalır ve asla yüklenmez."
+        description: "Ayarlarınızı, yapay zekâ eylemlerinizi ve API sağlayıcılarınızı oturum açtığınız tarayıcılar arasında eşitler. Sağlayıcılarınızın API anahtarları bu cihazda kalır ve asla yüklenmez."
         signInHint: "Oturum açınca kullanılabilir."
         signIn: "Oturum aç"
         upgradeTooltip: "Otomatik bulut eşitleme Pro ve üstü planlarla gelir"
@@ -874,9 +872,12 @@ options:
             moreConflicts: "Listelenmeyen $1 fark daha var. Her biri birleştirmenin kendi seçimini korur."
             confirm: Eşitle
             cancel: İptal
+      manualSyncPage:
+        title: "Manuel senkronizasyon"
+        description: "Ayarlarınızı ve sözlüklerinizi istediğiniz zaman Google Drive veya bir dosya üzerinden senkronize edin"
       manualSync:
-        title: Manuel yapılandırma senkronizasyonu
-        description: Ayarlarınızı elle içe ve dışa aktarın, sözlükleriniz de birlikte gelir
+        title: "Yapılandırma dosyası senkronizasyonu"
+        description: "Ayarlarınızı bir dosyaya dışa aktarın veya bir dosyadan içe aktarın, sözlükleriniz de birlikte gelir"
         import: İçe Aktar
         export: Dışa Aktar
         importSuccess: Yapılandırma başarıyla içe aktarıldı
@@ -892,7 +893,7 @@ options:
         glossaryCapExceeded: "O dosyada $2 sınırından $1 fazla sözlük satırı var. Hiçbir şey değişmedi."
         exportOptions:
           title: Dışa aktarma seçeneklerini seçin
-          description: Lütfen dışa aktarılan yapılandırmaya API Anahtarlarını dahil edip etmemeyi seçin. API Anahtarlarını dahil etmek hassas bilgileri sızdırabilir, bu nedenle yalnızca güvenli ortamlarda kullanılması önerilir.
+          description: Lütfen dışa aktarılan yapılandırmaya sağlayıcı API anahtarlarını dahil edip etmemeyi seçin. Sağlayıcı API anahtarlarını dahil etmek hassas bilgileri sızdırabilir, bu nedenle yalnızca güvenli ortamlarda kullanılması önerilir.
           includeAPIKeys: API anahtarlarını dahil et
           excludeAPIKeys: API anahtarlarını hariç tut
           cancel: İptal
@@ -939,10 +940,9 @@ options:
     betaExperience:
       title: Beta deneyimi
       description: Henüz kararsız olabilecek deneysel özellikleri açın
-      features:
-        cloudSync:
-          title: "Otomatik bulut eşitleme"
-          description: "Ayarlarınızı, yapay zekâ eylemlerinizi ve API sağlayıcılarınızı oturum açtığınız tarayıcılar arasında eşitler. API anahtarları bu cihazda kalır ve asla yüklenmez."
+      empty:
+        title: "Şu anda betada özellik yok"
+        description: "Yeni özellikler teste açıldığında burada görünür. Sırada ne olduğunu görmek için yol haritasına göz atın."
   shortcuts:
     title: Kısayollar
     pageDescription: Okurken çeviri, sesli okuma ve AI eylemlerini başlatan tuşları belirleyin.
@@ -1145,7 +1145,7 @@ options:
       noEnabledLlmProvider: Özel AI eylemleri oluşturmadan önce en az bir LLM sağlayıcısını etkinleştirin
       tabs:
         config: Yapılandırma
-        notebase: Notebase
+        saveTo: "Kaydetme yeri"
         hasErrors: Hatalar var
         connected: Bağlı
         needsAttention: İlgilenilmesi gerekiyor
@@ -1910,6 +1910,9 @@ options:
       title: Ses
       selectPlaceholder: Bir ses seçin
       noVoicesFound: Ses bulunamadı
+      preview: "$1 sesini dinle"
+      stopPreview: "$1 sesini durdur"
+      previewFailed: "$1 sesi çalınamadı. Tekrar dene"
       readFrog:
         title: Read Frog sesini kullan
         description: Açıkken metni Read Frog, kapalıyken Microsoft Edge sesli okuma hizmeti okur.
@@ -2284,13 +2287,18 @@ speak:
   openaiNotConfigured: OpenAI sağlayıcısı yapılandırılmadı veya etkinleştirilmedi
   openaiApiKeyNotConfigured: OpenAI API anahtarı yapılandırılmadı
 pdfViewerButton:
-  open: "Read Frog'da aç"
+  translate: "Çevir"
+  read: "Oku"
   opening: "Açılıyor…"
   hide: "Bu sayfada gizle"
   openReader: "PDF okuyucuyu aç"
+  openTranslation: "PDF çeviriyi aç"
   readerHint: "Read Frog PDF okuyucuda metin seçerek çevirebilir, Sözlük'te arayabilir, Cümle Analizi yapabilir ya da sesli okutabilirsiniz."
+  translateHint: "PDF'nin tamamını çevirin. Formüller, tablolar ve şekiller yerinde kalır, orijinalin yanında."
   failed: "Bu PDF burada okunamadı. İndirip PDF okuyucuda açın."
   tooLarge: "Bu PDF 100 MB'tan büyük. İndirip PDF okuyucuda açın."
+  translateFailed: "Bu PDF burada okunamadı. İndirip PDF çeviriye yükleyin."
+  translateTooLarge: "Bu PDF 50 MB'tan büyük, tamamı çevrilemez ama PDF okuyucuda okuyabilirsiniz."
 siteIntro:
   close: "Kapat"
   neverShow: "Gizle"
@@ -2393,9 +2401,19 @@ sourceEdit:
   cancel: İptal
 noteSuggestion:
   title: Kaydetmek isteyebilirsiniz
-  description: Notebase'inize kaydetmek istediğiniz kelimeleri seçin ve dilediğiniz zaman tekrarlayın.
+  description:
+    notebase: Notebase'inize kaydetmek istediğiniz kelimeleri seçin ve dilediğiniz zaman tekrarlayın.
+    anki: "Anki'ye kaydetmek istediğiniz kelimeleri seçin ve dilediğiniz zaman tekrarlayın."
+    maimemo: "Maimemo'ya kaydetmek istediğiniz kelimeleri seçin ve dilediğiniz zaman tekrarlayın."
   save: Kaydet
-  saved: Kaydedildi
+  savingTo:
+    notebase: "Notebase'e kaydediliyor…"
+    anki: "Anki'ye kaydediliyor…"
+    maimemo: "Maimemo'ya kaydediliyor…"
+  savedTo:
+    notebase: "Notebase'e kaydedildi"
+    anki: "Anki'ye kaydedildi"
+    maimemo: "Maimemo'ya kaydedildi"
   staleSuggestion: Bu öneri güncelliğini yitirdi
   toggleLabel: Not önerilerini göster
 thinking:
@@ -2434,6 +2452,11 @@ subtitles:
     seconds: "~$1 sn"
     minutes: "~$1 dk"
   aiSubtitlesHint: "Gelişmiş yapay zeka ses tanıma ile doğru altyazılar oluşturulur; resmi altyazı olmadığında da kullanılabilir. Oluşturulurken izlemeye devam edebilirsiniz; altyazılar hazır olunca kendiliğinden görünür."
+  noSubtitlesPrompt:
+    none: "Altyazı yok"
+    tryAi: "Altyazı yok. Yapay zekayı dene"
+    transcribe: "Yapay zeka kullan"
+    quotaUsedUp: "Yapay zeka altyazı kotası doldu"
   requestAiSubtitles: Yapay zeka altyazısı iste
   usingAiSubtitles: Yapay zeka altyazısı kullanılıyor
   settings: Altyazı ayarları
@@ -2631,3 +2654,176 @@ difficultWords:
       C1: Üslup farklarını sezerek okunan uzun, karmaşık, olgusal ve edebi metinler; alanınız dışındaki uzmanlık makaleleri ve uzun teknik talimatlar
       C2: Kullanım kılavuzları, uzmanlık makaleleri ve edebi eserler gibi yapısı ve dili karmaşık soyut metinler dahil, hemen her tür yazılı dil
       unsure: A2 olarak sayılır. Düşükten başlamak daha iyidir; fazla vurgu bildiğiniz kelimeleri işaretleyerek çabucak düzelir, çok az vurguda ise tıklanacak bir şey kalmaz.
+connectedApps:
+  names:
+    notebase: "Notebase"
+    anki: "Anki"
+    maimemo: "Maimemo"
+  saveTo:
+    anki: "Anki'ye Kaydet"
+    maimemo: "Maimemo'ya Kaydet"
+  menu:
+    label: "Bu seferlik şuraya kaydet"
+    goConnect: "Bağla"
+    goEnable: "Aç"
+    changeDefault: "Varsayılan hedefi değiştir"
+  maimemoNotepadBrief: "Read Frog'dan kaydedilen kelimeler"
+  maimemoNotepadCreated: "Maimemo'da “$1” listesi oluşturuldu"
+  maimemoNotepadLimit: "Maimemo hesabınızda daha fazla liste oluşturmaya izin vermiyor. Var olan bir listeyi seçin."
+  anki:
+    modelName: "Read Frog · $1"
+    originField: "Kaynak"
+  toast:
+    notSaved: "Kaydedilmedi."
+    retry: "Yeniden dene"
+    goSettings: "Ayarlar"
+    saveToNotebaseInstead: "Notebase'e kaydet"
+    skipUndecided: "Hiçbirini kaydetme"
+    goConfigure: "Yapılandır"
+    anki:
+      saved: "Anki'ye kaydedildi"
+      savedDeck: "Deste “$1”"
+      savedDeckCreatedModel: "Deste “$1”. İlk kayıt olduğu için “$2” not türü oluşturuldu."
+      savedUndecided: "Anki'ye kaydedildi. Bu alanları kaydedip kaydetmeyeceğinize henüz karar vermediniz"
+      partlySaved: "Anki'ye kaydedilmeyen: $1. Geri kalanı kaydedildi"
+      duplicate: "Bu kelime Anki'de zaten var"
+      unavailable: "Anki açık değil"
+      unavailableDescription: "Kaydedilmedi. Anki'yi açıp yeniden deneyin."
+      busy: "Anki meşgul"
+      busyDescription: "Kaydedilmedi. Anki eşitleme yapıyor olabilir. Birazdan yeniden deneyin."
+      notReady: "Anki henüz hazır değil"
+      notReadyDescription: "Kaydedilmedi. Anki profil seçme penceresinde ya da eşitleme yapıyor olabilir. Hazır olunca yeniden deneyin."
+      needsSetup: "Anki ayarlarının değişmesi gerekiyor"
+      notConnected: "Anki bağlı değil"
+      notConnectedDescription: "Kaydedilmedi. Önce ayarlardan Anki'yi bağlayın."
+      badKeyDescription: "Kaydedilmedi. AnkiConnect API anahtarı yanlış."
+      permissionDeniedDescription: "Kaydedilmedi. Anki, Read Frog'un bağlanmasına izin vermedi."
+      addonOutdatedDescription: "Kaydedilmedi. AnkiConnect güncel değil. Güncelleyip yeniden deneyin."
+      modelMissingDescription: "Kaydedilmedi. Anki'de “$1” not türü yok."
+      modelFieldMissingDescription: "Kaydedilmedi. “$1” not türünde “$2” alanı yok."
+      firstFieldUnmapped: "Anki'ye kaydedilmedi: alanlar eşlenmedi"
+      firstFieldUnmappedDescription: "İlk alana, “$1”, henüz hiçbir alan eşlenmedi."
+      rejected: "Anki bu notu kabul etmedi"
+      emptyFieldDescription: "İlk alanı, “$1”, boş."
+      rejectedMessage: "Kaydedilmedi. Anki'nin yanıtı: $1"
+    maimemo:
+      saved: "Maimemo'ya kaydedildi"
+      savedNotepad: "Liste “$1”"
+      duplicate: "Bu kelime Maimemo listenizde zaten var"
+      unavailable: "Şu anda Maimemo'ya kaydedilemiyor"
+      unavailableDescription: "Kaydedilmedi. Biraz sonra yeniden deneyin."
+      notConnected: "Maimemo bağlı değil"
+      notConnectedDescription: "Kaydedilmedi. Maimemo'yu ayarlardan yeniden bağlayın."
+      rejected: "Maimemo bu kelimeyi kabul etmedi"
+      forbidden: "Maimemo, Read Frog'un isteğini reddetti"
+      emptyFieldDescription: "“$1” boş."
+      rejectedMessage: "Kaydedilmedi. Maimemo'nun yanıtı: $1"
+      unknownWord: "Maimemo sözlüğünde “$1” yok"
+      notepadMissing: "“$1” listesine kaydedilemiyor"
+      notepadMissingDescription: "Kaydedilmedi. Liste silinmiş ya da şu an bağlı Maimemo hesabında olmayabilir. Ayarlardan başka bir liste seçin."
+  settings:
+    title: "Bağlı uygulamalar"
+    description: "Eylem sonuçlarını Notebase yerine başka bir kart uygulamasına kaydedin."
+    connected: "Bağlı"
+    connect: "Bağla"
+    disconnect: "Bağlantıyı kes"
+    disconnectTitle: "$1 bağlantısı kesilsin mi?"
+    disconnectDefaults: "“$1” şu anda varsayılan olarak $2 hedefine kaydediyor. Bağlantıyı kestikten sonra Notebase'e kaydeder."
+    disconnectKept: "Her eylemin ayarları korunur; yeniden bağladığınızda tekrar çalışır."
+    cancel: "İptal"
+    connectFor: "Bağlandıktan sonra “$1”, $2 hedefine kaydedebilir."
+    defaultBadge: "Varsayılan"
+    setDefault: "Varsayılan yap"
+    adjustInSaveTo: "“Kaydetme yeri” bölümünde düzenle"
+    anki:
+      notFound: "Çalışan Anki bulunamadı"
+      notRunningAt: "$1 adresinde çalışan Anki bulunamadı"
+      probing: "Bu bilgisayarda Anki aranıyor…"
+      busy: "Anki meşgul ve zamanında yanıt vermedi. Birazdan yeniden bakın"
+      retry: "Yeniden ara"
+      needs: "Bu bilgisayarda Anki açık olmalı ve AnkiConnect eklentisi kurulu olmalı."
+      stepOpen: "Bu bilgisayarda Anki'yi açın"
+      stepInstall: "Araçlar → Eklentiler → Eklenti Al, AnkiConnect'i kurmak için $1 kodunu girin"
+      stepRestart: "Anki'yi yeniden başlatın ve açık bırakın"
+      permissionDenied: "Anki, Read Frog'un bağlanmasına izin vermedi. AnkiConnect ayarlarından izin verip yeniden deneyin."
+      outdated: "AnkiConnect güncel değil. Anki'de Araçlar → Eklentiler'den güncellemeleri denetleyip yeniden deneyin"
+      refused: "AnkiConnect'in yanıtı: $1. AnkiConnect'i güncelleyip yeniden deneyin"
+      badKey: "AnkiConnect bir API anahtarı istiyor"
+      wrongKey: "AnkiConnect API anahtarı yanlış"
+      keyFromSettings: "AnkiConnect ayarlarındaki API anahtarı"
+      notDefaultAddress: "AnkiConnect olağan adreste değil mi?"
+      settingsTitle: "AnkiConnect adresi ve API anahtarı"
+      settingsDescription: "Yalnızca AnkiConnect ayarlarını değiştirdiyseniz gerekir. Anki bu ayarlarla yanıt verince kaydedilir."
+      url: "AnkiConnect adresi"
+      badUrl: "http://127.0.0.1:8765 gibi bir adres girin"
+      key: "API anahtarı (isteğe bağlı)"
+      keyPlaceholder: "Ayarlamadıysanız boş bırakın"
+      saveAndReconnect: "Kaydet ve yeniden bağlan"
+      actionsTitle: "Anki'ye kaydedebilen eylemler"
+      actionsHint: "Bir eylemi açın; Anki, kaydet düğmesinin menüsünde görünür."
+      rowSummary: "Deste “$1” · Not türü “$2”"
+      rowSummaryCreated: "Deste “$1” · Not türü “$2” (ilk kayıtta oluşturulur)"
+      fixMapping: "Alanları eşle"
+      problemFirstFieldEmpty: "“$1” alanına henüz hiçbir alan eşlenmedi; bu yüzden Anki'ye kaydedilemiyor"
+      problemNothingMapped: "Alanlar henüz eşlenmedi; bu yüzden Anki'ye kaydedilemiyor"
+      problemFieldMissing: "Not türünde “$1” alanı yok; bu yüzden Anki'ye kaydedilemiyor"
+      problemUndecided: "Anki'ye kaydedilmeyecek: $1"
+      problemUndecidedCount: "$1 alan Anki'ye kaydedilmeyecek"
+      skipUndecidedOne: "Bu alanı kaydetme"
+      skipUndecidedMany: "Bunların hiçbirini kaydetme"
+    maimemo:
+      connectHelp: "Maimemo'nun izin sayfasını yeni sekmede açar: orada Read Frog'a izin verin, sonra buraya dönün. Bağlantı Read Frog hesabınıza aittir; oturum açtığınız her tarayıcıda çalışır."
+      needsAccount: "Maimemo'yu bağlamak için Read Frog'a giriş yapmanız gerekir. Bağla'ya tıklayınca önce giriş yaparsınız."
+      disconnectEverywhere: "Read Frog'un Maimemo erişimi, bu hesapla oturum açılmış tüm tarayıcılarda geri alınır."
+      disconnectFailed: "Maimemo bağlantısı kesilemedi. Biraz sonra yeniden deneyin."
+      actionsTitle: "Maimemo'ya kaydedebilen eylemler"
+      actionsHint: "Maimemo yalnızca kelimenin kendisini saklar; diğer alanlar kaydedilmez."
+      rowSummary: "Liste “$1” · Kelime “$2” alanından"
+      pickWordField: "Bu eylemin terim alanı yok. Kelime hangi alanda?"
+      pickWordFieldPlaceholder: "Bir alan seçin"
+      problemNoWordField: "Maimemo'ya kaydetmek için kelimeyi içeren alanı seçin"
+      problemNoNotepad: "Liste seçilmedi, bu yüzden Maimemo'ya bir şey kaydedilmiyor"
+      pickNotepad: "Liste seç"
+      turnOnFailed: "Açılamadı: Maimemo'ya şu an ulaşılamıyor. Daha sonra yeniden deneyin."
+      turnOnRefused: "Açılamadı. Maimemo'nun yanıtı: $1"
+  editor:
+    defaultLabel: "Varsayılan olarak kaydet"
+    notebaseNotConnected: "Bağlı değil"
+    notebaseSummary: "$1 · $2 kaydedilir · $3 kaydedilmez"
+    notConnected: "Bağlı değil"
+    notEnabled: "Bu eylem için kapalı"
+    goConnect: "Bağla"
+    anki:
+      connectFirst: "Aşağıdaki Bağlı uygulamalar bölümünden Anki'yi bağlayın, bu eylem oraya kaydedebilsin."
+      turnOnHint: "Bu eylemin sonuçlarını Anki'ye kaydetmek için açın."
+      deck: "Deste"
+      noteType: "Not türü"
+      createNoteType: "Yeni: “$1”"
+      offline: "Anki'ye ulaşılamıyor. Başka bir deste veya not türü seçmek için Anki'yi açın."
+      fieldsHint: "Her alan Anki'de kendi alanını alır: ön yüzde ilki, arka yüzde diğerleri görünür. Alanları tek tek eşlemek için kendi not türünüzü seçin."
+      undecidedHint: "Bu alanlar henüz not türünde yok. Read Frog, Anki'deki bir not türünü asla değiştirmez: alanlarını değiştirmek, Anki'nin bir sonraki eşitlemede tüm koleksiyonu yüklemesine yol açar."
+      mappingAction: "Eylem alanı"
+      mappingAnki: "Anki'de kaydedildiği alan"
+      skip: "Kaydetme"
+      undecided: "Kararsız"
+      joinHint: "Aynı Anki alanına kaydedilen alanlar, yukarıdaki sırayla satır satır birleştirilir."
+      duplicateHint: "Anki yinelenenleri yalnızca ilk alana bakarak bulur."
+      firstFieldEmpty: "İlk alana, “$1”, henüz hiçbir alan eşlenmedi: Anki ilk alanı boş not oluşturmaz."
+    maimemo:
+      connectFirst: "Aşağıdaki Bağlı uygulamalar bölümünden Maimemo'yu bağlayın, bu eylem oraya kaydedebilsin."
+      turnOnHint: "Bu eylemin kelimelerini Maimemo'ya kaydetmek için açın."
+      notepad: "Liste"
+      createNotepad: "Yeni: “$1”"
+      wordField: "Kelimenin alanı"
+      pickWordField: "Bu eylemin terim alanı yok. Kelime hangi alanda?"
+      pickWordFieldPlaceholder: "Bir alan seçin"
+      offline: "Şu anda Maimemo'ya ulaşılamıyor."
+      notepadsRefused: "Maimemo listelerinizi vermedi. Maimemo'nun yanıtı: $1"
+      pickNotepadPlaceholder: "Bir liste seçin"
+      notepadPlaceholder: "Arayın ya da oluşturmak için bir ad yazın"
+      notepadCreatedOn: "$1 tarihinde oluşturuldu"
+      noNotepad: "Liste seçilmedi, bu yüzden Maimemo'ya bir şey kaydedilmiyor. Bir liste seçin ya da oluşturmak için bir ad yazın."
+      noNotepadSummary: "Liste seçilmedi"
+      notepadMissing: "“$1” şu an bağlı Maimemo hesabında yok. Başka bir liste seçin ya da yeni bir tane oluşturun."
+      createFailed: "Liste oluşturulamadı. Maimemo'nun yanıtı: $1"
+      wordOnly: "Maimemo yalnızca kelimenin kendisini saklar; diğer alanlar kaydedilmez."

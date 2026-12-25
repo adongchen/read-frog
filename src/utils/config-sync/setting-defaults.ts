@@ -185,6 +185,9 @@ export const SETTING_DEFAULTS: Readonly<Record<string, readonly SyncJson[]>> = {
   "chat.toolPermissions": [{}],
   "chat.webAccess": [true],
   "chat.imageInput": [{}],
+  "connectedApps.anki.connected": [false],
+  "connectedApps.anki.url": ["http://127.0.0.1:8765"],
+  "connectedApps.anki.secretKey": [null],
 }
 
 /** One mode per platform: "off" where subtitles were off before v126, as they started. */
@@ -218,7 +221,7 @@ const STARTING_VOICES: ReadonlySet<string> = new Set([
  * on a fresh install, on a model that changes too), and migrations moved
  * existing users between them.
  */
-const PROVIDER_SETTINGS: ReadonlySet<string> = new Set([
+export const PROVIDER_SETTINGS: ReadonlySet<string> = new Set([
   "pageTranslation.providerId",
   "inputTranslation.providerId",
   "videoSubtitles.providerId",

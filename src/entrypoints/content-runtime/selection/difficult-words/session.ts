@@ -143,7 +143,7 @@ export function showSignInRequiredNotice() {
 }
 
 /** The account is not in the test the feature is open to. */
-export function showRestrictedNotice() {
+function showRestrictedNotice() {
   toastManager.add({
     id: RESTRICTED_TOAST_ID,
     type: "error",
@@ -765,13 +765,17 @@ export class DifficultWordsSession {
             target: event.id,
             at: new Date().toISOString(),
           }
+          if (!this.disposed) {
+            this.takeBack(lang, lemma, undo, false, layer)
+            return
+          }
           // Marking switched off and on since: the session now never had the word.
-          const live = this.disposed ? DifficultWordsSession.live : this
+          const live = DifficultWordsSession.live
           if (!live) {
             if (undo) void sendMessage("recordDifficultWordEvents", { events: [undo] })
             return
           }
-          live.takeBack(lang, lemma, undo, live !== this, layer)
+          live.takeBack(lang, lemma, undo, true, layer)
         },
       },
     })
@@ -997,16 +1001,11 @@ export class DifficultWordsSession {
     // A section that went while the page was hidden is found gone now.
     for (const frame of this.frames.values()) frame.ping()
     if (!this.signedOut) return
-    void sendMessage("getDifficultWordsAccess", undefined)
-      .then((access) => {
-        if (this.disposed || !this.signedOut || access === "signedOut") return
+    void sendMessage("getDifficultWordsSignedIn", undefined)
+      .then((signedIn) => {
+        if (this.disposed || !this.signedOut || !signedIn) return
         this.signedOut = false
         toastManager.close(SIGNED_OUT_TOAST_ID)
-        if (access === "denied") {
-          showRestrictedNotice()
-          this.options.onRestricted()
-          return
-        }
         for (const layer of this.layers()) layer.resume()
       })
       .catch(() => {})
