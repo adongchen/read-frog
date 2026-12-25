@@ -16,7 +16,7 @@ import {
 
 type Feedback = { type: "success" | "error"; message: string }
 
-export function NotionSettings() {
+export function NotionSettings({ onConnected }: { onConnected?: () => void }) {
   const actions = useAtomValue(configFieldsAtomMap.selectionToolbar).customActions
   const [token, setToken] = useState("")
   const [showToken, setShowToken] = useState(false)
@@ -94,6 +94,7 @@ export function NotionSettings() {
         setDatabaseUrl(`https://app.notion.com/p/${outcome.databaseId.replaceAll("-", "")}`)
         setLinkedDatabase({ id: outcome.databaseId, name: outcome.databaseName })
         setExistingActionId(actionId)
+        onConnected?.()
         showFeedback("success", "连接成功")
       } else {
         showFeedback("error", outcome.message)

@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/base-ui/select"
 import { env } from "@/env"
 import { authClient } from "@/utils/auth/auth-client"
-import { BUILT_IN_DICTIONARY_ACTION_ID } from "@/utils/constants/custom-action"
 import { i18n } from "@/utils/i18n"
 import {
   classifyConnectedNotebaseOwnership,
@@ -47,7 +46,6 @@ import {
 } from "@/utils/notebase/mapping"
 import { orpc } from "@/utils/orpc/client"
 import { cn } from "@/utils/styles/utils"
-import { NotionSettings } from "../notion-settings"
 import { withForm } from "./form"
 
 type NotebaseItem = NotebaseListOutput[number]
@@ -370,8 +368,6 @@ export const NotebaseConnectionField = withForm({
             <p className="text-sm text-muted-foreground">{t("description")}</p>
           </div>
         )}
-
-        {action.id !== BUILT_IN_DICTIONARY_ACTION_ID && <NotionSettings />}
 
         {!isAuthenticated && !isSessionPending && (
           <Alert>

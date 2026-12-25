@@ -2429,15 +2429,18 @@ noteSuggestion:
     notebase: 选择要存入笔记库的词，将来随时复习
     anki: "选择要存入 Anki 的词，将来随时复习"
     maimemo: "选择要存入墨墨背单词的词，将来随时复习"
+    notion: "选择要存入 Notion 的词，将来随时复习"
   save: 保存
   savingTo:
     notebase: "正在存到笔记库…"
     anki: "正在存到 Anki…"
     maimemo: "正在存到墨墨背单词…"
+    notion: "正在存到 Notion…"
   savedTo:
     notebase: "已存到笔记库"
     anki: "已存到 Anki"
     maimemo: "已存到墨墨背单词"
+    notion: "已存到 Notion"
   staleSuggestion: 该建议已过期
   toggleLabel: 显示猜你想存
 thinking:
@@ -2683,9 +2686,11 @@ connectedApps:
     notebase: "笔记库"
     anki: "Anki"
     maimemo: "墨墨背单词"
+    notion: "Notion"
   saveTo:
     anki: "保存到 Anki"
     maimemo: "保存到墨墨背单词"
+    notion: "保存到 Notion"
   menu:
     label: "这次改存到"
     goConnect: "去连接"
@@ -2745,6 +2750,14 @@ connectedApps:
       unknownWord: "墨墨词库里没有 $1"
       notepadMissing: "云词本「$1」用不了了"
       notepadMissingDescription: "没存进去。它可能被删了，或者不在现在连接的墨墨账号里。去设置里换一本。"
+    notion:
+      saved: "已保存到 Notion"
+      savedMany: "已保存 $1 条到 Notion"
+      openNote: "打开笔记"
+      failed: "保存到 Notion 失败"
+      setupRequired: "先连接 Notion"
+      goConnect: "去连接 Notion"
+      noResponse: "扩展后台没有响应。"
   settings:
     title: "连接的应用"
     description: "把指令的结果存到别的背单词应用，而不是笔记库。"

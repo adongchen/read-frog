@@ -71,6 +71,9 @@ export function getEffectiveSaveDestination(
 ): SaveDestination {
   const destination = action.saveDestination ?? "notebase"
   if (destination === "notebase") return "notebase"
+  // Notion's connection lives outside the config, so it cannot be read here.
+  // Callers that know it use resolveSaveDestination (utils/notion/save-destination).
+  if (destination === "notion") return "notebase"
   return canSaveToConnectedApp(connected, action, destination) ? destination : "notebase"
 }
 

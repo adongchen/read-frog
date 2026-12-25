@@ -367,6 +367,12 @@ export async function saveNotionNote(input: {
 export function setupNotionNotesHandlers(): void {
   onMessage("configureNotionNotes", async (message) => configureNotionNotes(message.data))
 
+  onMessage("getNotionConnectionState", async () => {
+    const settings = await getSettings()
+    const connected = !!settings?.token && !!settings.databaseId
+    return { connected, databaseName: connected ? (settings.databaseName ?? null) : null }
+  })
+
   // ponytail: one queue is enough for manual saves; use per-action queues if throughput grows.
   let queue = Promise.resolve()
   onMessage("saveNotionNote", async (message) => {

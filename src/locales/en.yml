@@ -2566,15 +2566,18 @@ noteSuggestion:
     notebase: Choose which words to save to your Notebase and review anytime.
     anki: "Choose which words to save to Anki and review anytime."
     maimemo: "Choose which words to save to Maimemo and review anytime."
+    notion: "Choose which words to save to Notion and review anytime."
   save: Save
   savingTo:
     notebase: "Saving to Notebase…"
     anki: "Saving to Anki…"
     maimemo: "Saving to Maimemo…"
+    notion: "Saving to Notion…"
   savedTo:
     notebase: "Saved to Notebase"
     anki: "Saved to Anki"
     maimemo: "Saved to Maimemo"
+    notion: "Saved to Notion"
   staleSuggestion: This suggestion is out of date
   toggleLabel: Show note suggestions
 thinking:
@@ -2820,9 +2823,11 @@ connectedApps:
     notebase: "Notebase"
     anki: "Anki"
     maimemo: "Maimemo"
+    notion: "Notion"
   saveTo:
     anki: "Save to Anki"
     maimemo: "Save to Maimemo"
+    notion: "Save to Notion"
   menu:
     label: "Save this one to"
     goConnect: "Connect"
@@ -2882,6 +2887,14 @@ connectedApps:
       unknownWord: "Maimemo's dictionary has no “$1”"
       notepadMissing: "Can't save to the notepad “$1”"
       notepadMissingDescription: "Not saved. It may have been deleted, or it isn't in the Maimemo account connected now. Pick another in settings."
+    notion:
+      saved: "Saved to Notion"
+      savedMany: "Saved $1 notes to Notion"
+      openNote: "Open note"
+      failed: "Couldn't save to Notion"
+      setupRequired: "Connect Notion first"
+      goConnect: "Connect Notion"
+      noResponse: "The extension's background didn't answer."
   settings:
     title: "Connected apps"
     description: "Save action results to another flashcard app instead of the Notebase."

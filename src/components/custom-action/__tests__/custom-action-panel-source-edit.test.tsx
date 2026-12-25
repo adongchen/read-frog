@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import type { CustomActionRequest } from "../atoms"
 import type { Config } from "@/types/config/config"
 import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createStore, Provider } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -64,6 +65,15 @@ vi.mock("@/components/ui/selection-popover/selection-toolbar-footer-content", ()
     </div>
   ),
   SelectionToolbarProviderSelect: () => null,
+}))
+vi.mock("../custom-action-tool-button", () => ({
+  CustomActionToolButton: () => null,
+}))
+vi.mock("@/utils/message", () => ({
+  sendMessage: vi.fn<() => Promise<undefined>>(async () => undefined),
+}))
+vi.mock("@/utils/auth/auth-client", () => ({
+  authClient: { useSession: () => ({ data: null, isPending: false }) },
 }))
 vi.mock("@/components/llm-providers/use-hosted-ai-provider-options", () => ({
   useHostedAiProviderOptions: (_capability: string, providers: unknown[]) => providers,
@@ -148,12 +158,16 @@ async function renderPanel(panelAction: SelectionToolbarCustomAction = action) {
   store.set(configAtom, config)
   store.set(customActionRequestAtom, request)
   const view = render(
-    <Provider store={store}>
-      <CustomActionPanel.Root>
-        <CustomActionPanel.Body />
-        <CustomActionPanel.Footer />
-      </CustomActionPanel.Root>
-    </Provider>,
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Provider store={store}>
+        <CustomActionPanel.Root>
+          <CustomActionPanel.Body />
+          <CustomActionPanel.Footer />
+        </CustomActionPanel.Root>
+      </Provider>
+    </QueryClientProvider>,
   )
   return { ...view, store }
 }
@@ -162,10 +176,9 @@ function shownCard() {
   return JSON.parse(screen.getByTestId("card").textContent ?? "null")
 }
 
-// The fork saves to Notion instead of Notebase, so the card has no note editor
-// and no Notebase save button (see custom-action-panel-notion.test.tsx). What
-// remains of this upstream file is the card's source-text fix, which the footer
-// still feeds into Regenerate.
+// The card's source-text fix, which the footer still feeds into Regenerate.
+// The footer's save button and note editor are upstream's; the tests here only
+// cover the selected text.
 describe("fixing the selected text", () => {
   beforeEach(() => {
     mocks.execution.error = null
