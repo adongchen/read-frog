@@ -10,6 +10,8 @@ account:
   grantAccess: Grant access
   grantAccessHint: Needs access to readfrog.app
   grantAccessError: Failed to grant access. Please try again.
+  checkFailed: "Couldn't check your sign-in"
+  checkFailedRetry: Retry
 dataTypes:
   string: Text
   number: Number
@@ -122,12 +124,10 @@ sidePanel:
       attachPage: "Attach this page"
       detachPage: "Don't attach this page"
       detachSelection: "Don't attach the selection"
-      highlightsOne: "$1 highlighted word"
-      highlightsOther: "$1 highlighted words"
-      wordsOne: "$1 word"
-      wordsOther: "$1 words"
+      highlightsOne: "$1 highlight"
+      highlightsOther: "$1 highlights"
       goesWithMessage: "Goes with your message"
-      detachHighlights: "Don't attach the highlighted words"
+      detachHighlights: "Don't attach the highlights"
       detachHighlight: "Don't attach “$1”"
     webAccess:
       label: "Web access"

@@ -10,6 +10,8 @@ account:
   grantAccess: 액세스 허용
   grantAccessHint: readfrog.app 액세스 권한이 필요합니다
   grantAccessError: 액세스 허용에 실패했습니다. 다시 시도해 주세요.
+  checkFailed: 로그인 상태를 확인할 수 없습니다
+  checkFailedRetry: 다시 시도
 dataTypes:
   string: 텍스트
   number: 숫자
@@ -122,12 +124,10 @@ sidePanel:
       attachPage: "이 페이지 첨부"
       detachPage: "이 페이지 첨부 안 함"
       detachSelection: "선택한 텍스트 첨부 안 함"
-      highlightsOne: "주석 단 단어 $1개"
-      highlightsOther: "주석 단 단어 $1개"
-      wordsOne: "단어 $1개"
-      wordsOther: "단어 $1개"
+      highlightsOne: "주석 $1개"
+      highlightsOther: "주석 $1개"
       goesWithMessage: "메시지와 함께 보냄"
-      detachHighlights: "주석 단 단어 첨부 안 함"
+      detachHighlights: "주석 첨부 안 함"
       detachHighlight: "“$1” 첨부 안 함"
     webAccess:
       label: "웹 액세스"

@@ -10,6 +10,8 @@ account:
   grantAccess: アクセスを許可
   grantAccessHint: readfrog.app へのアクセスが必要です
   grantAccessError: アクセスの許可に失敗しました。もう一度お試しください。
+  checkFailed: ログイン状態を確認できません
+  checkFailedRetry: 再試行
 dataTypes:
   string: テキスト
   number: 数値
@@ -122,12 +124,10 @@ sidePanel:
       attachPage: "このページを添付"
       detachPage: "このページを添付しない"
       detachSelection: "選択したテキストを添付しない"
-      highlightsOne: "注釈した単語 $1 件"
-      highlightsOther: "注釈した単語 $1 件"
-      wordsOne: "$1 語"
-      wordsOther: "$1 語"
+      highlightsOne: "注釈 $1 件"
+      highlightsOther: "注釈 $1 件"
       goesWithMessage: "メッセージと一緒に送信"
-      detachHighlights: "注釈した単語を添付しない"
+      detachHighlights: "注釈を添付しない"
       detachHighlight: "「$1」を添付しない"
     webAccess:
       label: "ウェブアクセス"
