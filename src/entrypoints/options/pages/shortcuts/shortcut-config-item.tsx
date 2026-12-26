@@ -10,7 +10,6 @@ import { i18n } from "@/utils/i18n"
 import { formatHotkey } from "@/utils/os"
 import { ConfigItem } from "../../components/config-item"
 import { buildTurnOnLink } from "../advanced/simple-mode/links"
-import { useIsDifficultWordsOpen } from "../difficult-words/access"
 import { findShortcutOwner, getShortcutBindings } from "./shortcut-bindings"
 import { ShortcutTitle } from "./shortcut-title"
 
@@ -49,7 +48,7 @@ export function ShortcutConfigItem({
   onDoubleClickTriggerChange?: (enabled: boolean) => void
 }) {
   const config = useAtomValue(configAtom)
-  const bindings = getShortcutBindings(config, { difficultWords: useIsDifficultWordsOpen() })
+  const bindings = getShortcutBindings(config)
   const clash = findShortcutOwner(bindings, id, shortcut)
 
   return (

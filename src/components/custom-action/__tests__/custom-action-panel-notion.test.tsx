@@ -38,8 +38,8 @@ vi.mock("../save-to-notion-button", () => ({
   ),
 }))
 
-vi.mock("../save-to-notebase-button", () => ({
-  SaveToNotebaseButton: () => <button type="button" data-testid="save-to-notebase-button" />,
+vi.mock("../save-note-button", () => ({
+  SaveNoteButton: () => <button type="button" data-testid="save-note-button" />,
 }))
 
 vi.mock("../use-custom-action-execution", () => ({
@@ -54,8 +54,8 @@ vi.mock("../use-custom-action-execution", () => ({
 }))
 
 describe("CustomActionPanel custom Notion seam", () => {
-  // Guards against upstream merges restoring SaveToNotebaseButton over the personal Notion button.
-  it("renders SaveToNotionButton instead of SaveToNotebaseButton in Footer", () => {
+  // Guards against upstream merges restoring the native save button over the personal Notion one.
+  it("renders SaveToNotionButton instead of SaveNoteButton in Footer", () => {
     const requestAtom = atom<CustomActionRequest | null>({
       actionId: BUILT_IN_DICTIONARY_ACTION_ID,
       selectionText: "hello",
@@ -84,6 +84,6 @@ describe("CustomActionPanel custom Notion seam", () => {
       "data-action-id",
       BUILT_IN_DICTIONARY_ACTION_ID,
     )
-    expect(screen.queryByTestId("save-to-notebase-button")).toBeNull()
+    expect(screen.queryByTestId("save-note-button")).toBeNull()
   })
 })

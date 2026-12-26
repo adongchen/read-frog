@@ -192,6 +192,8 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
 
   isPrivateVideo = async () => (await this.config.isPrivateVideo?.()) ?? false
 
+  canOfferAiSubtitles = async () => (await this.config.canOfferAiSubtitles?.()) ?? true
+
   ensureSourceTrackPublished = () => this.subtitlesSwitch.ensureSourceTrackPublished()
 
   seekTo = (seconds: number) => {
@@ -219,7 +221,7 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     }
 
     const scheduler = this.player.subtitlesScheduler
-    if (!scheduler || !scheduler.isActive()) {
+    if (!scheduler?.isActive()) {
       return
     }
 

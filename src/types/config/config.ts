@@ -21,6 +21,7 @@ import { DEFAULT_TRANSLATION_HUB_SHORTCUT_KEY } from "@/utils/constants/translat
 import { normalizeSelectionToolbarLists } from "@/utils/selection-toolbar-order"
 import { betaExperienceSchema } from "./beta-experience"
 import { builtInAiConfigSchema } from "./built-in-ai"
+import { connectedAppsSchema } from "./connected-apps"
 import { floatingButtonSchema } from "./floating-button"
 import { glossaryConfigSchema } from "./glossary"
 import { languageDetectionConfigSchema } from "./language-detection"
@@ -141,8 +142,8 @@ const difficultWordsSchema = z
 // load ahead of the background migration.
 const pdfSchema = z
   .object({
-    // Whether the browser's own PDF viewer shows the "Open in Read Frog" button,
-    // which hands the PDF to the website's PDF reader.
+    // Whether the browser's own PDF viewer shows the Translate | Read button,
+    // which hands the PDF to the website's PDF translation or PDF reader.
     viewerButton: z.boolean(),
   })
   .default({ viewerButton: true })
@@ -339,6 +340,7 @@ export const configSchema = z.object({
   sidePanel: sidePanelSchema,
   providerCycleShortcuts: providerCycleShortcutsSchema.optional(),
   chat: chatSchema,
+  connectedApps: connectedAppsSchema,
 })
 
 export type Config = z.infer<typeof configSchema>

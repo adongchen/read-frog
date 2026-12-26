@@ -1,5 +1,7 @@
+import type { VocabLang } from "@read-frog/api-contract"
 import type { LanguageTag, NoteSaveSurface } from "@read-frog/definitions"
 import type { AllProviderTypes } from "@read-frog/providers"
+import type { SaveDestination } from "@/types/config/connected-apps"
 import type { TranslationMode } from "@/types/config/translate"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
 
@@ -173,6 +175,7 @@ export interface ObservedByFeature {
         note_count: number
         /** How many of the notes were edited before saving. */
         edited_note_count: number
+        destination: SaveDestination
       }
     | {
         action_id: "save_completed"
@@ -180,6 +183,12 @@ export interface ObservedByFeature {
         note_count: number
         path: NoteSavePath
         is_guide: boolean
+        destination: SaveDestination
+        /**
+         * Set for a save to an app that added no note but already had some; it
+         * refused any others.
+         */
+        duplicate?: true
       }
   glossary: { target_language: LanguageTag }
   word_annotation: { char_count: number; target_language: LanguageTag }
@@ -352,4 +361,22 @@ export type SidePanelAnalyticsEvent =
        */
       event: "chat_highlights_opened"
       properties: { count: number; shown: boolean }
+    }
+
+/** How the level picker was closed unanswered: its ×, or marking switched off while it was up. */
+export const DIFFICULT_WORDS_LEVEL_DISMISS_METHODS = ["close", "scan_off"] as const
+
+export type DifficultWordsLevelDismissMethod =
+  (typeof DIFFICULT_WORDS_LEVEL_DISMISS_METHODS)[number]
+
+/**
+ * The difficult-words level picker's events, `lang` being the language asked. The level
+ * picked is not sent.
+ */
+export type DifficultWordsLevelEvent =
+  | { event: "difficult_words_level_shown"; properties: { lang: VocabLang } }
+  | { event: "difficult_words_level_picked"; properties: { lang: VocabLang } }
+  | {
+      event: "difficult_words_level_dismissed"
+      properties: { lang: VocabLang; method: DifficultWordsLevelDismissMethod }
     }

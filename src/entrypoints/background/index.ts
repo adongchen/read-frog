@@ -25,6 +25,7 @@ import { startChatFollowUp } from "./chat/follow-up"
 import { ensureInitializedConfig, isFreshInstalledConfig } from "./config"
 import { setUpConfigBackup } from "./config-backup"
 import { setupConfigSync, syncConfigAfterUpdate } from "./config-sync"
+import { setupConnectedAppsHandlers } from "./connected-apps"
 import { initializeContextMenu, registerContextMenuListeners } from "./context-menu"
 import {
   cleanupAllAiSegmentationCache,
@@ -40,6 +41,7 @@ import { setupGlossaryMessageHandlers } from "./glossary"
 import { setupHostedAiStatusHandler } from "./hosted-ai-status"
 import { setupIframeInjection } from "./iframe-injection"
 import { createInPagePanels, setupInPagePanelMessageHandler } from "./in-page-panel"
+import { setupInPagePopupMessageHandler } from "./in-page-popup"
 import { setupLLMGenerateTextMessageHandlers } from "./llm-generate-text"
 import { initMockData } from "./mock-data"
 import { newUserGuide } from "./new-user-guide"
@@ -122,6 +124,11 @@ export default defineBackground({
     setupInPagePanelMessageHandler({
       panels: inPagePanels,
       registerMessageHandler: onMessage,
+      tabs: browser.tabs,
+    })
+    setupInPagePopupMessageHandler({
+      registerMessageHandler: onMessage,
+      windows: browser.windows,
       tabs: browser.tabs,
     })
     setupSidePanelMessageHandler({
@@ -211,7 +218,7 @@ export default defineBackground({
 
     // Register context menu listeners synchronously
     // This ensures listeners are registered before Chrome completes initialization
-    registerContextMenuListeners(() => backgroundReady)
+    registerContextMenuListeners(() => backgroundReady, inPagePanels)
     // Synchronously too; it syncs nothing before the config is initialized.
     setupConfigSync(() => backgroundReady)
 
@@ -222,6 +229,7 @@ export default defineBackground({
     setupGlossaryMessageHandlers()
     setupNotebasePendingSaveProcessor(() => backgroundReady)
     setupNotionNotesHandlers()
+    setupConnectedAppsHandlers()
     setupEdgeTTSMessageHandlers()
     setupLLMGenerateTextMessageHandlers()
     setupTTSPlaybackMessageHandlers()

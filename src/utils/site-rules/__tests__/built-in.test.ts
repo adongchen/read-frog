@@ -202,15 +202,21 @@ describe("built-in site rules", () => {
       // +1 selector each: the linkedin rule forces `.update-components-actor__meta-link`
       // (an inline <a> wrapping name + degree + headline) to a block node, so the post
       // actor block stops collapsing into one 16px paragraph. See the dedicated test below.
-      forceBlockNodeSelectors: { rules: 48, selectorStrings: 76 },
+      // zendesk's one selector is node-only, so the style family stays one rule behind.
+      forceBlockNodeSelectors: { rules: 49, selectorStrings: 77 },
       forceBlockStyleSelectors: { rules: 48, selectorStrings: 76 },
       forceInlineStyleSelectors: { rules: 26, selectorStrings: 45 },
-      forceInlineNodeSelectors: { rules: 0, selectorStrings: 0 },
+      // The arxiv and ar5iv rules keep a table header broken over lines in one paragraph,
+      // and the gimp rule the product name in the front page banner.
+      forceInlineNodeSelectors: { rules: 3, selectorStrings: 3 },
     })
   })
 
   it("duplicates every migrated force-block selector into node and style channels", () => {
     for (const rule of RAW_BUILT_IN_SITE_RULES) {
+      // Never migrated: the style half would put the translation of a one-line
+      // message on a line of its own.
+      if (rule.id === "zendesk") continue
       for (const suffix of FORCE_SELECTOR_SUFFIXES) {
         const nodeKey = `forceBlockNodeSelectors${suffix}`
         const styleKey = `forceBlockStyleSelectors${suffix}`
@@ -334,6 +340,48 @@ describe("built-in site rules", () => {
     expect(x.injectedCss).toContain(
       "[data-testid='card.layoutLarge.media'] a[role=link]:not([data-testid]) div:has(> div[dir=ltr] .read-frog-translated-content-wrapper) {height: auto!important;}",
     )
+  })
+
+  // A quoted post that links an X Article keeps its own text in a column that
+  // the full-width card squeezes to zero width. Unclamped, that text stacks one
+  // word per line, and the row stretches the card to thousands of pixels with
+  // a blank gap under it (issue #2805).
+  it("keeps X's clamp on quoted post text hidden beside a quoted Article card", () => {
+    const x = resolveSiteRule("https://x.com/home", BUILT_IN_SITE_RULES, [], [])
+    const style = document.createElement("style")
+    style.textContent = x.injectedCss ?? ""
+    document.head.append(style)
+    document.body.innerHTML = `
+      <div>
+        <div>
+          <div>
+            <div data-testid="article-cover-image"></div>
+            <div><div dir="auto" id="article-preview" style="-webkit-line-clamp: 4"><span>Most bot teams get more expensive with every bot.</span></div></div>
+          </div>
+        </div>
+        <div data-testid="testCondensedMedia"><div></div></div>
+        <div><div><div data-testid="tweetText" id="hidden-quote-text" style="-webkit-line-clamp: 5"><span>20 Grok Bots that cost less to run than 3</span></div></div></div>
+      </div>
+      <div>
+        <div data-testid="testCondensedMedia"><div><img alt=""></div></div>
+        <div><div><div data-testid="tweetText" id="condensed-quote-text" style="-webkit-line-clamp: 5"><span>A quoted post with a photo beside its text</span></div></div></div>
+      </div>
+    `
+
+    const unclampSelectors = [...style.sheet!.cssRules]
+      .filter(
+        (rule): rule is CSSStyleRule =>
+          rule instanceof CSSStyleRule &&
+          rule.style.getPropertyValue("-webkit-line-clamp") === "unset",
+      )
+      .map((rule) => rule.selectorText)
+    const unclamped = ["article-preview", "hidden-quote-text", "condensed-quote-text"].filter(
+      (id) => unclampSelectors.some((selector) => document.getElementById(id)!.matches(selector)),
+    )
+    style.remove()
+    document.body.innerHTML = ""
+
+    expect(unclamped).toEqual(["article-preview", "condensed-quote-text"])
   })
 
   it("lets JavDB titles and their inline translations wrap instead of clipping", () => {

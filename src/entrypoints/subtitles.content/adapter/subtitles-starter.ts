@@ -17,6 +17,8 @@ import { resolveProviderRefForCapability } from "@/utils/providers/provider-regi
 import { NoSubtitlesError, ToastSubtitlesError, VideoNotFoundError } from "@/utils/subtitles/errors"
 import { showAiSubtitlesWallToast, showSubtitlesErrorToast } from "@/utils/subtitles/toast"
 import { adPlayingAtom, subtitlesStore } from "../atoms"
+import { isMenuInControls } from "../ui/subtitles-settings-panel/menu-placement"
+import { isAiSegmentationOn } from "./subtitles-session"
 
 export interface SubtitlesStartOptions {
   analyticsContext?: FeatureUsageContext<"video_subtitles">
@@ -48,6 +50,7 @@ type SubtitlesStarterDeps = Pick<
     | "segmentationPipeline"
     | "translationCoordinator"
     | "translationTrigger"
+    | "aiSegmentation"
     | "clearRuntimeSession"
     | "shouldSkipTranslationForCurrentTrack"
     | "processPassthroughSubtitles"
@@ -55,7 +58,7 @@ type SubtitlesStarterDeps = Pick<
   >
   subtitlesSwitch: Pick<
     SubtitlesSwitch,
-    "source" | "handleToggleSubtitles" | "switchSubtitlesFetcher"
+    "source" | "supportsAiSubtitles" | "handleToggleSubtitles" | "switchSubtitlesFetcher"
   >
 }
 
@@ -140,9 +143,14 @@ export class SubtitlesStarter {
           : null,
       )
       const currentVideoId = this.config.getVideoId?.() ?? ""
+      // Its cues and their translations are the other setting's once the switch has changed.
+      const isCutAsConfigured =
+        !this.session.translationCoordinator ||
+        this.session.aiSegmentation === isAiSegmentationOn(analyticsConfig)
       const hasCurrentSession =
         this.session.sessionProcessedFragments.length > 0 &&
-        this.session.sessionVideoId === currentVideoId
+        this.session.sessionVideoId === currentVideoId &&
+        isCutAsConfigured
       this.session.sessionVideoId = currentVideoId
 
       // Only a running session can be resumed, so a fresh start skips the track check.
@@ -252,7 +260,7 @@ export class SubtitlesStarter {
       const errorMessage = error instanceof Error ? error.message : String(error)
       const action = error instanceof ToastSubtitlesError ? error.action : undefined
       // The source is still AI here: the revert to native after this hides the player, so a failed
-      // AI start is told in a toast over its control, never on the player.
+      // AI start is told in a toast, never in the player's message.
       const isAiSource = this.subtitlesSwitch.source === SUBTITLES_SOURCE.AI
 
       if (error instanceof ToastSubtitlesError || isAiSource) {
@@ -261,6 +269,14 @@ export class SubtitlesStarter {
         this.getScheduler()?.setState("idle")
         const showToast = isAiSource ? showAiSubtitlesWallToast : showSubtitlesErrorToast
         showToast(errorMessage, action)
+      } else if (
+        error instanceof NoSubtitlesError &&
+        this.subtitlesSwitch.supportsAiSubtitles &&
+        !this.config.silentErrors &&
+        // The offer is drawn over the video, where such a player lets nothing be pressed.
+        !isMenuInControls(this.config.embedded)
+      ) {
+        this.getScheduler()?.setState("error", { message: errorMessage, offersAiSubtitles: true })
       } else {
         this.getScheduler()?.setState("error", {
           message: this.config.silentErrors ? "" : errorMessage,

@@ -189,21 +189,49 @@ describe("translate prompt tokens", () => {
     expect(result.prompt).toContain("Hello")
   })
 
-  it("puts mandatory marker rules in the user message, ahead of the text to translate", () => {
+  it("puts mandatory marker rules last in the system prompt, out of the user message", () => {
     const input = `<span ${HTML_ATTRIBUTE_MARKER}="0">Hello</span>`
 
     const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "Chinese", input)
 
-    expect(result.prompt).toContain("## Protected HTML Marker Rules")
-    expect(result.prompt).toContain(
+    const markerRules = instructionBlockText(result.systemPromptBlocks.at(-1)!)
+    expect(markerRules).toMatch(/^## Protected HTML Marker Rules/)
+    expect(markerRules).toContain(
       `preserve every \`${HTML_ATTRIBUTE_MARKER}\` attribute occurrence and its value exactly once`,
     )
-    expect(result.prompt).toContain("may move within its segment")
-    expect(result.prompt.indexOf("## Protected HTML Marker Rules")).toBeLessThan(
-      result.prompt.indexOf("Translate to Chinese:"),
+    expect(markerRules).toContain("may move within its segment")
+    expect(result.prompt).toBe(`Translate to Chinese:\n\n\n${input}`)
+  })
+
+  // With the marker rules in the user message, a model made only to translate
+  // took them for text: on a batch it returned them and the "Translate to …:"
+  // line, translated, ahead of the first paragraph. With them in the system
+  // prompt it left that line alone.
+  it("keeps a batch's user message to the text when its paragraphs carry markers (#2794)", () => {
+    const input = [
+      `Hide the section, by <a ${HTML_ATTRIBUTE_MARKER}="0">@tom</a> in <a ${HTML_ATTRIBUTE_MARKER}="1">#7759</a>`,
+      `Align the API, by <a ${HTML_ATTRIBUTE_MARKER}="0">@dani</a> in <a ${HTML_ATTRIBUTE_MARKER}="1">#7810</a>`,
+    ].join("\n\n%%\n\n")
+    const options = { isBatch: true, context: { webTitle: "Releases", webSummary: "Notes." } }
+
+    const marked = getTranslatePromptFromConfig(
+      defaultTranslatePromptConfig,
+      "Simplified Chinese",
+      input,
+      options,
     )
-    expect(result.prompt.endsWith(input)).toBe(true)
-    expect(result.systemPrompt).not.toContain("## Protected HTML Marker Rules")
+    const plain = getTranslatePromptFromConfig(
+      defaultTranslatePromptConfig,
+      "Simplified Chinese",
+      "Hide the section\n\n%%\n\nAlign the API",
+      options,
+    )
+
+    expect(marked.prompt).toBe(`Translate to Simplified Chinese:\n\n\n${input}`)
+    expect(marked.systemPromptBlocks).toEqual([
+      ...plain.systemPromptBlocks,
+      { text: expect.stringMatching(/^## Protected HTML Marker Rules/), cache: false },
+    ])
   })
 
   it("puts mandatory marker rules last in a custom prompt's system prompt", () => {
@@ -241,9 +269,13 @@ describe("translate prompt tokens", () => {
     })
 
     expect(result.systemPrompt).toContain("## Multi-paragraph Translation Rules")
-    expect(result.prompt).toContain("## Protected HTML Marker Rules")
-    expect(result.prompt).toContain("segments are separated by a standalone %% line when present")
-    expect(result.prompt).toContain("move a marker to another segment")
+    expect(result.systemPrompt.indexOf("## Protected HTML Marker Rules")).toBeGreaterThan(
+      result.systemPrompt.indexOf("## Multi-paragraph Translation Rules"),
+    )
+    expect(result.systemPrompt).toContain(
+      "segments are separated by a standalone %% line when present",
+    )
+    expect(result.systemPrompt).toContain("move a marker to another segment")
   })
 
   it.each([
@@ -257,7 +289,7 @@ describe("translate prompt tokens", () => {
   ])("does not add marker rules for %s", (_case, input) => {
     const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "Chinese", input)
 
-    expect(result.prompt).not.toContain("## Protected HTML Marker Rules")
+    expect(result.systemPrompt).not.toContain("## Protected HTML Marker Rules")
     expect(result.prompt).toBe(`Translate to Chinese:\n\n\n${input}`)
   })
 
@@ -267,21 +299,22 @@ describe("translate prompt tokens", () => {
       "Chinese",
       "Let {{0}} be the mean.",
     )
-    expect(withToken.prompt).toContain("## Protected Placeholder Rules")
-    expect(withToken.prompt).toContain("may move within its segment")
-    expect(withToken.prompt.split("Translate to Chinese:")[0]).not.toMatch(/\{\{\d+\}\}/)
+    const placeholderRules = instructionBlockText(withToken.systemPromptBlocks.at(-1)!)
+    expect(placeholderRules).toMatch(/^## Protected Placeholder Rules/)
+    expect(placeholderRules).toContain("may move within its segment")
+    expect(placeholderRules).not.toMatch(/\{\{\d+\}\}/)
 
     const without = getTranslatePromptFromConfig(
       defaultTranslatePromptConfig,
       "Chinese",
       "Let x be the mean.",
     )
-    expect(without.prompt).not.toContain("## Protected Placeholder Rules")
+    expect(without.systemPrompt).not.toContain("## Protected Placeholder Rules")
     // Byte-identical to the pre-feature prompt: the LLM cache hash of every
     // paragraph without atoms must not change.
     expect(without.prompt).toBe("Translate to Chinese:\n\n\nLet x be the mean.")
-    // And the system prompt is the same either way, so a prompt cache reuses it.
-    expect(withToken.systemPrompt).toBe(without.systemPrompt)
+    // And the system prompt starts the same either way, so a prompt cache reuses it.
+    expect(withToken.systemPromptBlocks.slice(0, -1)).toEqual(without.systemPromptBlocks)
   })
 
   it.each([
@@ -292,21 +325,22 @@ describe("translate prompt tokens", () => {
   ])("does not add placeholder rules for %s", (_case, input) => {
     const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "Chinese", input)
 
-    expect(result.prompt).not.toContain("## Protected Placeholder Rules")
+    expect(result.systemPrompt).not.toContain("## Protected Placeholder Rules")
   })
 
-  it("orders placeholder rules after marker rules, both ahead of the text", () => {
+  it("orders placeholder rules after marker rules, in one block", () => {
     const input = `<span ${HTML_ATTRIBUTE_MARKER}="0">First {{0}}</span>\n\n%%\n\nSecond {{0}}`
 
     const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "French", input, {
       isBatch: true,
     })
 
-    const markerRulesIndex = result.prompt.indexOf("## Protected HTML Marker Rules")
-    const placeholderRulesIndex = result.prompt.indexOf("## Protected Placeholder Rules")
+    const requestBlock = instructionBlockText(result.systemPromptBlocks.at(-1)!)
+    const markerRulesIndex = requestBlock.indexOf("## Protected HTML Marker Rules")
+    const placeholderRulesIndex = requestBlock.indexOf("## Protected Placeholder Rules")
     expect(markerRulesIndex).toBe(0)
     expect(placeholderRulesIndex).toBeGreaterThan(markerRulesIndex)
-    expect(result.prompt.indexOf("Translate to French:")).toBeGreaterThan(placeholderRulesIndex)
+    expect(result.prompt).toBe(`Translate to French:\n\n\n${input}`)
   })
 
   it("replaces new subtitle prompt tokens from stored config", async () => {
@@ -360,6 +394,90 @@ describe("translate prompt tokens", () => {
     expect(result.systemPrompt).toContain("Video title: No title available")
     expect(result.systemPrompt).toContain("Video summary: No summary available")
     expect(result.systemPrompt).not.toContain("Video description:")
+  })
+})
+
+describe("page text that holds prompt tokens (Featurebase #4434)", () => {
+  // Shortened from the paragraph the report translated (#2803's description),
+  // with a last sentence added so every page token is in it. The tests rely on
+  // those added tokens, so keep them if this is ever matched to the original.
+  const paragraph =
+    "A card's page. In the panel, a card names the page as its page {{webTitle}} and {{webUrl}}, in the Translation card's prompt as in an AI action's. {{webContent}} is what the Chat message the selection is in says. Also {{webSummary}}, {{webDescription}}, {{targetLanguage}} and {{input}}."
+  const pageContext = {
+    webTitle: "feat(side-panel): show the selection toolbar · Pull Request #2803",
+    webDescription: "A pull request",
+    webContent: "The whole page: the PR template's checklist and the entire description.",
+    webSummary: "A PR that shows the selection toolbar in the side panel.",
+  }
+
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    mockGetLocalConfig = vi.mocked((await import("@/utils/config/storage")).getLocalConfig)
+  })
+
+  it("sends a paragraph's tokens to the model as text, and the page's text nowhere", () => {
+    const result = getTranslatePromptFromConfig(
+      defaultTranslatePromptConfig,
+      "Simplified Chinese",
+      paragraph,
+      { isBatch: true, context: pageContext },
+    )
+
+    expect(result.prompt).toBe(`Translate to Simplified Chinese:\n\n\n${paragraph}`)
+    expect(result.systemPrompt).toContain(`Webpage title: ${pageContext.webTitle}`)
+    expect(`${result.systemPrompt}\n${result.prompt}`).not.toContain(pageContext.webContent)
+    expect(result.diagnostics).toMatchObject({
+      contentChars: paragraph.length,
+      contextChars: pageContext.webTitle.length + pageContext.webSummary.length,
+    })
+  })
+
+  it("fills a custom prompt's tokens and leaves the ones in the text and the page's values alone", () => {
+    const context = {
+      webTitle: "Docs for {{webContent}} and {{input}}",
+      webDescription: "Mentions {{webSummary}}",
+      webContent: "Explains {{webTitle}} and {{targetLanguage}}",
+      webSummary: "Sums up {{webDescription}}",
+    }
+    const result = getTranslatePromptFromConfig(
+      {
+        customPromptsConfig: {
+          promptId: "mine",
+          patterns: [
+            {
+              id: "mine",
+              name: "Mine",
+              systemPrompt:
+                "{{targetLanguage}} | {{webTitle}} | {{webDescription}} | {{webContent}} | {{webSummary}}",
+              prompt: "{{input}} => {{targetLanguage}}",
+            },
+          ],
+        },
+      },
+      "French",
+      paragraph,
+      { context },
+    )
+
+    expect(result.systemPrompt).toBe(
+      `French | ${context.webTitle} | ${context.webDescription} | ${context.webContent} | ${context.webSummary}`,
+    )
+    expect(result.prompt).toBe(`${paragraph} => French`)
+  })
+
+  it("sends a subtitle cue's tokens to the model as text", async () => {
+    mockGetLocalConfig.mockResolvedValue(DEFAULT_CONFIG)
+    const cue = "Type {{webTitle}}, {{videoSummary}} or {{webDescription}} into the prompt."
+
+    const result = await getSubtitlesTranslatePrompt("Japanese", cue, {
+      context: {
+        webTitle: "Prompt variables explained",
+        webDescription: "A tutorial",
+        videoSummary: "How prompt variables work.",
+      },
+    })
+
+    expect(result.prompt).toBe(`Translate to Japanese:\n\n\n${cue}`)
   })
 })
 
@@ -568,8 +686,8 @@ describe("translate prompt diagnostics", () => {
       glossaryTerms,
     })
 
-    expect(result.prompt).toContain("frog => grenouille")
-    expect(result.systemPrompt).not.toContain("frog => grenouille")
+    expect(result.systemPrompt).toContain("frog => grenouille")
+    expect(result.prompt).not.toContain("frog => grenouille")
     expect(result.diagnostics).toMatchObject({
       contextChars: 0,
       contentChars: 4,
@@ -583,8 +701,8 @@ describe("translate prompt diagnostics", () => {
       selectionContext: { passage },
     })
 
-    expect(result.prompt).toContain(passage)
-    expect(result.systemPrompt).not.toContain(passage)
+    expect(result.systemPrompt).toContain(passage)
+    expect(result.prompt).not.toContain(passage)
     expect(result.diagnostics).toMatchObject({
       contextChars: passage.length,
       contentChars: 4,
@@ -698,37 +816,45 @@ describe("prompt cache layout", () => {
     ).not.toBe(plain)
   })
 
-  it("keeps the whole system prompt the same for every batch from one page", () => {
-    const system = (input: string, glossaryTerms: MatchedTerm[] = []) =>
+  it("keeps the cached blocks the same for every batch from one page", () => {
+    const blocks = (input: string, glossaryTerms: MatchedTerm[] = []) =>
       getTranslatePromptFromConfig(defaultTranslatePromptConfig, "French", input, {
         isBatch: true,
         context: pageA,
         glossaryTerms,
-      }).systemPrompt
+      }).systemPromptBlocks
 
-    const plain = system("A frog.")
-    expect(system(`<a ${HTML_ATTRIBUTE_MARKER}="0">A frog</a>`)).toBe(plain)
-    expect(system("Let {{0}} be a frog.")).toBe(plain)
-    expect(system("A frog.", [frogTerm])).toBe(plain)
+    const plain = blocks("A frog.")
+    expect(plain).toHaveLength(2)
+    for (const withRequestBlock of [
+      blocks(`<a ${HTML_ATTRIBUTE_MARKER}="0">A frog</a>`),
+      blocks("Let {{0}} be a frog."),
+      blocks("A frog.", [frogTerm]),
+    ]) {
+      expect(withRequestBlock.slice(0, 2)).toEqual(plain)
+      expect(withRequestBlock).toHaveLength(3)
+      expect(withRequestBlock[2]).toMatchObject({ cache: false })
+    }
   })
 
-  it("puts the request's own blocks in the user message in a fixed order", () => {
+  it("puts the request's own blocks last in the system prompt in a fixed order", () => {
     const input = `<a ${HTML_ATTRIBUTE_MARKER}="0">frog</a> {{0}}`
     const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "French", input, {
       glossaryTerms: [frogTerm],
       selectionContext: { passage: "The frog sat on a lily pad." },
     })
 
+    expect(result.prompt).toBe(`Translate to French:\n\n\n${input}`)
+    const requestBlock = result.systemPromptBlocks.at(-1)!
+    expect(requestBlock).toMatchObject({ cache: false })
     const order = [
       "## Protected HTML Marker Rules",
       "## Protected Placeholder Rules",
       "## Terminology Rules",
       "## Passage Rules",
-      "Translate to French:",
-    ].map((heading) => result.prompt.indexOf(heading))
+    ].map((heading) => instructionBlockText(requestBlock).indexOf(heading))
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(order[0]).toBe(0)
-    expect(result.prompt.endsWith(input)).toBe(true)
   })
 
   it("keeps a custom system prompt whole and first, with the batch rules after it", () => {
@@ -915,39 +1041,26 @@ describe("prompt cache layout", () => {
     expect(result.systemPromptBlocks).toEqual([
       `${fill(builtIn.rules, "French")}\n\n${NUMBERED_BATCH_TRANSLATE_PROMPT}`,
       "## Video Metadata for Context Awareness\nVideo title: Frog Facts\nVideo summary: About frogs.",
+      { text: expect.stringMatching(/^## Terminology Rules/), cache: false },
     ])
-    expect(result.prompt).toMatch(/^## Terminology Rules/)
-    expect(result.prompt.endsWith("Translate to French:\n\n\n[1]\nA frog")).toBe(true)
+    expect(result.prompt).toBe("Translate to French:\n\n\n[1]\nA frog")
   })
 })
 
 describe("placeRequestBlocks", () => {
-  const builtIn = { builtIn: true }
-  const custom = { builtIn: false }
-
   it("leaves the prompt byte-identical when there are no blocks", () => {
-    for (const template of [builtIn, custom]) {
-      expect(placeRequestBlocks(template, ["Rules"], "Translate: x", [null, null])).toEqual({
-        systemPromptBlocks: ["Rules"],
-        systemPrompt: "Rules",
-        prompt: "Translate: x",
-      })
-    }
-  })
-
-  it("puts a built-in prompt's blocks first in the user message, in order, each after an empty line", () => {
-    expect(placeRequestBlocks(builtIn, ["Rules"], "Translate: x", ["A", null, "B"])).toEqual({
+    expect(placeRequestBlocks(["Rules"], "Translate: x", [null, null])).toEqual({
       systemPromptBlocks: ["Rules"],
       systemPrompt: "Rules",
-      prompt: "A\n\nB\n\nTranslate: x",
+      prompt: "Translate: x",
     })
   })
 
-  it("puts a custom prompt's blocks last in the system prompt, as one block with no cache mark", () => {
-    expect(placeRequestBlocks(custom, ["Mine"], "x", ["A", null, "B"])).toEqual({
-      systemPromptBlocks: ["Mine", { text: "A\n\nB", cache: false }],
-      systemPrompt: "Mine\n\nA\n\nB",
-      prompt: "x",
+  it("puts the blocks last in the system prompt, as one block with no cache mark", () => {
+    expect(placeRequestBlocks(["Rules", "Page"], "Translate: x", ["A", null, "B"])).toEqual({
+      systemPromptBlocks: ["Rules", "Page", { text: "A\n\nB", cache: false }],
+      systemPrompt: "Rules\n\nPage\n\nA\n\nB",
+      prompt: "Translate: x",
     })
   })
 })

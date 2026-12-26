@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import type { DifficultWordsView } from "../session"
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, render, waitFor } from "@testing-library/react"
 import { createStore, Provider } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { configAtom } from "@/utils/atoms/config"
 import { difficultWordsTab } from "@/utils/difficult-words/tab-state"
 import { DifficultWords } from "../index"
 
 const mocks = vi.hoisted(() => ({
-  access: "allowed" as string,
+  signedIn: true,
   /** The keys registered and not unregistered since. */
   keys: new Set<string>(),
   view: {
@@ -17,10 +18,10 @@ const mocks = vi.hoisted(() => ({
     spotCheck: null,
     spotCheckWaiting: false,
   } as DifficultWordsView,
-  startSpotCheck: vi.fn<() => void>(),
-  answerSpotCheck: vi.fn<(known: boolean) => void>(),
-  dismissSpotCheck: vi.fn<() => void>(),
   receiveFrameEvent: vi.fn<(...args: unknown[]) => void>(),
+  noteLevelDismissed: vi.fn<(method: string) => void>(),
+  /** The server refuses the account, as the session says. */
+  refuse: () => {},
   /** Whether the tab was marking before the page loaded. */
   tabMarking: false,
   sendMessage: vi.fn<(type: string, data?: unknown) => Promise<unknown>>(),
@@ -42,19 +43,19 @@ vi.mock("@tanstack/hotkeys", async (importOriginal) => ({
 }))
 vi.mock("@/utils/atoms/config", async () => {
   const jotai = await import("jotai")
-  const configAtom = jotai.atom({
+  const config = jotai.atom({
     difficultWords: { enabled: true },
     pageTranslation: { mode: "bilingual" },
     language: { targetCode: "zh-Hans" },
   })
   return {
-    configAtom,
-    configFieldsAtomMap: { difficultWords: jotai.atom((get) => get(configAtom).difficultWords) },
+    configAtom: config,
+    configFieldsAtomMap: { difficultWords: jotai.atom((get) => get(config).difficultWords) },
   }
 })
 vi.mock("@/utils/difficult-words/tab-state", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/difficult-words/tab-state")>()),
-  useDifficultWordsAccess: () => ({ data: mocks.access }),
+  useDifficultWordsSignedIn: () => ({ data: mocks.signedIn }),
 }))
 vi.mock("@/utils/message", () => ({
   onMessage: (type: string, handler: (message: { data: any }) => unknown) => {
@@ -80,30 +81,8 @@ vi.mock("../card", () => ({ DifficultWordCard: () => null }))
 vi.mock("../known-check", () => ({ KnownCheck: () => null }))
 vi.mock("../level-picker", () => ({ LevelPicker: () => null }))
 vi.mock("../spot-check", () => ({
-  SpotCheckStart: ({ onSettled }: { onSettled: () => void }) => (
-    <button type="button" onClick={onSettled}>
-      settle
-    </button>
-  ),
-  SpotCheck: ({
-    check,
-    onAnswer,
-    onDismiss,
-  }: {
-    check: { word: { word: string } }
-    onAnswer: (known: boolean) => void
-    onDismiss: () => void
-  }) => (
-    <div>
-      <span>{check.word.word}</span>
-      <button type="button" onClick={() => onAnswer(true)}>
-        known
-      </button>
-      <button type="button" onClick={onDismiss}>
-        dismiss
-      </button>
-    </div>
-  ),
+  SpotCheckStart: () => null,
+  SpotCheck: () => null,
 }))
 vi.mock("../session", () => ({
   DifficultWordsSession: class {
@@ -111,18 +90,19 @@ vi.mock("../session", () => ({
     dispose = vi.fn<() => void>()
     subscribe = () => () => {}
     getView = () => mocks.view
-    startSpotCheck = mocks.startSpotCheck
-    answerSpotCheck = mocks.answerSpotCheck
-    dismissSpotCheck = mocks.dismissSpotCheck
     receiveFrameEvent = mocks.receiveFrameEvent
+    noteLevelDismissed = mocks.noteLevelDismissed
+
+    constructor(options: { onRestricted: () => void }) {
+      mocks.refuse = options.onRestricted
+    }
   },
-  showRestrictedNotice: vi.fn<() => void>(),
   showSignInRequiredNotice: mocks.showSignInRequiredNotice,
 }))
 
 beforeEach(() => {
   mocks.sendMessage.mockImplementation(async (type) => {
-    if (type === "getDifficultWordsAccess") return mocks.access
+    if (type === "getDifficultWordsSignedIn") return mocks.signedIn
     if (type === "getDifficultWordsTabMarking") return mocks.tabMarking
     return false
   })
@@ -144,26 +124,15 @@ function marking(store: ReturnType<typeof createStore>) {
 }
 
 afterEach(() => {
-  mocks.access = "allowed"
+  mocks.signedIn = true
   mocks.tabMarking = false
   mocks.keys.clear()
-  mocks.view = { ...mocks.view, spotCheck: null, spotCheckWaiting: false }
   difficultWordsTab.setEnabled(false, null)
   vi.clearAllMocks()
 })
 
-/** Switches marking on, as the popup does. */
-async function switchOn() {
-  await act(async () => {
-    difficultWordsTab.setEnabled(true, null)
-  })
-  await waitFor(() => {
-    expect(difficultWordsTab.getState().enabled).toBe(true)
-  })
-}
-
 describe("DifficultWords", () => {
-  it("keeps its key while marking is on, after the account lost the feature", async () => {
+  it("keeps its key while marking is on, after the reader signed out", async () => {
     const store = createStore()
     const { rerender, unmount } = render(marking(store))
     expect(mocks.keys).toEqual(new Set(["Alt+Shift+V"]))
@@ -175,7 +144,7 @@ describe("DifficultWords", () => {
       expect(difficultWordsTab.getState().enabled).toBe(true)
     })
 
-    mocks.access = "signedOut"
+    mocks.signedIn = false
     rerender(marking(store))
     // On, it can always be switched off.
     expect(mocks.keys).toEqual(new Set(["Alt+Shift+V"]))
@@ -188,38 +157,67 @@ describe("DifficultWords", () => {
     unmount()
   })
 
-  it("starts the spot-check once the reader has settled, while words wait to be asked about", async () => {
-    mocks.view = { ...mocks.view, spotCheckWaiting: true }
-    const { unmount } = render(marking(createStore()))
-    expect(screen.queryByText("settle")).toBeNull()
-    await switchOn()
-
-    fireEvent.click(screen.getByText("settle"))
-
-    expect(mocks.startSpotCheck).toHaveBeenCalledTimes(1)
-    unmount()
-  })
-
-  it("shows the spot-check's question, and hands the session its answer and its closing", async () => {
-    mocks.view = {
-      ...mocks.view,
-      spotCheck: {
-        word: { lang: "en", word: "tentative", lemma: "tentative", p: 0.25, before: "", after: "" },
-        number: 1,
-        total: 3,
-      },
+  describe("what closes a level picker that is up", () => {
+    async function start() {
+      const store = createStore()
+      const { unmount } = render(marking(store))
+      await act(async () => {
+        difficultWordsTab.setEnabled(true, "popup")
+      })
+      await waitFor(() => expect(difficultWordsTab.getState().enabled).toBe(true))
+      return { store, unmount }
     }
-    const { unmount } = render(marking(createStore()))
-    await switchOn()
-    expect(screen.getByText("tentative")).toBeTruthy()
-    expect(screen.queryByText("settle")).toBeNull()
 
-    fireEvent.click(screen.getByText("known"))
-    fireEvent.click(screen.getByText("dismiss"))
+    it.each([
+      [
+        "the popup",
+        () => mocks.handlers.get("setDifficultWordsEnabled")!({ data: { enabled: false } }),
+      ],
+      ["the floating button", () => difficultWordsTab.setEnabled(false, "floating_button")],
+      [
+        "the key",
+        () =>
+          mocks.handlers.get("difficultWordsFrameEvent")!({
+            data: { frameId: 12, instance: "a", event: { kind: "toggle" } },
+          }),
+      ],
+      [
+        "the setting",
+        (store: ReturnType<typeof createStore>) =>
+          store.set(
+            configAtom as never,
+            {
+              ...store.get(configAtom),
+              difficultWords: { enabled: false },
+            } as never,
+          ),
+      ],
+    ])("is the reader switching marking off from %s", async (_from, switchOff) => {
+      const { store, unmount } = await start()
 
-    expect(mocks.answerSpotCheck).toHaveBeenCalledWith(true)
-    expect(mocks.dismissSpotCheck).toHaveBeenCalledTimes(1)
-    unmount()
+      await act(async () => {
+        await switchOff(store)
+      })
+
+      expect(difficultWordsTab.getState().enabled).toBe(false)
+      expect(mocks.noteLevelDismissed.mock.calls).toEqual([["scan_off"]])
+      unmount()
+    })
+
+    it("is not the reader when the server refuses the account, or the page goes", async () => {
+      const refused = await start()
+      await act(async () => {
+        mocks.refuse()
+      })
+      expect(difficultWordsTab.getState().enabled).toBe(false)
+      refused.unmount()
+
+      const gone = await start()
+      gone.unmount()
+      expect(difficultWordsTab.getState().enabled).toBe(false)
+
+      expect(mocks.noteLevelDismissed).not.toHaveBeenCalled()
+    })
   })
 
   describe("in a tab that marks the pages it loads", () => {
@@ -295,7 +293,7 @@ describe("DifficultWords", () => {
 
     it("stops marking the tab when a page it loads can't mark, saying why once", async () => {
       mocks.tabMarking = true
-      mocks.access = "signedOut"
+      mocks.signedIn = false
       const { unmount } = render(marking(createStore()))
 
       await waitFor(() => expect(remembered()).toEqual([false]))

@@ -1,8 +1,7 @@
-import type { DifficultWordsAccess, DifficultWordsTabState } from "@/utils/difficult-words/types"
+import type { DifficultWordsTabState } from "@/utils/difficult-words/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import { useEffect, useState } from "react"
-import { browser } from "#imports"
 import { highlight } from "@/components/icons/animated/defs"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { Tooltip, TooltipTrigger } from "@/components/ui/base-ui/tooltip"
@@ -10,7 +9,6 @@ import { openLogIn } from "@/components/user-account-menu/shared"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { getDifficultWordsShortcut } from "@/utils/constants/difficult-words"
 import { i18n } from "@/utils/i18n"
-import { sendMessage } from "@/utils/message"
 import { formatHotkeyParts } from "@/utils/os"
 import { isShortcutEmpty } from "@/utils/shortcut"
 import { cn } from "@/utils/styles/utils"
@@ -20,30 +18,19 @@ import {
   isCurrentSiteInBlacklistAtom,
   isCurrentSiteInWhitelistAtom,
 } from "../../atoms/site-control"
+import { popupHost } from "../../host"
 import { TileButton, TileTooltipContent } from "./tile"
 
 /** While the page is being marked, its count is read again this often. */
 const STATE_POLL_MS = 1_000
 const NOT_STARTED: DifficultWordsTabState = { enabled: false, count: 0 }
 
-/**
- * Whether the tile shows: to every account but one the server keeps difficult words from
- * while it is in testing, and there too while the page is marked, so the marks can be cleared.
- * Shown while the account's answer is on its way, so the row does not change under the cursor.
- */
-export function isDifficultWordsTileShown(
-  access: DifficultWordsAccess | undefined,
-  state: DifficultWordsTabState,
-): boolean {
-  return access !== "denied" || state.enabled
-}
-
 function useActiveTabId() {
   const [tabId, setTabId] = useState<number | null>(null)
   useEffect(() => {
-    void browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-      setTabId(tab?.id ?? null)
-    })
+    void popupHost()
+      .readTab()
+      .then((tab) => setTabId(tab?.id ?? null))
   }, [])
   return tabId
 }
@@ -55,15 +42,14 @@ export function useDifficultWordsScan(enabled: boolean) {
   const stateKey = ["difficultWordsState", tabId] as const
   const { data: state = NOT_STARTED } = useQuery({
     queryKey: stateKey,
-    queryFn: () => sendMessage("getDifficultWordsState", undefined, { tabId: tabId!, frameId: 0 }),
+    queryFn: () => popupHost().getDifficultWordsState(tabId!),
     enabled: enabled && tabId !== null,
     refetchInterval: (query) => (query.state.data?.enabled ? STATE_POLL_MS : false),
     retry: false,
     meta: { suppressToast: true },
   })
   const toggle = useMutation({
-    mutationFn: (next: boolean) =>
-      sendMessage("setDifficultWordsEnabled", { enabled: next }, { tabId: tabId!, frameId: 0 }),
+    mutationFn: (next: boolean) => popupHost().setDifficultWordsEnabled(tabId!, next),
     onSuccess: (next) => queryClient.setQueryData(stateKey, next),
     // The page never answered: Read Frog is not running in it. The state
     // read failing alone says nothing, as the page may still be loading.
@@ -85,10 +71,11 @@ export function useDifficultWordsScan(enabled: boolean) {
  * signed-out reader is sent to log in.
  */
 export function DifficultWordsTile({
-  access,
+  signedIn,
   scan,
 }: {
-  access: DifficultWordsAccess | undefined
+  /** `undefined` while it is being asked: the tile shows as for a signed-in reader. */
+  signedIn: boolean | undefined
   scan: ReturnType<typeof useDifficultWordsScan>
 }) {
   const difficultWords = useAtomValue(configFieldsAtomMap.difficultWords)
@@ -101,7 +88,7 @@ export function DifficultWordsTile({
   const { tabId, state, toggle } = scan
   const name = i18n.t("difficultWords.name")
 
-  if (access === "signedOut" && !state.enabled) {
+  if (signedIn === false && !state.enabled) {
     return (
       <Tooltip>
         <TooltipTrigger render={<TileButton icon={highlight} label={name} onClick={openLogIn} />} />

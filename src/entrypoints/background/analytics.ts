@@ -4,6 +4,7 @@ import type {
   AnalyticsFailureReason,
   AnalyticsFeature,
   BuiltInAiPromptEvent,
+  DifficultWordsLevelEvent,
   FeatureProviderAnalytics,
   FeatureUsedEventProperties,
   SidePanelAnalyticsEvent,
@@ -25,12 +26,14 @@ import {
   BUILT_IN_AI_PROMPT_TRIGGERS,
   BUILT_IN_AI_PROMPT_VARIANTS,
   CHAT_FOLLOW_UP_CARDS,
+  DIFFICULT_WORDS_LEVEL_DISMISS_METHODS,
   NOTE_SAVE_PATHS,
   READ_ALOUD_LANGUAGE_SOURCES,
   REVIEW_START_SURFACES,
   SIDE_PANEL_ANALYTICS_TOOLS,
   SIDE_PANEL_TOOL_OPEN_VIA,
 } from "@/types/analytics"
+import { SAVE_DESTINATIONS, type SaveDestination } from "@/types/config/connected-apps"
 import { translationModeSchema } from "@/types/config/translate"
 import { normalizeFeatureProviderAnalytics } from "@/utils/analytics-provider"
 import {
@@ -42,6 +45,7 @@ import {
 } from "@/utils/constants/analytics"
 import { EXTENSION_VERSION } from "@/utils/constants/app"
 import { getRandomUUID } from "@/utils/crypto-polyfill"
+import { isVocabLang } from "@/utils/difficult-words/types"
 import { createLogger, type Logger } from "@/utils/logging/logger"
 import { getAnalyticsSiteDomain } from "@/utils/url"
 import {
@@ -421,6 +425,11 @@ function isCharCount(value: unknown): value is number {
 const FAILURE_REASONS: ReadonlySet<string> = new Set(ANALYTICS_FAILURE_REASONS)
 const NOTE_SAVE_SURFACE_VALUES: ReadonlySet<string> = new Set(NOTE_SAVE_SURFACES)
 const NOTE_SAVE_PATH_VALUES: ReadonlySet<string> = new Set(NOTE_SAVE_PATHS)
+const SAVE_DESTINATION_VALUES: ReadonlySet<string> = new Set(SAVE_DESTINATIONS)
+
+function isSaveDestination(value: unknown): value is SaveDestination {
+  return typeof value === "string" && SAVE_DESTINATION_VALUES.has(value)
+}
 
 function isFailureReason(value: unknown): value is AnalyticsFailureReason {
   return typeof value === "string" && FAILURE_REASONS.has(value)
@@ -580,7 +589,8 @@ function normalizeFeatureUsedEvent(
         !isNoteSaveSurface(event.save_source) ||
         !isCharCount(event.note_count) ||
         !isCharCount(event.edited_note_count) ||
-        event.edited_note_count > event.note_count
+        event.edited_note_count > event.note_count ||
+        !isSaveDestination(event.destination)
       ) {
         return null
       }
@@ -593,6 +603,7 @@ function normalizeFeatureUsedEvent(
         save_source: event.save_source,
         note_count: event.note_count,
         edited_note_count: event.edited_note_count,
+        destination: event.destination,
       }
     })
     .with({ feature: "note_save", action_id: "save_completed" }, (event) => {
@@ -600,7 +611,8 @@ function normalizeFeatureUsedEvent(
         !isNoteSaveSurface(event.save_source) ||
         !isCharCount(event.note_count) ||
         !NOTE_SAVE_PATH_VALUES.has(event.path) ||
-        typeof event.is_guide !== "boolean"
+        typeof event.is_guide !== "boolean" ||
+        !isSaveDestination(event.destination)
       ) {
         return null
       }
@@ -614,6 +626,8 @@ function normalizeFeatureUsedEvent(
         note_count: event.note_count,
         path: event.path,
         is_guide: event.is_guide,
+        destination: event.destination,
+        ...(event.duplicate === true && { duplicate: true as const }),
       }
     })
     .with({ feature: "word_annotation" }, (event) => {
@@ -741,6 +755,30 @@ export function normalizeSidePanelEvent(
     .otherwise(() => null)
 }
 
+/**
+ * Picks only the documented fields of a level picker event, and drops one with a language or
+ * a method this version doesn't know.
+ */
+export function normalizeDifficultWordsLevelEvent(
+  input: DifficultWordsLevelEvent,
+): DifficultWordsLevelEvent | null {
+  const { lang } = input.properties
+  if (!isVocabLang(lang)) return null
+
+  return match(input)
+    .with(
+      { event: "difficult_words_level_shown" },
+      { event: "difficult_words_level_picked" },
+      ({ event }) => ({ event, properties: { lang } }),
+    )
+    .with({ event: "difficult_words_level_dismissed" }, ({ event, properties: { method } }) =>
+      isOneOf(DIFFICULT_WORDS_LEVEL_DISMISS_METHODS, method)
+        ? { event, properties: { lang, method } }
+        : null,
+    )
+    .otherwise(() => null)
+}
+
 /** The day Chat's review summary was last counted as shown, in the daily throttle's days. */
 const CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY = "local:analyticsChatReviewSummaryShownDay"
 
@@ -857,13 +895,23 @@ export function createBackgroundAnalytics(
     }
   }
 
-  async function captureFeatureUsedEventWithCache(
-    properties: BackgroundFeatureUsedEventProperties,
-    featureUsageCache: FeatureUsageCache,
+  /**
+   * The daily throttle: `capture` runs unless one under `cacheKey` went out today. A build
+   * without the cache runs it every time.
+   */
+  async function captureOnceADay(
+    feature: AnalyticsFeature,
+    cacheKey: FeatureUsageCacheKey,
+    capture: () => Promise<boolean>,
   ): Promise<void> {
-    await runFeatureCaptureSerially(properties.feature, async () => {
+    const { featureUsageCache } = runtime
+    if (!featureUsageCache) {
+      await capture()
+      return
+    }
+
+    await runFeatureCaptureSerially(feature, async () => {
       const currentDay = getFeatureUsageDay(runtime.getCurrentDate())
-      const cacheKey = getDailyFeatureCacheKey(properties)
       let lastReportedDay: string | undefined
 
       try {
@@ -876,7 +924,7 @@ export function createBackgroundAnalytics(
         return
       }
 
-      if (!(await captureFeatureUsedEvent(properties))) {
+      if (!(await capture())) {
         return
       }
 
@@ -910,15 +958,16 @@ export function createBackgroundAnalytics(
     // accepted), so they skip the once-per-day adoption throttle, which would
     // drop the second same-day event. Their volume follows deliberate user
     // actions; see FEATURES_BYPASSING_DAILY_FEATURE_CACHE.
-    if (
-      !runtime.featureUsageCache ||
-      FEATURES_BYPASSING_DAILY_FEATURE_CACHE.has(normalizedProperties.feature)
-    ) {
+    if (FEATURES_BYPASSING_DAILY_FEATURE_CACHE.has(normalizedProperties.feature)) {
       await captureFeatureUsedEvent(normalizedProperties)
       return
     }
 
-    await captureFeatureUsedEventWithCache(normalizedProperties, runtime.featureUsageCache)
+    await captureOnceADay(
+      normalizedProperties.feature,
+      getDailyFeatureCacheKey(normalizedProperties),
+      () => captureFeatureUsedEvent(normalizedProperties),
+    )
   }
 
   /**
@@ -965,7 +1014,7 @@ export function createBackgroundAnalytics(
     }
 
     if (normalized.event !== ANALYTICS_CHAT_REVIEW_SUMMARY_SHOWN_EVENT) {
-      await captureSidePanelEvent(normalized)
+      await captureEvent(normalized)
       return
     }
 
@@ -985,7 +1034,7 @@ export function createBackgroundAnalytics(
       runtime.warn("Failed to read the day Chat's review summary was last counted", { error })
     }
 
-    if (!(await captureSidePanelEvent(event))) return
+    if (!(await captureEvent(event))) return
 
     try {
       await runtime.setStorageItem(CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY, day)
@@ -995,7 +1044,9 @@ export function createBackgroundAnalytics(
   }
 
   /** Whether it went to PostHog. */
-  async function captureSidePanelEvent(event: SidePanelAnalyticsEvent): Promise<boolean> {
+  async function captureEvent(
+    event: SidePanelAnalyticsEvent | DifficultWordsLevelEvent,
+  ): Promise<boolean> {
     try {
       const client = await getPostHogClient()
       if (!client) return false
@@ -1005,6 +1056,30 @@ export function createBackgroundAnalytics(
       runtime.warn(`Failed to capture ${event.event} in background`, { error })
       return false
     }
+  }
+
+  /**
+   * The difficult-words level picker's events, each at most once a day for a language: a picker
+   * left up comes up again on every page the tab loads. Off with the rest of analytics.
+   */
+  async function captureDifficultWordsLevelEventInBackground(
+    input: DifficultWordsLevelEvent,
+  ): Promise<void> {
+    if (!(await isAnalyticsEnabled())) {
+      return
+    }
+
+    const normalized = normalizeDifficultWordsLevelEvent(input)
+    if (!normalized) {
+      runtime.warn("Dropped an incomplete difficult-words level event")
+      return
+    }
+
+    await captureOnceADay(
+      ANALYTICS_FEATURE.DIFFICULT_WORDS,
+      `${ANALYTICS_FEATURE.DIFFICULT_WORDS}:${normalized.event}:${normalized.properties.lang}`,
+      () => captureEvent(normalized),
+    )
   }
 
   /**
@@ -1037,6 +1112,7 @@ export function createBackgroundAnalytics(
     captureBuiltInAiPromptEventInBackground,
     captureSiteIntroEventInBackground,
     captureSidePanelEventInBackground,
+    captureDifficultWordsLevelEventInBackground,
   }
 }
 
@@ -1047,4 +1123,5 @@ export const {
   captureBuiltInAiPromptEventInBackground,
   captureSiteIntroEventInBackground,
   captureSidePanelEventInBackground,
+  captureDifficultWordsLevelEventInBackground,
 } = backgroundAnalytics

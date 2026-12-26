@@ -31,8 +31,8 @@ const BUILT_IN_ACTION_DEFINITIONS: Record<BuiltInActionId, () => SelectionToolba
 }
 
 // A built-in action as it reads: its code-owned definition in the current UI
-// language, with the persisted enabled/provider/Notebase/shortcut state merged
-// on. A state without a shortcut has the action's default key.
+// language, with the persisted enabled/provider/Notebase/shortcut and save
+// destination state merged on. A state without a shortcut has the action's default key.
 export function getBuiltInAction(
   selectionToolbar: SelectionToolbarConfig,
   id: BuiltInActionId,
@@ -51,6 +51,9 @@ export function getBuiltInAction(
       ? { doubleClickTrigger: state.doubleClickTrigger }
       : {}),
     ...(state.notebaseConnection ? { notebaseConnection: state.notebaseConnection } : {}),
+    ...(state.saveDestination ? { saveDestination: state.saveDestination } : {}),
+    ...(state.anki ? { anki: state.anki } : {}),
+    ...(state.maimemo ? { maimemo: state.maimemo } : {}),
   }
 }
 
@@ -142,6 +145,17 @@ function toBuiltInState(
       skippedFieldIds: undefined,
       ...action.notebaseConnection,
     },
+    saveDestination: action.saveDestination,
+    anki: action.anki && {
+      createdModelFields: undefined,
+      skippedFieldIds: undefined,
+      ...action.anki,
+    },
+    maimemo: action.maimemo && {
+      notepadId: undefined,
+      wordFieldId: undefined,
+      ...action.maimemo,
+    },
     ...(keepsDefaultKey ? {} : { shortcut: action.shortcut }),
     doubleClickTrigger: action.doubleClickTrigger,
   }
@@ -176,7 +190,14 @@ export function patchSelectionToolbarAction(
   patch: Partial<
     Pick<
       SelectionToolbarCustomAction,
-      "enabled" | "providerId" | "notebaseConnection" | "shortcut" | "doubleClickTrigger"
+      | "enabled"
+      | "providerId"
+      | "notebaseConnection"
+      | "shortcut"
+      | "doubleClickTrigger"
+      | "saveDestination"
+      | "anki"
+      | "maimemo"
     >
   >,
 ): SelectionToolbarConfig {
