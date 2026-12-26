@@ -37,6 +37,7 @@ import {
   showConnectedAppSavedToast,
 } from "./connected-app-toasts"
 import { useSaveToNotebase } from "./use-save-to-notebase"
+import { useSaveToNotion } from "./use-save-to-notion"
 
 export interface SaveNoteRequest extends SaveToNotebaseRequest {
   /** Where to save this once. Left out: the action's default destination. */
@@ -58,6 +59,7 @@ export interface SaveNoteRequest extends SaveToNotebaseRequest {
  */
 export function useSaveNote() {
   const notebase = useSaveToNotebase()
+  const notion = useSaveToNotion()
   const store = useStore()
   const [savingApp, setSavingApp] = useState<ConnectedAppId | null>(null)
 
@@ -117,7 +119,15 @@ export function useSaveNote() {
 
   const save = async (request: SaveNoteRequest): Promise<SaveToNotebaseOutcome> => {
     const { destination: requested, onRetried: _onRetried, ...notebaseRequest } = request
-    const destination = requested ?? getEffectiveSaveDestination(readConnected(), request.action)
+    // getEffectiveSaveDestination cannot read Notion's out-of-config connection
+    // and maps a Notion default to notebase; keep Notion here and let notion.save
+    // report setup_required rather than writing to Notebase.
+    const destination =
+      requested ??
+      (request.action.saveDestination === "notion"
+        ? "notion"
+        : getEffectiveSaveDestination(readConnected(), request.action))
+    if (destination === "notion") return notion.save(request)
     return destination === "notebase"
       ? notebase.save(notebaseRequest)
       : saveToApp(destination, request)
@@ -277,11 +287,13 @@ export function useSaveNote() {
 
   return {
     save,
-    isSaving: notebase.isSaving || savingApp !== null,
+    isSaving: notebase.isSaving || savingApp !== null || notion.isSaving,
     /** The app a save is on its way to, if any. */
     savingApp,
     /** Where a save is on its way to, if one is. */
-    savingTo: savingApp ?? (notebase.isSaving ? ("notebase" as const) : null),
+    savingTo:
+      savingApp ??
+      (notion.isSaving ? ("notion" as const) : notebase.isSaving ? ("notebase" as const) : null),
     isAuthenticated: notebase.isAuthenticated,
     hasCurrentAccount: notebase.hasCurrentAccount,
   }

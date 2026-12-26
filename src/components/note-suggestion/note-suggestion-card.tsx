@@ -7,6 +7,7 @@ import type { NoteSuggestionNoteRecord } from "@/utils/note-suggestion/types"
 import { IconBookmarkPlus } from "@tabler/icons-react"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useId, useRef, useState } from "react"
+import { useNotionConnection } from "@/components/custom-action/use-notion-connection"
 import { useSaveNote } from "@/components/custom-action/use-save-note"
 import { Button } from "@/components/ui/base-ui/button"
 import { Checkbox } from "@/components/ui/base-ui/checkbox"
@@ -22,12 +23,12 @@ import { Switch } from "@/components/ui/base-ui/switch"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { useConnectedAppStates } from "@/hooks/use-maimemo-connected"
 import { configAtom, writeConfigAtom } from "@/utils/atoms/config"
-import { getEffectiveSaveDestination } from "@/utils/connected-apps/action-settings"
 import { findSelectionToolbarAction } from "@/utils/custom-actions"
 import { isFeatureSwitchOn, setFeatureOn } from "@/utils/features"
 import { i18n } from "@/utils/i18n"
 import { trackNoteSuggestionEvent } from "@/utils/note-suggestion/analytics"
 import { getOutputSchemaFingerprint } from "@/utils/notebase/pending-save"
+import { resolveSaveDestination } from "@/utils/notion/save-destination"
 import { cn } from "@/utils/styles/utils"
 
 function formatNoteValue(value: string | number | null): string | null {
@@ -108,14 +109,16 @@ export function NoteSuggestionCard({
   // save button. Kept from the save once it is done.
   const liveDestinationAction = findSelectionToolbarAction(selectionToolbar, actionSnapshot.id)
   // Maimemo's connection is the account's, asked only when it is the default;
-  // until the answer, the default is taken at its word.
+  // until the answer, the default is taken at its word. Notion's is asked of
+  // the background the same way.
   const defaultsToMaimemo = liveDestinationAction?.saveDestination === "maimemo"
   const connected = useConnectedAppStates({
     enabled: defaultsToMaimemo,
     maimemoWhileUnknown: defaultsToMaimemo,
   })
+  const notion = useNotionConnection()
   const defaultDestination: SaveDestination = liveDestinationAction
-    ? getEffectiveSaveDestination(connected, liveDestinationAction)
+    ? resolveSaveDestination({ ...connected, notion: notion.connected }, liveDestinationAction)
     : "notebase"
   const [savedDestination, setSavedDestination] = useState<SaveDestination | null>(null)
   const destination = savedDestination ?? defaultDestination

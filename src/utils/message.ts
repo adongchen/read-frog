@@ -100,6 +100,11 @@ interface ProtocolMap {
     action: NotionAction
     result: Record<string, unknown>
   }) => Promise<{ ok: true; url: string } | { ok: false; code?: "setup_required"; message: string }>
+  /** Whether Notion can be saved to, without handing its token to the sender. */
+  getNotionConnectionState: () => Promise<{
+    connected: boolean
+    databaseName: string | null
+  }>
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

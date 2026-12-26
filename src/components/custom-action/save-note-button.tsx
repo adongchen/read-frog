@@ -4,7 +4,7 @@ import type { SurfaceByFeature } from "@/types/analytics"
 import type { ConnectedAppId, SaveDestination } from "@/types/config/connected-apps"
 import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
 import { IconChevronDown, IconExternalLink, IconSettings } from "@tabler/icons-react"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { SaveDestinationIcon } from "@/components/connected-app-icon"
 import { Button } from "@/components/ui/base-ui/button"
 import { ButtonGroup } from "@/components/ui/base-ui/button-group"
@@ -20,18 +20,16 @@ import {
 import { useSelectionPopoverOverlayProps } from "@/components/ui/selection-popover"
 import { SELECTION_TOOLBAR_FOOTER_COMPACT_CLASSES } from "@/components/ui/selection-popover/selection-toolbar-footer-compact"
 import { useConnectedAppStates } from "@/hooks/use-maimemo-connected"
-import { CONNECTED_APP_IDS } from "@/types/config/connected-apps"
+import { SAVE_DESTINATIONS } from "@/types/config/connected-apps"
 import { authClient } from "@/utils/auth/auth-client"
-import {
-  canSaveToConnectedApp,
-  getEffectiveSaveDestination,
-} from "@/utils/connected-apps/action-settings"
+import { canSaveToConnectedApp } from "@/utils/connected-apps/action-settings"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
 import { buildConnectedAppRoute, buildCustomActionOptionsRoute } from "@/utils/navigation"
 import { sanitizeCustomActionNotebaseConnection } from "@/utils/notebase/connection"
+import { resolveSaveDestination } from "@/utils/notion/save-destination"
 import { cn } from "@/utils/styles/utils"
-import { getConnectedAppName } from "./connected-app-toasts"
+import { useNotionConnection } from "./use-notion-connection"
 import { useSaveNote } from "./use-save-note"
 
 function saveLabel(destination: SaveDestination): string {
@@ -40,9 +38,7 @@ function saveLabel(destination: SaveDestination): string {
 }
 
 function destinationName(destination: SaveDestination): string {
-  return destination === "notebase"
-    ? i18n.t("connectedApps.names.notebase")
-    : getConnectedAppName(destination)
+  return i18n.t(`connectedApps.names.${destination}`)
 }
 
 /**
@@ -96,8 +92,12 @@ export function SaveNoteButton({
     action.outputSchema,
   )
   const { isPending: isSessionPending } = authClient.useSession()
-  const { save, isSaving, savingApp, isAuthenticated, hasCurrentAccount } = useSaveNote()
-  const defaultDestination = getEffectiveSaveDestination(connected, action)
+  const { save, isSaving, savingTo, isAuthenticated, hasCurrentAccount } = useSaveNote()
+  const notion = useNotionConnection()
+  const defaultDestination = resolveSaveDestination(
+    { ...connected, notion: notion.connected },
+    action,
+  )
 
   useEffect(() => {
     onSavingChange?.(isSaving)
@@ -130,13 +130,43 @@ export function SaveNoteButton({
   }
 
   const isSavingDefault =
-    defaultDestination === "notebase" ? !!connection && isSaving && !savingApp : savingApp !== null
+    defaultDestination === "notebase"
+      ? !!connection && isSaving && savingTo === "notebase"
+      : savingTo === defaultDestination
   const label = isSavingDefault
     ? i18n.t("action.saveToNotebaseSaving")
     : saveLabel(defaultDestination)
-  const others = (["notebase", ...CONNECTED_APP_IDS] as const).filter(
-    (destination) => destination !== defaultDestination,
-  )
+  const others = SAVE_DESTINATIONS.filter((destination) => destination !== defaultDestination)
+
+  const notionRow = () => {
+    if (notion.connected !== false) {
+      return (
+        <DropdownMenuItem disabled={cannotSaveTo("notion")} onClick={() => saveTo("notion")}>
+          <SaveDestinationIcon destination="notion" />
+          <span className="truncate">{destinationName("notion")}</span>
+          {notion.databaseName && (
+            <span className="ml-auto max-w-32 truncate pl-3 text-xs text-muted-foreground">
+              {notion.databaseName}
+            </span>
+          )}
+        </DropdownMenuItem>
+      )
+    }
+    return (
+      <DropdownMenuItem
+        onClick={() =>
+          openOptions(buildCustomActionOptionsRoute(action.id, { tab: "save", card: "notion" }))
+        }
+      >
+        <SaveDestinationIcon destination="notion" className="opacity-60" />
+        <span className="truncate text-muted-foreground">{destinationName("notion")}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1 pl-3 text-xs text-muted-foreground">
+          {i18n.t("connectedApps.menu.goConnect")}
+          <IconExternalLink className="size-3!" />
+        </span>
+      </DropdownMenuItem>
+    )
+  }
 
   const appRow = (app: ConnectedAppId) => {
     if (canSaveToConnectedApp(connected, action, app)) {
@@ -230,6 +260,8 @@ export function SaveNoteButton({
                     </span>
                   )}
                 </DropdownMenuItem>
+              ) : destination === "notion" ? (
+                <Fragment key={destination}>{notionRow()}</Fragment>
               ) : (
                 appRow(destination)
               ),

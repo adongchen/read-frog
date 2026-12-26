@@ -8,6 +8,7 @@ import { IconChevronDown, IconExternalLink } from "@tabler/icons-react"
 import { useAtom, useSetAtom } from "jotai"
 import { useState } from "react"
 import { SaveDestinationIcon } from "@/components/connected-app-icon"
+import { useNotionConnection } from "@/components/custom-action/use-notion-connection"
 import {
   Collapsible,
   CollapsibleContent,
@@ -16,16 +17,19 @@ import {
 import { Switch } from "@/components/ui/base-ui/switch"
 import { useConnectedAppStates } from "@/hooks/use-maimemo-connected"
 import { SAVE_DESTINATIONS } from "@/types/config/connected-apps"
-import {
-  canSaveToConnectedApp,
-  getEffectiveSaveDestination,
-  withConnectedAppTurnedOff,
-} from "@/utils/connected-apps/action-settings"
+import { withConnectedAppTurnedOff } from "@/utils/connected-apps/action-settings"
+import { BUILT_IN_DICTIONARY_ACTION_ID } from "@/utils/constants/custom-action"
 import { buildConnectedAppRoute, getSaveToCardId } from "@/utils/navigation"
 import { sanitizeCustomActionNotebaseConnection } from "@/utils/notebase/connection"
+import {
+  canSaveToDestination,
+  resolveSaveDestination,
+  type SaveDestinationStates,
+} from "@/utils/notion/save-destination"
 import { cn } from "@/utils/styles/utils"
 import { saveToCardsOpenAtom } from "../atoms"
 import { showTurnOnFailedToast, useTurnedOnSettings } from "../connected-apps/use-connected-apps"
+import { NotionSettings } from "../notion-settings"
 import { useActionEditor } from "./action-editor"
 import { AnkiDestinationSettings } from "./anki-destination-settings"
 import { MaimemoDestinationSettings } from "./maimemo-destination-settings"
@@ -34,20 +38,23 @@ import { destinationName, t, useSaveSettings } from "./save-to-settings"
 /**
  * Which apps are connected, read again when the page comes back into view:
  * the reader connects Maimemo on the website. Until the account answers, the
- * action's own Maimemo switch stands in.
+ * action's own Maimemo switch stands in. Notion is asked of the background,
+ * which keeps its connection.
  */
-function useConnectedForTab() {
+function useConnectedForTab(): SaveDestinationStates {
   const { values } = useSaveSettings()
-  return useConnectedAppStates({
+  const connected = useConnectedAppStates({
     refetchOnReturn: true,
     maimemoWhileUnknown: values.maimemo?.enabled === true,
   })
+  const notion = useNotionConnection()
+  return { ...connected, notion: notion.connected }
 }
 
 function DefaultDestinationChoice() {
   const connected = useConnectedForTab()
   const { values, update } = useSaveSettings()
-  const current = getEffectiveSaveDestination(connected, values)
+  const current = resolveSaveDestination(connected, values)
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="text-sm font-medium">{t("defaultLabel")}</span>
@@ -57,8 +64,7 @@ function DefaultDestinationChoice() {
         className="flex gap-0.5 rounded-lg bg-muted p-0.5"
       >
         {SAVE_DESTINATIONS.map((destination) => {
-          const usable =
-            destination === "notebase" || canSaveToConnectedApp(connected, values, destination)
+          const usable = canSaveToDestination(connected, values, destination)
           const checked = current === destination
           return (
             <button
@@ -98,8 +104,7 @@ function DestinationCard({
   const connected = useConnectedForTab()
   const { values } = useSaveSettings()
   const [openCards, setOpenCards] = useAtom(saveToCardsOpenAtom)
-  const open =
-    openCards[destination] ?? getEffectiveSaveDestination(connected, values) === destination
+  const open = openCards[destination] ?? resolveSaveDestination(connected, values) === destination
   return (
     <Collapsible
       open={open}
@@ -244,6 +249,24 @@ function ConnectedAppCard({ app }: { app: ConnectedAppId }) {
 }
 
 /**
+ * Notion's connection, which every action shares: the database in the reader's
+ * account, and one data source per action made on its first save.
+ */
+function NotionDestinationCard() {
+  const { action } = useActionEditor().state
+  const notion = useNotionConnection()
+  if (action.id === BUILT_IN_DICTIONARY_ACTION_ID) return null
+  return (
+    <DestinationCard
+      destination="notion"
+      summary={notion.connected ? (notion.databaseName ?? t("notConnected")) : t("notConnected")}
+    >
+      <NotionSettings onConnected={notion.refresh} />
+    </DestinationCard>
+  )
+}
+
+/**
  * Where the action's results are saved: one default for its save button, and
  * a card for each destination's settings.
  */
@@ -256,6 +279,7 @@ export function SaveToTab({ notebase }: { notebase: React.ReactNode }) {
       </DestinationCard>
       <ConnectedAppCard app="anki" />
       <ConnectedAppCard app="maimemo" />
+      <NotionDestinationCard />
     </div>
   )
 }

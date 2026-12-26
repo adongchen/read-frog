@@ -42,8 +42,8 @@ import {
 import { customActionRequestAtom } from "./atoms"
 import { CustomActionContent } from "./custom-action-content"
 import { CustomActionToolButton } from "./custom-action-tool-button"
-import { NoteFieldsEditor } from "./note-fields-editor"
-import { SaveToNotionButton } from "./save-to-notion-button"
+import { EditNoteButton, NoteFieldsEditor } from "./note-fields-editor"
+import { SaveNoteButton } from "./save-note-button"
 import {
   buildCustomActionExecutionPlan,
   useCustomActionExecution,
@@ -417,8 +417,8 @@ function Content() {
 function Footer({
   children,
   followUp = false,
-  getNoteOrigin: _getNoteOrigin,
-  onSave: _onSave,
+  getNoteOrigin,
+  onSave,
 }: {
   children?: ReactNode
   followUp?: boolean
@@ -431,6 +431,7 @@ function Footer({
 }) {
   const {
     action,
+    cardSurface,
     error,
     isRunning,
     noteEditor,
@@ -438,7 +439,6 @@ function Footer({
     providers,
     regenerate,
     request,
-    result,
     sourceEdit,
     targetCode,
     titleText,
@@ -473,7 +473,26 @@ function Footer({
     >
       {action && (
         <>
-          <SaveToNotionButton action={action} isRunning={isRunning} result={result} />
+          {noteEditor.fields.length > 0 && (
+            <EditNoteButton pressed={noteEditor.open} onPressedChange={noteEditor.setOpen} />
+          )}
+          <SaveNoteButton
+            action={action}
+            failed={!!error}
+            isRunning={isRunning}
+            result={noteEditor.note}
+            edited={noteEditor.edited}
+            invalid={noteEditor.invalidFieldNames.length > 0}
+            onSavingChange={noteEditor.setSaving}
+            surface={cardSurface}
+            getNoteOrigin={getNoteOrigin ?? (() => request.noteOrigin)}
+            onSave={(outcome) => {
+              // Saved, or on its way through a sign-in or a new Notebase: the
+              // editor's work is done. A failed save keeps it open to retry.
+              if (outcome !== "failed") noteEditor.setOpen(false)
+              onSave?.(outcome)
+            }}
+          />
           <CustomActionToolButton action={action} />
         </>
       )}

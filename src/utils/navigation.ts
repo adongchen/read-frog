@@ -248,7 +248,9 @@ function parseCustomActionEditorTab(
 
 function parseSaveDestination(value: string | null): SaveDestination | null {
   const card = value?.trim()
-  return card === "notebase" || card === "anki" || card === "maimemo" ? card : null
+  return card === "notebase" || card === "anki" || card === "maimemo" || card === "notion"
+    ? card
+    : null
 }
 
 function parseConnectedApp(value: string | null): ConnectedAppId | null {

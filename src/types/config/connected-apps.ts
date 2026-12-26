@@ -7,7 +7,9 @@ import { z } from "zod"
 export const CONNECTED_APP_IDS = ["anki", "maimemo"] as const
 export type ConnectedAppId = (typeof CONNECTED_APP_IDS)[number]
 
-export const SAVE_DESTINATIONS = ["notebase", ...CONNECTED_APP_IDS] as const
+// Notion is a destination of this fork (src/utils/notion/), not a connected app:
+// its token lives outside the config, so it has no per-action settings here.
+export const SAVE_DESTINATIONS = ["notebase", ...CONNECTED_APP_IDS, "notion"] as const
 export type SaveDestination = (typeof SAVE_DESTINATIONS)[number]
 export const saveDestinationSchema = z.enum(SAVE_DESTINATIONS)
 

@@ -1,4 +1,5 @@
 import type { SaveDestination } from "@/types/config/connected-apps"
+import { IconBrandNotion } from "@tabler/icons-react"
 import ankiIcon from "@/assets/connected-apps/anki.png?url&no-inline"
 import maimemoIcon from "@/assets/connected-apps/maimemo.png?url&no-inline"
 import readFrogIcon from "@/assets/icons/read-frog.png?url&no-inline"
@@ -19,6 +20,9 @@ export function SaveDestinationIcon({
   destination: SaveDestination
   className?: string
 }) {
+  if (destination === "notion") {
+    return <IconBrandNotion aria-hidden className={cn("size-4 shrink-0", className)} />
+  }
   return (
     <img
       // Made absolute: in a web page, a bare path would load from the page's site.
