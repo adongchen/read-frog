@@ -43,12 +43,14 @@ import { setupIframeInjection } from "./iframe-injection"
 import { createInPagePanels, setupInPagePanelMessageHandler } from "./in-page-panel"
 import { setupInPagePopupMessageHandler } from "./in-page-popup"
 import { setupLLMGenerateTextMessageHandlers } from "./llm-generate-text"
+import { dispatchMangaPort, setupMangaHandlers } from "./manga"
 import { initMockData } from "./mock-data"
 import { newUserGuide } from "./new-user-guide"
 import { setupNotebasePendingSaveProcessor } from "./notebase-pending-save"
 import { setupNotionNotesHandlers } from "./notion-notes"
 import { setupPageTranslationHandlers } from "./page-translation"
 import { setupPdfReaderHandoff } from "./pdf-reader-handoff"
+import { joinPopupModeSwitch, setupPopupModeSwitchHandler } from "./popup-mode-switch"
 import { setupProviderCycleShortcuts } from "./provider-cycle-shortcuts"
 import { proxyFetch } from "./proxy-fetch"
 import { setupSelectionToolbarHiddenUntilReload } from "./selection-toolbar-hidden"
@@ -76,6 +78,13 @@ export default defineBackground({
       // install time is ever recorded, and it must not be lost to a service worker dying
       // during the slower work below.
       await ensureInstalledAtRecorded()
+
+      // Before the guide tab opens below: its steps send people to the popup.
+      if (details.reason === "install") {
+        await joinPopupModeSwitch().catch((error: unknown) => {
+          log.warn("Could not draw this install's experiment arm", { error })
+        })
+      }
 
       await ensureInitializedConfig()
 
@@ -170,7 +179,7 @@ export default defineBackground({
     })
 
     browser.runtime.onConnect.addListener((port) => {
-      if (!dispatchBackgroundStreamPort(port)) dispatchChatPort(port)
+      if (!dispatchBackgroundStreamPort(port) && !dispatchMangaPort(port)) dispatchChatPort(port)
     })
     setupChatMessageHandlers(() => backgroundReady)
 
@@ -185,6 +194,7 @@ export default defineBackground({
 
     newUserGuide()
     setupFeatureUsedEventHandlers()
+    setupPopupModeSwitchHandler()
     translationMessage()
     registerActionIconListeners()
 
@@ -242,6 +252,7 @@ export default defineBackground({
     setupSelectionToolbarHiddenUntilReload()
     setupPdfReaderHandoff()
     setupSiteIntroHandlers()
+    setupMangaHandlers()
 
     // i18n bootstrap for the non-React background context. Runs after the synchronous
     // listener registration above (MV3 requires listeners before the first await). The

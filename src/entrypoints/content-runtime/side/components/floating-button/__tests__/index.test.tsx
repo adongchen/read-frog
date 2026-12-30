@@ -12,6 +12,12 @@ import FloatingButton from ".."
 const toastAddMock = vi.fn<(...args: any[]) => any>()
 const toastCloseMock = vi.fn<(...args: any[]) => any>()
 const signedInMock = vi.hoisted(() => ({ data: false }))
+const mangaMock = vi.hoisted(() => ({
+  available: false,
+  enabled: false,
+  starting: false,
+  hint: false,
+}))
 
 vi.mock("#imports", () => ({
   browser: {
@@ -64,6 +70,11 @@ vi.mock("@/utils/atoms/config", async () => {
 vi.mock("@/utils/difficult-words/tab-state", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/difficult-words/tab-state")>()),
   useDifficultWordsSignedIn: () => ({ data: signedInMock.data }),
+}))
+
+vi.mock("../../../manga/ui/use-manga", () => ({
+  useMangaSnapshot: () => mangaMock,
+  useMangaSwitch: (name: keyof typeof mangaMock) => mangaMock[name],
 }))
 
 vi.mock("../../../atoms", () => ({
@@ -131,6 +142,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   signedInMock.data = false
+  mangaMock.available = false
   difficultWordsTab.update({ enabled: false, count: 0 })
   vi.mocked(sendMessage).mockReset()
   for (const port of popupFrameParts.ports) port.close()
@@ -701,6 +713,46 @@ describe("toolkit", () => {
   })
 })
 
+describe("on a manga page", () => {
+  const TOOLS = "options.floatingButton.toolkit.tools"
+
+  it("leaves the tools for text to the Toolkit, but for one that is on, to be switched off", () => {
+    mangaMock.available = true
+    signedInMock.data = true
+    renderFloatingButton({ clickAction: "panel" }, { sidePanelOn: true })
+    const scan = () => screen.queryByRole("button", { name: "difficultWords.scanTooltip" })
+    const clear = () => screen.queryByRole("button", { name: "difficultWords.clearCount" })
+    const translate = "options.floatingButton.tooltips.togglePageTranslation"
+    expect(scan()).toBeNull()
+    expect(screen.queryByRole("button", { name: translate })).toBeNull()
+
+    act(() => difficultWordsTab.update({ enabled: true, count: 7 }))
+    expect(clear()).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "options.floatingButton.toolkit.title" }))
+    fireEvent.click(screen.getByText(`${TOOLS}.translate`))
+    expect(actionMessages()).toEqual([
+      ["tryToSetEnablePageTranslationOnContentScript", { enabled: true }],
+    ])
+  })
+
+  // Another element in its place would never hear the end of a drag that began on the first.
+  it("keeps the frog's element as it is dragged out of the tab it shares, and back", () => {
+    mangaMock.available = true
+    renderFloatingButton()
+    const frog = getMainButton()
+    const pointer = { pointerId: 1, pointerType: "mouse", button: 0, clientY: 400 }
+    fireEvent.pointerDown(frog, { ...pointer, clientX: 1000 })
+    fireEvent.pointerMove(frog, { ...pointer, clientX: 300 })
+    expect(screen.queryByTestId("manga-button")).toBeNull()
+    expect(getMainButton()).toBe(frog)
+
+    fireEvent.pointerUp(frog, { ...pointer, clientX: 300 })
+    expect(screen.getByTestId("manga-button")).toBeInTheDocument()
+    expect(getMainButton()).toBe(frog)
+  })
+})
+
 describe("the gear's popup", () => {
   const SETTINGS = "options.floatingButton.tooltips.settings"
 
@@ -821,6 +873,31 @@ describe("the gear's popup", () => {
     expect(popupFrames()).toHaveLength(1)
     unmount()
     expect(actionMessages()).toContainEqual(["inPagePopupClosed", { token: "second" }])
+  })
+
+  it("gives the focus back to the gear as the popup closes, but not after a click that leaves it to the page", async () => {
+    answerTokens("first", "second", "third")
+    renderFloatingButton()
+    const closeWith = async (opening: number, message: object) => {
+      act(() => gear().focus())
+      fireEvent.click(gear())
+      await waitFor(() => expect(popupFrameParts.frames).toHaveLength(opening))
+      act(() => {
+        popupFrameParts.frames[opening - 1]!.dispatchEvent(new Event("load"))
+      })
+      // As the frame has it while the reader is in the popup.
+      act(() => gear().blur())
+      popupFrameParts.ports[opening - 1]!.postMessage(message)
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: SETTINGS })).toBeNull())
+      await act(async () => {})
+    }
+
+    await closeWith(1, { type: "close", returnFocus: false })
+    expect(gear()).not.toHaveFocus()
+    await closeWith(2, { type: "close" })
+    expect(gear()).toHaveFocus()
+    await closeWith(3, { type: "close", returnFocus: true })
+    expect(gear()).toHaveFocus()
   })
 
   it("opens the options page instead on a page its server sandboxes, where the popup can't show", () => {

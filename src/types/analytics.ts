@@ -77,6 +77,11 @@ export const ANALYTICS_FAILURE_REASONS = [
   "note_limit",
   "not_found",
   "validation",
+  // Video subtitles: the video's own caption track could not be loaded.
+  "no_subtitles",
+  "video_not_found",
+  "timeout",
+  "track_load_failed",
   // The user closed the save dialog without saving or logging in.
   "dismissed",
   "unknown",
@@ -293,7 +298,7 @@ export interface SiteIntroEventProperties {
 /**
  * A site intro card's events, built in the background, which owns the intro's record and
  * adds the sender tab's `site_domain`. A card stays until someone closes it, so dismissed
- * has no timeout.
+ * has no timeout. The manga button's hint goes by itself, and nothing is sent for that.
  */
 export type SiteIntroEvent =
   | { event: "site_intro_shown"; properties: SiteIntroEventProperties }
@@ -302,6 +307,47 @@ export type SiteIntroEvent =
       event: "site_intro_dismissed"
       properties: SiteIntroEventProperties & { method: Exclude<SiteIntroAction, "open"> }
     }
+
+/**
+ * Manga translation's events, built in the background, which adds the sender tab's
+ * `site_domain`. `manga_image_blocked`: a supported site kept the extension from reading its
+ * pages, so its rule needs fixing. `status` is the HTTP status the picture answered, or null
+ * when there was none to read.
+ */
+export type MangaAnalyticsEvent = {
+  event: "manga_image_blocked"
+  properties: { rule_id: string; status: number | null }
+}
+
+/**
+ * An experiment's two arms: `control` keeps things as they were, `test` is the change. The
+ * extension draws the arm; PostHog only reads it, from the exposure event.
+ */
+export const EXPERIMENT_VARIANTS = ["control", "test"] as const
+
+export type ExperimentVariant = (typeof EXPERIMENT_VARIANTS)[number]
+
+/** Sent once per install, the first time its arm is shown with analytics on. */
+export interface ExperimentExposedEvent {
+  event: "experiment_exposed"
+  properties: {
+    experiment: "popup-mode-switch"
+    variant: ExperimentVariant
+    /** Where PostHog's experiment looks for the arm; the same value as `variant`. */
+    "$feature/popup-mode-switch": ExperimentVariant
+  }
+}
+
+/** Where page translation can be switched between its modes. */
+export const TRANSLATION_MODE_SURFACES = ["popup", "shortcut", "options"] as const
+
+export type TranslationModeSurface = (typeof TRANSLATION_MODE_SURFACES)[number]
+
+/** Someone switched page translation to `translation_mode`. */
+export interface TranslationModeChangedEvent {
+  event: "translation_mode_changed"
+  properties: { translation_mode: TranslationMode; surface: TranslationModeSurface }
+}
 
 /** The side panel's tools, as its rail lists them. */
 export const SIDE_PANEL_ANALYTICS_TOOLS = ["chat", "translate", "review"] as const

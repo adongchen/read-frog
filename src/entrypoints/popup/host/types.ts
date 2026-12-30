@@ -1,4 +1,5 @@
 import type { DifficultWordsTabState } from "@/utils/difficult-words/types"
+import type { MangaTabState } from "@/utils/manga/protocol"
 
 /**
  * The tab the popup is for: the window's active tab for the toolbar's popup, the tab whose page
@@ -34,8 +35,14 @@ export interface PopupHost {
   getDifficultWordsState: (tabId: number) => Promise<DifficultWordsTabState>
   setDifficultWordsEnabled: (tabId: number, enabled: boolean) => Promise<DifficultWordsTabState>
   togglePageTranslationDiagnostics: (tabId: number) => Promise<void>
+  getMangaTabState: (tabId: number) => Promise<MangaTabState>
+  setMangaEnabled: (tabId: number, enabled: boolean) => Promise<MangaTabState>
   /** Whether the extension can run scripts in the tab's page, as it could after a refresh. */
   canScriptTab: (tabId: number) => Promise<boolean>
-  /** The toolbar's popup closes its window; the popup in a page asks the gear to take it off. */
-  close: () => void
+  /**
+   * The toolbar's popup closes its window; the popup in a page asks the gear to take it off, and
+   * to take the focus back unless `returnFocus` is false. The browser gives the page the focus
+   * itself as the toolbar's popup closes.
+   */
+  close: (options?: { returnFocus: boolean }) => void
 }

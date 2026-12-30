@@ -25,9 +25,11 @@ export function createPagePopupHost({
     setDifficultWordsEnabled: (_tabId, enabled) =>
       sendMessage("setOwnTabDifficultWordsEnabled", { enabled }),
     togglePageTranslationDiagnostics: () => sendMessage("toggleOwnTabPageTranslationDiagnostics"),
+    getMangaTabState: () => sendMessage("getOwnTabMangaState"),
+    setMangaEnabled: (_tabId, enabled) => sendMessage("setOwnTabMangaEnabled", { enabled }),
     // The gear that opened it runs in the page.
     canScriptTab: async () => true,
-    close: () => post({ type: "close" }),
+    close: (options) => post({ type: "close", ...options }),
   }
 }
 

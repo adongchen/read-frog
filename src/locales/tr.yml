@@ -255,9 +255,9 @@ popup:
   sourceLang: Kaynak
   targetLang: Hedef
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: Sağlayıcılar
+    description: Her özellik için kullanılacak sağlayıcıyı seçin
+    open: Sağlayıcı ayarlarını aç
   translate: Çevir
   showOriginal: Orijinali Göster
   enabledFloatingButton: Yüzen butonu etkinleştir
@@ -276,6 +276,13 @@ popup:
       translationOnly:
         current: "Geçerli mod: Yalnızca çeviri"
         action: İki dilli moda geçmek için tıklayın
+  translationModeMenu:
+    bilingual:
+      name: İki dilli
+      description: Orijinalin altında çeviri
+    translationOnly:
+      name: Yalnızca çeviri
+      description: Orijinalin yerine çeviri
   hub:
     tooltip: Birden fazla çeviri modeliyle aynı anda metin çevirin
   usage:
@@ -301,6 +308,11 @@ popup:
     title: "Çeviri ayarları"
     tooltip: "Bu site ve Sayfa Çevirisi için anahtarlar"
     thisSite: "Bu site"
+  paymentDue:
+    title: "$1 yenileme ödemesi alınamadı"
+    description: "$1 tarihine kadar ödeyin, yoksa hesabınız ücretsiz plana geçer."
+    action: "Şimdi öde"
+    dismiss: "Kapat"
   storeReview:
     title: Read Frog'u beğendiniz mi?
     description: Mağazaya bırakacağınız kısa bir değerlendirme, diğer okurların onu bulmasına yardımcı olur.
@@ -555,6 +567,7 @@ options:
         inputTranslation: Giriş çevirisi
         languageDetection: Dil algılama
         pdfTranslation: PDF çevirisi
+        mangaTranslation: Manga çevirisi
         chat: Sohbet
     sponsorCta: Hızlı ve uygun maliyetli yapay zekâ al
     sponsorCtaIfapi: READFROG koduyla +%10 bakiye
@@ -593,6 +606,7 @@ options:
         cancel: İptal
       atLeastOneLLMProvider: En az bir LLM çeviri sağlayıcısı gereklidir.
       featureWouldLoseProvider: 'Silinemiyor: "$1" özelliğini çalıştırabilecek hiçbir sağlayıcı kalmayacak.'
+      providerInUseCannotDisable: '"$1" şu anda $2 özellik tarafından kullanıldığı için devre dışı bırakılamaz.'
       duplicateProviderName: 'Yinelenen sağlayıcı adı "$1"'
       defaultProvider:
         translate: Varsayılan çeviri sağlayıcısı olarak ayarla
@@ -623,7 +637,7 @@ options:
       temperature: Sıcaklık
       temperatureHint: Yanıtlardaki rastgeleliği kontrol eder. Düşük değerler (0) daha belirleyici, yüksek değerler daha yaratıcıdır. Aralık sağlayıcıya göre değişir. Sağlayıcı varsayılanını kullanmak için boş bırakın.
       reasoning:
-        title: Reasoning
+        title: Akıl yürütme
       chatImages:
         title: "Sohbette görselleri okur"
         hint: "Sohbette eklediğin görseller bu modele gönderilir. Yalnızca model görselleri okuyabiliyorsa aç."
@@ -1342,6 +1356,8 @@ options:
           confirm: Sil
           cancel: İptal
       templates:
+        dialogTitle: Şablon seçin
+        dialogDescription: Hızlıca yeni bir AI eylemi oluşturmak için bir şablon seçin veya sıfırdan başlayın.
         dictionary:
           name: "Sözlük"
           description: "Sözcükleri tanım, okunuş ve paragraf çevirisiyle arayın"
@@ -1524,6 +1540,8 @@ options:
           unchangedLabel: "Değiştirilecek bir şey yok"
           removeLabel: "sil"
         blank:
+          name: Boş
+          description: Boş bir eylemle sıfırdan başlayın
           prompt: |-
             ## Girdi
             Seçim: {{selection}}
@@ -2828,3 +2846,65 @@ connectedApps:
       notepadMissing: "“$1” şu an bağlı Maimemo hesabında yok. Başka bir liste seçin ya da yeni bir tane oluşturun."
       createFailed: "Liste oluşturulamadı. Maimemo'nun yanıtı: $1"
       wordOnly: "Maimemo yalnızca kelimenin kendisini saklar; diğer alanlar kaydedilmez."
+manga:
+  button:
+    translate: "Mangayı çevir"
+    "on": "Açık · orijinal mangayı görmek için tıklayın"
+  hint:
+    title: "Mangayı çevirmek için buraya tıklayın"
+    description: "Açıkken sayfalar siz okudukça çevrilir"
+    close: "Kapat"
+  bar:
+    working: "Çevriliyor…"
+    queued: "Sırada · yaklaşık $1 sn"
+    failed: "Çevrilemedi"
+    retry: "Tekrar dene"
+    holdToPeek: "Orijinali görmek için basılı tutun"
+    cancel: "Bu sayfayı çevirme"
+    close: "Kapat"
+    restore: "Bu sayfanın orijinalini göster"
+  dialog:
+    login:
+      title: "Manga çevirmek için giriş yapın"
+      description: "Giriş yaptığınızda ücretsiz manga çeviri sayfalarınız olur."
+    free:
+      title: "Ücretsiz manga çeviri sayfalarınız bitti"
+      description: "Pro'ya geçin, manga hemen çevrilmeye devam etsin."
+      benefit1: "Ayda 500 manga sayfası, ücretsiz planda toplam $1"
+      benefit2: "Ayda yaklaşık 3.000 web sayfası ve yaklaşık 200 saat video altyazısı"
+      benefit3: "Sınırsız not ve kart tekrarı"
+      note: "Her sayfa, yerleşik AI'ın haftalık kotasından da biraz kullanır. Henüz çevrilmemiş sayfalar olduğu gibi kalır."
+    paid:
+      title: "Bu ayın manga çeviri sayfaları bitti"
+    pro:
+      description: "Pro'da ayda $1 sayfa var, $2 tarihinde yenilenir. Ultra'da ayda 1.400: geçin, manga hemen çevrilmeye devam etsin."
+    ultra:
+      description: "Ultra'da ayda $1 sayfa var, $2 tarihinde yenilenir. Henüz çevrilmemiş sayfalar olduğu gibi kalır."
+      ok: "Anladım"
+    short:
+      title: "Kalan sayfalar bu görsele yetmiyor"
+      description: "Kalan sayfa: $1. Bu uzun görsel $2 sayfa sayılır."
+    credit:
+      description: "Manga çevirisi de bu kotadan kullanır. Kota sıfırlanınca devam edebilirsiniz."
+  toast:
+    notFound:
+      title: "Bu sayfada henüz manga sayfası bulunamadı"
+      description: "Sayfalar görününce çeviri kendiliğinden başlar."
+    blocked:
+      title: "Bu site, uzantıların manga sayfalarını okumasına izin vermiyor"
+      description: "Burada şimdilik çeviri yapılamıyor, bu yüzden manga çevirisi kapatıldı."
+    unavailable:
+      title: "Manga çevirisi şu anda kullanılamıyor"
+      description: "Şimdilik kapatıldı. Biraz sonra yeniden açmayı deneyin."
+  usage:
+    title: "Manga çeviri sayfaları"
+    description: "Manga sitelerindeki manga sayfalarını çevirir, sayfa başına sayılır"
+    pools:
+      free: "Ücretsiz sayfalar"
+      monthly: "Aylık sayfalar"
+      grant: "Hediye sayfalar"
+    remainingOf: "$1 / $2 sayfa kaldı"
+    used: "$1 sayfa kullanıldı"
+    resetsOn: "$1 tarihinde sıfırlanır"
+    expiresOn: "$1 tarihinde sona erer"
+    loadError: "Kotanız yüklenemedi. Lütfen daha sonra tekrar deneyin."

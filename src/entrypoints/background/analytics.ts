@@ -5,11 +5,14 @@ import type {
   AnalyticsFeature,
   BuiltInAiPromptEvent,
   DifficultWordsLevelEvent,
+  ExperimentExposedEvent,
   FeatureProviderAnalytics,
   FeatureUsedEventProperties,
+  MangaAnalyticsEvent,
   SidePanelAnalyticsEvent,
   SiteIntroEvent,
   SurfaceByFeature,
+  TranslationModeChangedEvent,
 } from "@/types/analytics"
 import { languageTagSchema, NOTE_SAVE_SURFACES } from "@read-frog/definitions"
 import { posthog } from "posthog-js/dist/module.no-external"
@@ -32,6 +35,7 @@ import {
   REVIEW_START_SURFACES,
   SIDE_PANEL_ANALYTICS_TOOLS,
   SIDE_PANEL_TOOL_OPEN_VIA,
+  TRANSLATION_MODE_SURFACES,
 } from "@/types/analytics"
 import { SAVE_DESTINATIONS, type SaveDestination } from "@/types/config/connected-apps"
 import { translationModeSchema } from "@/types/config/translate"
@@ -780,6 +784,16 @@ export function normalizeDifficultWordsLevelEvent(
     .otherwise(() => null)
 }
 
+/** Picks only the documented fields, and drops a mode or a surface this version doesn't know. */
+export function normalizeTranslationModeChangedEvent({
+  event,
+  properties: { translation_mode, surface },
+}: TranslationModeChangedEvent): TranslationModeChangedEvent | null {
+  if (!translationModeSchema.safeParse(translation_mode).success) return null
+  if (!isOneOf(TRANSLATION_MODE_SURFACES, surface)) return null
+  return { event, properties: { translation_mode, surface } }
+}
+
 /** The day Chat's review summary was last counted as shown, in the daily throttle's days. */
 const CHAT_REVIEW_SUMMARY_SHOWN_DAY_KEY = "local:analyticsChatReviewSummaryShownDay"
 
@@ -1046,7 +1060,11 @@ export function createBackgroundAnalytics(
 
   /** Whether it went to PostHog. */
   async function captureEvent(
-    event: SidePanelAnalyticsEvent | DifficultWordsLevelEvent,
+    event:
+      | SidePanelAnalyticsEvent
+      | DifficultWordsLevelEvent
+      | ExperimentExposedEvent
+      | TranslationModeChangedEvent,
   ): Promise<boolean> {
     try {
       const client = await getPostHogClient()
@@ -1084,6 +1102,40 @@ export function createBackgroundAnalytics(
   }
 
   /**
+   * An install's exposure to an experiment, off with the rest of analytics. Its caller decides
+   * when one is due, and needs to know whether it went to PostHog.
+   */
+  async function captureExperimentExposedInBackground(
+    event: ExperimentExposedEvent,
+  ): Promise<boolean> {
+    return (await isAnalyticsEnabled()) && (await captureEvent(event))
+  }
+
+  /**
+   * A switch of page translation's mode, at most once a day to each mode: someone comparing the
+   * two goes back and forth. Off with the rest of analytics.
+   */
+  async function captureTranslationModeChangedInBackground(
+    input: TranslationModeChangedEvent,
+  ): Promise<void> {
+    if (!(await isAnalyticsEnabled())) {
+      return
+    }
+
+    const normalized = normalizeTranslationModeChangedEvent(input)
+    if (!normalized) {
+      runtime.warn("Dropped an incomplete translation mode event")
+      return
+    }
+
+    await captureOnceADay(
+      ANALYTICS_FEATURE.PAGE_TRANSLATION,
+      `${ANALYTICS_FEATURE.PAGE_TRANSLATION}:${normalized.event}:${normalized.properties.translation_mode}`,
+      () => captureEvent(normalized),
+    )
+  }
+
+  /**
    * A site intro card's events. Like the Built-in AI prompt's, every one counts: a card
    * shows at most twice per feature, so there is nothing to throttle. Off with the rest of
    * analytics; the card's rules don't depend on it (background/site-intro.ts).
@@ -1108,12 +1160,36 @@ export function createBackgroundAnalytics(
     }
   }
 
+  /** Manga translation's events: few, so none is throttled. Off with the rest of analytics. */
+  async function captureMangaEventInBackground(
+    input: MangaAnalyticsEvent,
+    tab?: FeatureUsedEventTab,
+  ): Promise<void> {
+    if (!(await isAnalyticsEnabled())) {
+      return
+    }
+
+    const siteDomain = getAnalyticsSiteDomain(tab?.url)
+    try {
+      const client = await getPostHogClient()
+      client?.capture(input.event, {
+        ...input.properties,
+        ...(siteDomain ? { site_domain: siteDomain } : {}),
+      })
+    } catch (error) {
+      runtime.warn(`Failed to capture ${input.event} in background`, { error })
+    }
+  }
+
   return {
     captureFeatureUsedEventInBackground,
     captureBuiltInAiPromptEventInBackground,
     captureSiteIntroEventInBackground,
     captureSidePanelEventInBackground,
+    captureMangaEventInBackground,
     captureDifficultWordsLevelEventInBackground,
+    captureExperimentExposedInBackground,
+    captureTranslationModeChangedInBackground,
   }
 }
 
@@ -1124,5 +1200,8 @@ export const {
   captureBuiltInAiPromptEventInBackground,
   captureSiteIntroEventInBackground,
   captureSidePanelEventInBackground,
+  captureMangaEventInBackground,
   captureDifficultWordsLevelEventInBackground,
+  captureExperimentExposedInBackground,
+  captureTranslationModeChangedInBackground,
 } = backgroundAnalytics

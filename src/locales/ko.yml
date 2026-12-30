@@ -255,9 +255,9 @@ popup:
   sourceLang: 원본
   targetLang: 대상
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: 제공업체
+    description: 각 기능에 사용할 제공업체를 선택
+    open: 제공업체 설정 열기
   translate: 번역
   showOriginal: 원문 보기
   enabledFloatingButton: 플로팅 버튼 활성화
@@ -276,6 +276,13 @@ popup:
       translationOnly:
         current: 현재 번역만 모드
         action: 클릭하여 이중 언어로 전환
+  translationModeMenu:
+    bilingual:
+      name: 이중 언어
+      description: 원문 아래에 번역 표시
+    translationOnly:
+      name: 번역만
+      description: 원문을 번역으로 대체
   hub:
     tooltip: 여러 번역 모델로 동시에 텍스트 번역
   usage:
@@ -301,6 +308,11 @@ popup:
     title: "번역 설정"
     tooltip: "이 사이트와 페이지 번역 스위치"
     thisSite: "이 사이트"
+  paymentDue:
+    title: "$1 갱신 결제가 완료되지 않았습니다"
+    description: "$1까지 결제하지 않으면 무료 플랜으로 전환됩니다."
+    action: "지금 결제"
+    dismiss: "닫기"
   storeReview:
     title: Read Frog 잘 쓰고 계신가요?
     description: 스토어에 리뷰를 남기면 더 많은 사람이 찾을 수 있어요.
@@ -555,6 +567,7 @@ options:
         inputTranslation: 입력 번역
         languageDetection: 언어 감지
         pdfTranslation: PDF 번역
+        mangaTranslation: 만화 번역
         chat: 채팅
     sponsorCta: 빠르고 가성비 좋은 AI 받기
     sponsorCtaIfapi: 첫 충전 +10% · 코드 READFROG
@@ -593,6 +606,7 @@ options:
         cancel: 취소
       atLeastOneLLMProvider: 최소 하나의 LLM 번역 제공업체가 필요합니다.
       featureWouldLoseProvider: '삭제할 수 없습니다: "$1"을(를) 실행할 수 있는 제공업체가 없어집니다.'
+      providerInUseCannotDisable: '현재 $2개 기능에서 사용 중이므로 "$1"을(를) 비활성화할 수 없습니다.'
       duplicateProviderName: '중복된 제공업체 이름 "$1"'
       defaultProvider:
         translate: 기본 번역 제공업체로 설정
@@ -623,7 +637,7 @@ options:
       temperature: 온도
       temperatureHint: 응답의 무작위성을 제어합니다. 낮은 값(0)은 더 결정적이고, 높은 값은 더 창의적입니다. 범위는 제공자에 따라 다릅니다. 비워두면 제공자 기본값을 사용합니다.
       reasoning:
-        title: Reasoning
+        title: 추론
       chatImages:
         title: "채팅에서 이미지 읽기"
         hint: "채팅에 첨부한 이미지를 이 모델에 보냅니다. 모델이 이미지를 읽을 수 있을 때만 켜세요."
@@ -1342,6 +1356,8 @@ options:
           confirm: 삭제
           cancel: 취소
       templates:
+        dialogTitle: 템플릿 선택
+        dialogDescription: 템플릿을 선택해 새 AI 액션을 빠르게 만들거나 처음부터 직접 만드세요.
         dictionary:
           name: "사전"
           description: "뜻, 발음, 문단 번역과 함께 단어 찾기"
@@ -1524,6 +1540,8 @@ options:
           unchangedLabel: "고칠 곳이 없어요"
           removeLabel: "삭제"
         blank:
+          name: 빈 템플릿
+          description: 빈 액션으로 처음부터 시작합니다
           prompt: |-
             ## 입력
             선택 텍스트: {{selection}}
@@ -2828,3 +2846,65 @@ connectedApps:
       notepadMissing: "지금 연결된 Maimemo 계정에 “$1”이(가) 없습니다. 다른 단어장을 고르거나 새로 만드세요."
       createFailed: "단어장을 만들지 못했습니다. Maimemo 메시지: $1"
       wordOnly: "Maimemo에는 단어만 저장됩니다. 다른 필드는 저장되지 않습니다."
+manga:
+  button:
+    translate: "만화 번역"
+    "on": "켜짐 · 클릭하면 원래 만화로"
+  hint:
+    title: "여기를 눌러 만화를 번역하세요"
+    description: "켜 두면 읽는 곳마다 번역합니다"
+    close: "닫기"
+  bar:
+    working: "번역 중…"
+    queued: "대기 중 · 약 $1초"
+    failed: "번역하지 못했습니다"
+    retry: "다시 시도"
+    holdToPeek: "길게 눌러 원본 보기"
+    cancel: "이 페이지는 번역하지 않기"
+    close: "닫기"
+    restore: "이 페이지 원본으로"
+  dialog:
+    login:
+      title: "로그인하고 만화 번역하기"
+      description: "로그인하면 무료 만화 번역 한도가 있습니다."
+    free:
+      title: "무료 만화 번역 페이지를 다 썼습니다"
+      description: "Pro로 업그레이드하면 만화를 바로 이어서 번역합니다."
+      benefit1: "매달 만화 500페이지 번역, 무료 플랜은 모두 $1페이지"
+      benefit2: "매달 웹페이지 약 3,000개, 비디오 자막 약 200시간"
+      benefit3: "노트 무제한, 플래시카드 복습 무제한"
+      note: "한 페이지마다 내장 AI의 주간 한도도 조금 씁니다. 아직 번역하지 않은 페이지는 원본 그대로입니다."
+    paid:
+      title: "이번 달 만화 번역 페이지를 다 썼습니다"
+    pro:
+      description: "Pro는 매달 $1페이지이며 $2에 다시 채워집니다. Ultra는 매달 1,400페이지로, 업그레이드하면 바로 이어서 번역합니다."
+    ultra:
+      description: "Ultra는 매달 $1페이지이며 $2에 다시 채워집니다. 아직 번역하지 않은 페이지는 원본 그대로입니다."
+      ok: "확인"
+    short:
+      title: "남은 페이지가 부족합니다"
+      description: "남은 페이지는 $1페이지인데, 이 긴 이미지는 $2페이지로 셉니다."
+    credit:
+      description: "만화 번역에도 이 한도를 씁니다. 초기화되면 이어서 번역할 수 있습니다."
+  toast:
+    notFound:
+      title: "이 페이지에서 아직 만화 이미지를 찾지 못했습니다"
+      description: "이미지가 나타나면 자동으로 번역을 시작합니다."
+    blocked:
+      title: "이 사이트는 확장 프로그램이 만화 이미지를 읽지 못하게 합니다"
+      description: "여기서는 당분간 번역할 수 없어 만화 번역을 껐습니다."
+    unavailable:
+      title: "지금은 만화 번역을 사용할 수 없습니다"
+      description: "일단 껐습니다. 잠시 후 다시 켜 보세요."
+  usage:
+    title: "만화 번역 한도"
+    description: "만화 사이트의 만화 페이지를 내 언어로 번역하며, 페이지 단위로 셉니다"
+    pools:
+      free: "무료 페이지"
+      monthly: "월간 페이지"
+      grant: "보너스 페이지"
+    remainingOf: "$1 / $2페이지 남음"
+    used: "$1페이지 사용"
+    resetsOn: "$1 초기화"
+    expiresOn: "$1에 만료"
+    loadError: "사용량을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요."
