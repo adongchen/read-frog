@@ -1,5 +1,10 @@
-import type { MangaBlock, MangaCanvasDraw, MangaPatch } from "@read-frog/api-contract"
-import type { MangaQuotaExceededData, MangaUsage } from "./usage-schema"
+import type {
+  MangaBlock,
+  MangaCanvasDraw,
+  MangaPatch,
+  MangaQuotaExceededData,
+  MangaUsage,
+} from "@read-frog/api-contract"
 
 /**
  * The port a page's manga translation talks to the background over (background/manga). The
@@ -11,17 +16,53 @@ import type { MangaQuotaExceededData, MangaUsage } from "./usage-schema"
 export const MANGA_PORT_NAME = "manga"
 
 /**
+ * The port a page may read one of its pictures over, by itself, while it is open
+ * (background/manga/read-leave.ts). The page sends a `MangaReadRequest`, and is answered `true`
+ * once it may.
+ */
+export const MANGA_READ_PORT_NAME = "manga-read"
+
+export interface MangaReadRequest {
+  url: string
+  /** The page's origin. */
+  page: string
+}
+
+/**
  * What an `<img>` in Chrome asks for. Every fetch of a page's picture sends this, from the
  * background and from the page alike, so a site that picks the format by it sends every reader
  * the same file, whatever their browser: one page, one fingerprint, one cache entry.
  */
 export const MANGA_IMAGE_ACCEPT = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
 
-/**
- * What a tab remembers in place of its site (`getMangaTabSite`) once the credit is spent, or fewer
- * pages are left than a strip counts. No site is called so.
- */
-export const MANGA_RAN_OUT = "ran out"
+/** What a tab remembers of manga translation, for the next page in it. */
+export interface MangaTabMemory {
+  /**
+   * The host it is on for: its next page starts with it. It stays so when it only stopped for now,
+   * after failures or with no page of the allowance left.
+   */
+  on: string | null
+  /**
+   * The credit is spent, or fewer pages are left than a strip counts: on whatever site, the next
+   * page would turn it on, only to be refused.
+   */
+  ranOut: boolean
+  /**
+   * The patterns of the reader's list that had a page the reader turned it off on, or it can't work
+   * on. No page they have starts by itself: what is a site is for the list to say, as several may
+   * share a domain, and one may have many.
+   */
+  off: string[]
+}
+
+/** What came of manga translation on a page. */
+export interface MangaTabChange {
+  /** `ended`: the account can't use it any more. */
+  kind: "on" | "off" | "ranOut" | "ended"
+  host: string
+  /** The patterns of the reader's list that have the page. */
+  listedAs: string[]
+}
 
 /** A picture's server that sends nothing for this long isn't going to. */
 export const MANGA_FETCH_TIMEOUT_MS = 30_000
@@ -138,9 +179,11 @@ export type MangaPrepareResult =
   /** The server couldn't tell: it is let try, and each page then says. */
   | { kind: "unknown" }
 
-/** A tab's manga translation, as the popup's tile shows it. */
+/** A tab's manga translation, as the popup shows it. */
 export interface MangaTabState {
   /** A reading page of a supported site, and an account the server lets use manga translation. */
   available: boolean
   enabled: boolean
+  /** The site is on the reader's list: its manga is translated as it opens. */
+  startsByItself: boolean
 }

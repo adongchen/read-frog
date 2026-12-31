@@ -74,6 +74,8 @@ import type {
   MangaPictureAddress,
   MangaPrepareResult,
   MangaReadFailure,
+  MangaTabChange,
+  MangaTabMemory,
   MangaTabState,
 } from "@/utils/manga/protocol"
 import type { NotionAction } from "@/utils/notion/connection"
@@ -237,21 +239,15 @@ interface ProtocolMap {
   getMangaAccess: (data?: { fresh?: boolean }) => boolean
   /** The allowance, asked of the server. */
   fetchMangaUsage: () => MangaPrepareResult
-  /**
-   * The site the sender's tab has manga translation on for, for its next page to start with it.
-   * Null once the reader turned it off, or it can't work there; it stays when it only stopped for
-   * now, after failures or with no page of the allowance left. With the credit spent, or fewer
-   * pages left than a strip counts, it is `MANGA_RAN_OUT`: the next page would turn it on, only to
-   * be refused.
-   */
-  getMangaTabSite: () => string | null
-  setMangaTabSite: (data: { site: string | null }) => void
+  /** What the sender's tab remembers for its next page. */
+  getMangaTabMemory: () => MangaTabMemory
+  changeMangaTabMemory: (data: MangaTabChange) => void
   reportMangaBlocked: (data: { ruleId: string; status: number | null }) => void
   /** Puts the canvas recorder into the sender's page, where the site is one that has it. */
   recordMangaCanvases: () => void
   /** A canvas page's source file the page may not fetch, as base64. */
   fetchMangaImageBytes: (data: MangaPictureAddress) => { base64: string } | MangaReadFailure
-  // to a tab's top frame, for the popup's tile
+  // to a tab's top frame, for the popup
   getMangaTabState: () => MangaTabState
   setMangaEnabled: (data: { enabled: boolean }) => MangaTabState
   // glossary — the terms live in IndexedDB, which a content script cannot open,
@@ -458,6 +454,8 @@ interface ProtocolMap {
   broadcastDifficultWordLemma: (data: DifficultWordLemmaChange) => void
   // The reader picked a level, in a page or the settings: every tab judges the language again.
   broadcastDifficultWordsLevel: (data: { lang: VocabLang; v: number }) => void
+  // The reader is not learning a language (`skipped`), or takes that back: the other tabs follow.
+  broadcastDifficultWordsNotLearning: (data: { lang: VocabLang; skipped: boolean }) => void
   // to a tab's top frame
   difficultWordLemmaChanged: (data: DifficultWordLemmaChange) => void
   difficultWordsThresholdChanged: (data: DifficultWordsThresholdChange) => void

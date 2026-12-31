@@ -1,7 +1,9 @@
 import type { Config } from "@/types/config/config"
 import type { SiteRule } from "@/types/config/site-rules"
+import { isFeatureOn } from "@/utils/features"
 import { getActiveBuiltInSiteRules } from "@/utils/site-rules/active"
 import { isValidSelector, urlMatchesRule } from "@/utils/site-rules/resolve"
+import { urlMatchesPattern } from "@/utils/url-pattern"
 
 /** What the site rules matching a page say about its manga (the rules' `manga` fields). */
 export interface MangaSite {
@@ -21,6 +23,10 @@ export interface MangaSite {
    * while those side by side are read from right to left.
    */
   rightToLeft: string | null
+  /** Finds what around a page its translation goes in, where it can't go beside the picture. */
+  holder: string | null
+  /** Finds what the site hides the pages with that are beside those it shows. */
+  curtain: string | null
   /** A picture whose address contains one of these is a placeholder. */
   ignoreSources: string[]
 }
@@ -50,6 +56,8 @@ export function resolveMangaSite(
 
   const selectors = new Set<string>()
   const rightToLeft = new Set<string>()
+  const holder = new Set<string>()
+  const curtain = new Set<string>()
   const ignoreSources = new Set<string>()
   let canvas = false
   let strips = false
@@ -60,6 +68,8 @@ export function resolveMangaSite(
   for (const rule of matched) {
     for (const selector of rule.manga!.images) add(selector, selectors)
     add(rule.manga!.rightToLeft ?? "", rightToLeft)
+    add(rule.manga!.holder ?? "", holder)
+    add(rule.manga!.curtain ?? "", curtain)
     for (const source of rule.manga!.ignoreSources ?? []) {
       if (source) ignoreSources.add(source)
     }
@@ -73,15 +83,24 @@ export function resolveMangaSite(
     canvas,
     strips,
     rightToLeft: [...rightToLeft].join(",") || null,
+    holder: [...holder].join(",") || null,
+    curtain: [...curtain].join(",") || null,
     ignoreSources: [...ignoreSources],
   }
 }
 
+/** The manga site `url` is on; null on any other page, and with manga translation switched off. */
 export function getMangaSite(config: Config, url: string): MangaSite | null {
+  if (!isFeatureOn(config, "manga")) return null
   return resolveMangaSite(
     url,
     getActiveBuiltInSiteRules(),
     config.siteRules?.userRules ?? [],
     config.siteRules?.disabledBuiltInRules ?? [],
   )
+}
+
+/** The patterns of the reader's list that have `url`: with one, its manga is translated by itself. */
+export function getAutoTranslatePatterns(config: Config, url: string): string[] {
+  return config.manga.autoTranslatePatterns.filter((pattern) => urlMatchesPattern(url, pattern))
 }
